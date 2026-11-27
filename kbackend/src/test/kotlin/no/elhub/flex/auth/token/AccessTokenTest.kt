@@ -43,4 +43,36 @@ class AccessTokenTest : FunSpec({
     test("a token signed with another secret is not valid") {
         AccessToken.parse(token().sign("another secret that is long enough for hs256"), TEST_JWT_SECRET).shouldBeLeft()
     }
+
+    test("an expired token is not valid") {
+        val expired = token(exp = System.currentTimeMillis() / 1000 - 60).sign(TEST_JWT_SECRET)
+
+        AccessToken.parse(expired, TEST_JWT_SECRET).shouldBeLeft()
+    }
+
+    context("accepting expired tokens") {
+        val expired = token(exp = System.currentTimeMillis() / 1000 - 60)
+
+        test("a token that expired within the accepted time is read back") {
+            AccessToken.parse(expired.sign(TEST_JWT_SECRET), TEST_JWT_SECRET, acceptExpiredForSeconds = 3600)
+                .shouldBeRight() shouldBe expired
+        }
+
+        test("a token that expired before the accepted time is not valid") {
+            AccessToken.parse(expired.sign(TEST_JWT_SECRET), TEST_JWT_SECRET, acceptExpiredForSeconds = 30).shouldBeLeft()
+        }
+
+        test("the signature is still verified") {
+            val forged = expired.sign("another secret that is long enough for hs256")
+
+            AccessToken.parse(forged, TEST_JWT_SECRET, acceptExpiredForSeconds = 3600).shouldBeLeft()
+        }
+
+        test("a token that has not expired is still valid") {
+            val valid = token()
+
+            AccessToken.parse(valid.sign(TEST_JWT_SECRET), TEST_JWT_SECRET, acceptExpiredForSeconds = 3600)
+                .shouldBeRight() shouldBe valid
+        }
+    }
 })

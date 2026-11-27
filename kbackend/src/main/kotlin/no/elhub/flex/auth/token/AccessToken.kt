@@ -66,12 +66,16 @@ data class AccessToken(
          *
          * Returns [InvalidTokenError] when the signature is wrong or claims are missing/malformed,
          * [ExpiredTokenError] when the token is syntactically valid but past its expiry.
+         *
+         * With [acceptExpiredForSeconds] above 0, a token that expired at most that many seconds
+         * ago is still accepted. This is meant for the refresh endpoint, which trusts the claims
+         * of the last access token of a session even if it has expired, since it is signed.
          */
-        fun parse(jwt: String, secret: String): Either<TokenError, AccessToken> =
+        fun parse(jwt: String, secret: String, acceptExpiredForSeconds: Long = 0): Either<TokenError, AccessToken> =
             either {
                 val verifier =
                     try {
-                        JWT.require(Algorithm.HMAC256(secret)).build()
+                        JWT.require(Algorithm.HMAC256(secret)).acceptExpiresAt(acceptExpiredForSeconds).build()
                     } catch (e: IllegalArgumentException) {
                         raise(InvalidTokenError("invalid secret: ${e.message}"))
                     }
@@ -100,7 +104,8 @@ data class AccessToken(
 
                 val token = AccessToken(entityId, externalId, partyId, role, scope, expiryUnixSeconds)
 
-                ensure(!token.isExpired()) { ExpiredTokenError }
+                // the verifier above has already checked the expiry with the accepted delay
+                ensure(acceptExpiredForSeconds > 0 || !token.isExpired()) { ExpiredTokenError }
                 ensure(token.entityId > 0) { InvalidTokenError("entity_id must be positive") }
                 ensure(token.externalId.isNotBlank()) { InvalidTokenError("eid must not be blank") }
                 ensure(token.role.isNotBlank()) { InvalidTokenError("role must not be blank") }
