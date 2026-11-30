@@ -78,14 +78,18 @@ class SessionTest : FunSpec({
         app.stop()
     }
 
-    test("an expired access cookie returns 400") {
+    test("an expired access cookie returns 401 and the cookie is kept, so that the portal can refresh it") {
         val app = testApp()
 
         val response = app.client.get("/auth/v1/session") {
             header(HttpHeaders.Cookie, "__Host-flex_access=${makeJwt(ttlSeconds = -60)}")
         }
 
-        response.status shouldBe HttpStatusCode.BadRequest
+        response.status shouldBe HttpStatusCode.Unauthorized
+        response.headers[HttpHeaders.WWWAuthenticate] shouldContain "invalid_token"
+        response.headers.getAll(HttpHeaders.SetCookie) shouldBe null
+        val body = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+        body["details"]?.jsonPrimitive?.content shouldBe "access token expired"
         app.stop()
     }
 

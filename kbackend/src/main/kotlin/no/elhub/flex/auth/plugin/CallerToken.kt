@@ -9,6 +9,7 @@ import io.ktor.server.response.header
 import no.elhub.flex.auth.scope.Scope
 import no.elhub.flex.auth.scope.covers
 import no.elhub.flex.auth.token.AccessToken
+import no.elhub.flex.auth.token.ExpiredTokenError
 import no.elhub.flex.shared.http.AppError
 import no.elhub.flex.shared.http.AuthError
 import no.elhub.flex.shared.http.OAuthError
@@ -37,7 +38,12 @@ fun Raise<AppError>.callerToken(call: ApplicationCall, secret: String): AccessTo
             call.request.cookies[ACCESS_COOKIE_NAME]
         } ?: return null
 
-    return AccessToken.parse(jwt, secret).getOrElse {
+    return AccessToken.parse(jwt, secret).getOrElse { error ->
+        if (error is ExpiredTokenError) {
+            // 401, so that the portal knows that it can refresh and retry
+            call.response.header(HttpHeaders.WWWAuthenticate, BearerChallenge.invalidToken("token expired"))
+            raise(OAuthError("invalid_token", "token expired", HttpStatusCode.Unauthorized))
+        }
         call.response.header(HttpHeaders.WWWAuthenticate, BearerChallenge.invalidToken("invalid bearer token"))
         raise(OAuthError("invalid_request", "unable to verify and validate token"))
     }

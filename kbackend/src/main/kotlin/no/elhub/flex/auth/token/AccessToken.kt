@@ -6,6 +6,7 @@ import arrow.core.raise.ensure
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
 import com.auth0.jwt.exceptions.JWTVerificationException
+import com.auth0.jwt.exceptions.TokenExpiredException
 import no.elhub.flex.auth.scope.Scope
 import no.elhub.flex.shared.auth.FlexPrincipal
 import java.util.Date
@@ -83,6 +84,8 @@ data class AccessToken(
                 val decoded =
                     try {
                         verifier.verify(jwt)
+                    } catch (e: TokenExpiredException) {
+                        raise(ExpiredTokenError)
                     } catch (e: JWTVerificationException) {
                         raise(InvalidTokenError(e.message ?: "verification failed"))
                     }

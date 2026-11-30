@@ -1,6 +1,8 @@
 package no.elhub.flex.auth.model
 
+import no.elhub.flex.auth.session.SessionToken
 import java.util.UUID
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
@@ -16,10 +18,22 @@ data class Session(
     val expiresAt: Instant,
 )
 
+/**
+ * Information about a stored session token.
+ *
+ * @property sessionId the session the token belongs to
+ * @property usedAgo how long ago the token was exchanged for a new one, or `null` if it has not been used.
+ *   Measured by the database, so that only its clock is involved.
+ */
+data class StoredTokenInfo(
+    val sessionId: UUID,
+    val usedAgo: Duration?,
+)
+
 /** The outcome of exchanging a session token for a new one. */
 sealed interface RefreshResult {
-    /** The token was exchanged: the new token is stored in the [session]. */
-    data class Refreshed(val session: Session) : RefreshResult
+    /** The token was exchanged: the new [token] is stored in the [session], and is what the user is handed. */
+    data class Refreshed(val session: Session, val token: SessionToken) : RefreshResult
 
     /** The token is unknown, expired, or its session has ended. */
     data object Unknown : RefreshResult

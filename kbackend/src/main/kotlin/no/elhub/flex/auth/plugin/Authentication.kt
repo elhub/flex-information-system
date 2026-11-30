@@ -20,6 +20,7 @@ import io.ktor.server.routing.routing
 import no.elhub.flex.auth.model.dto.generated.models.ErrorMessage
 import no.elhub.flex.auth.model.dto.generated.models.OauthErrorMessage
 import no.elhub.flex.auth.token.AccessToken
+import no.elhub.flex.auth.token.ExpiredTokenError
 import no.elhub.flex.auth.token.MissingTokenError
 
 private val logger = KotlinLogging.logger {}
@@ -62,6 +63,9 @@ class FlexAuthenticationProvider(config: FlexAuthenticationConfig) : Authenticat
         val authHeader = call.request.headers[HttpHeaders.Authorization]?.takeIf { it.isNotEmpty() }
         val accessCookie = call.request.cookies[ACCESS_COOKIE_NAME]
 
+        // an expired token of the cookie is not an error for routes that do not require an alive
+        // token: the portal keeps the cookie after expiry on purpose, so that it can be refreshed
+        var tokenFromCookie = false
         val jwt = when {
             authHeader != null -> {
                 if (!authHeader.startsWith(BEARER_PREFIX)) {
@@ -81,7 +85,10 @@ class FlexAuthenticationProvider(config: FlexAuthenticationConfig) : Authenticat
                 authHeader.removePrefix(BEARER_PREFIX)
             }
 
-            accessCookie != null -> accessCookie
+            accessCookie != null -> {
+                tokenFromCookie = true
+                accessCookie
+            }
 
             else -> {
                 logger.debug { "No Authorization header or access cookie present" }
@@ -98,10 +105,21 @@ class FlexAuthenticationProvider(config: FlexAuthenticationConfig) : Authenticat
 
         val token = AccessToken.parse(jwt, secret).getOrElse { error ->
             logger.debug { "JWT verification failed: ${error.message}" }
-            context.reject(InvalidTokenChallengeKey, AuthenticationFailedCause.InvalidCredentials) {
+            // [NoCredentials] lets optionally authenticated routes through as anonymous, where other
+            // routes answer 401, and so tell the portal to refresh
+            val cause =
+                if (error is ExpiredTokenError && tokenFromCookie) {
+                    AuthenticationFailedCause.NoCredentials
+                } else {
+                    AuthenticationFailedCause.InvalidCredentials
+                }
+            val description = if (error is ExpiredTokenError) "token expired" else "invalid bearer token"
+            // NB: this does not fail right away, it just registers a cause
+            // if it is [NoCredentials] and the auth was optional on the route, then no error response is sent
+            context.reject(InvalidTokenChallengeKey, cause) {
                 response.headers.append(
                     HttpHeaders.WWWAuthenticate,
-                    """Bearer error="invalid_token", error_description="invalid bearer token"""",
+                    """Bearer error="invalid_token", error_description="$description"""",
                 )
                 respond(
                     HttpStatusCode.Unauthorized,

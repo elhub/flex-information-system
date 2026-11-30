@@ -23,6 +23,8 @@ auth:
   jwtSecret: ${FLEX_JWT_SECRET}
   portalTokenSeconds: ${FLEX_PORTAL_TOKEN_SECONDS:120}
   apiTokenSeconds: ${FLEX_API_TOKEN_SECONDS:600}
+  sessionSeconds: ${FLEX_SESSION_SECONDS:43200}
+  refreshGraceSeconds: ${FLEX_REFRESH_GRACE_SECONDS:5}
 
 oidc:
   issuer: ${FLEX_OIDC_ISSUER}

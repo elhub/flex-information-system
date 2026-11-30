@@ -16,6 +16,7 @@ import no.elhub.flex.auth.plugin.optionalAuthenticatedRouting
 import no.elhub.flex.auth.plugin.requireScope
 import no.elhub.flex.auth.scope.Scope
 import no.elhub.flex.auth.scope.ScopeVerb
+import no.elhub.flex.auth.session.RefreshHandler
 import no.elhub.flex.auth.session.SessionHandler
 import no.elhub.flex.auth.token.TokenHandler
 import no.elhub.flex.auth.userinfo.UserInfoHandler
@@ -55,7 +56,9 @@ fun Application.authRoutes() {
         val token: TokenHandler by inject()
         val assume: AssumeHandler by inject()
         val unassume: UnassumeHandler by inject()
+        val refresh: RefreshHandler by inject()
         get("/auth/v1/session") { session.handle(call) }
+        post("/auth/v1/refresh") { refresh.handle(call) }
         post("/auth/v1/token") { token.handle(call) }
         post("/auth/v1/assume") { assume.handle(call) }
         delete("/auth/v1/assume") { unassume.handle(call) }

@@ -12,7 +12,11 @@ import no.elhub.flex.auth.plugin.requireCallerScope
 import no.elhub.flex.auth.scope.DefaultEntityScopes
 import no.elhub.flex.auth.scope.Scope
 import no.elhub.flex.auth.scope.ScopeVerb
+import no.elhub.flex.auth.session.SessionService
+import no.elhub.flex.auth.session.revokeSessionOf
+import no.elhub.flex.auth.session.secondsLeft
 import no.elhub.flex.auth.session.setAccessCookie
+import no.elhub.flex.auth.session.setSessionCookie
 import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.http.AuthError
@@ -26,13 +30,15 @@ private val REQUIRED_SCOPE = Scope(ScopeVerb.Read, "auth:callback")
 
 /**
  * Handles the callback from the external identity provider.
- * It exchanges the authorization code for an access token and sets the access cookie.
+ * It exchanges the authorization code for a session, with an opaque session token and the entity's first access token,
+ * and sets both cookies.
  */
 @Single
 class CallbackHandler(
     private val config: AuthConfig,
     private val oidcProvider: OidcProvider,
     private val repository: AuthRepository,
+    private val sessionService: SessionService,
 ) {
 
     suspend fun handle(call: ApplicationCall) {
@@ -98,7 +104,18 @@ class CallbackHandler(
                 expiryUnixSeconds = AccessToken.newExpiryUnixSeconds(config.portalTokenSeconds),
             )
 
-            call.setAccessCookie(accessToken.sign(config.jwtSecret), config.portalTokenSeconds.toInt())
+            // a person who logs in again leaves the session they may still have
+            sessionService.revokeSessionOf(call)
+
+            val (session, sessionToken) = sessionService.create(entityId)
+                .mapLeft { e ->
+                    logger.error { "could not create the session: ${e.message}" }
+                    AuthError("could not create the session", code = HttpStatusCode.InternalServerError)
+                }
+                .bind()
+
+            call.setSessionCookie(sessionToken, session.secondsLeft())
+            call.setAccessCookie(accessToken.sign(config.jwtSecret), session.secondsLeft())
             call.response.cookies.append(LoginCookie.unset())
 
             loginCookie.returnUrl

@@ -117,13 +117,13 @@ class TokenTest : FunSpec({
             app.stop()
         }
 
-        test("an expired token in the Authorization header returns 400 invalid_request") {
+        test("an expired token in the Authorization header returns 401 invalid_token") {
             val app = testApp()
 
             val response = app.jwtBearer("a.b.c", bearer = makeJwt(ttlSeconds = -60, scope = "use:auth:token"))
 
-            response.status shouldBe HttpStatusCode.BadRequest
-            response.json().oauthError() shouldBe ("invalid_request" to "unable to verify and validate token")
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.json().oauthError() shouldBe ("invalid_token" to "token expired")
             app.stop()
         }
 

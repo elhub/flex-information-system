@@ -1,13 +1,18 @@
 package no.elhub.flex.auth.oidc
 
 import arrow.core.left
+import io.kotest.assertions.arrow.core.shouldBeLeft
 import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.ints.shouldBeInRange
+import io.kotest.matchers.longs.shouldBeInRange
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -31,8 +36,13 @@ import no.elhub.flex.auth.authRoutes
 import no.elhub.flex.auth.config.AuthConfig
 import no.elhub.flex.auth.db.AuthRepository
 import no.elhub.flex.auth.db.AuthRepositoryImpl
+import no.elhub.flex.auth.db.SessionRepositoryImpl
+import no.elhub.flex.auth.model.RefreshResult
 import no.elhub.flex.auth.plugin.configureAuthentication
 import no.elhub.flex.auth.scope.DefaultEntityScopes
+import no.elhub.flex.auth.session.SessionService
+import no.elhub.flex.auth.session.SessionServiceImpl
+import no.elhub.flex.auth.session.SessionToken
 import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.auth.util.makeJwt
@@ -41,13 +51,20 @@ import no.elhub.flex.config.configureLogging
 import no.elhub.flex.config.configureSerialization
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.DatabaseError
+import no.elhub.flex.testutil.Triggers
+import no.elhub.flex.testutil.seed
 import no.elhub.flex.testutil.uniquePid
 import org.koin.dsl.module
 import org.koin.ktor.plugin.Koin
 import java.security.MessageDigest
 import java.util.Base64
 
-private fun testApp(oidcProvider: OidcProvider, repository: AuthRepository): TestApplication =
+private fun realSessions(): SessionService {
+    PostgresTestContainer.database // makes sure that the database is up and connected to FlexTransaction
+    return SessionServiceImpl(SessionRepositoryImpl(), AuthConfig(TEST_JWT_SECRET))
+}
+
+private fun testApp(oidcProvider: OidcProvider, repository: AuthRepository, sessions: SessionService): TestApplication =
     TestApplication {
         application {
             install(Tracing.plugin)
@@ -59,8 +76,8 @@ private fun testApp(oidcProvider: OidcProvider, repository: AuthRepository): Tes
                     module {
                         val config = AuthConfig(TEST_JWT_SECRET)
                         single { LoginHandler(config, oidcProvider) }
-                        single { CallbackHandler(config, oidcProvider, repository) }
-                        single { LogoutHandler(oidcProvider) }
+                        single { CallbackHandler(config, oidcProvider, repository, sessions) }
+                        single { LogoutHandler(oidcProvider, sessions) }
                     },
                 )
             }
@@ -73,10 +90,11 @@ private suspend fun withFlow(
     par: Boolean = true,
     endSession: Boolean = false,
     repository: AuthRepository = mockk(),
+    sessions: SessionService = realSessions(),
     block: suspend (FakeIdentityProvider, HttpClient) -> Unit,
 ) {
     val provider = FakeIdentityProvider(par, endSession).start()
-    val app = testApp(OidcProvider.create(provider.config(), TEST_JWT_SECRET).shouldBeRight(), repository)
+    val app = testApp(OidcProvider.create(provider.config(), TEST_JWT_SECRET).shouldBeRight(), repository, sessions)
     try {
         block(provider, app.createClient { followRedirects = false })
     } finally {
@@ -124,6 +142,17 @@ private fun HttpResponse.setCookies(): List<String> = headers.getAll(HttpHeaders
 
 private fun HttpResponse.accessCookie(): String? =
     setCookie().firstOrNull { it.name == "__Host-flex_access" && it.value != "not.a.session" }?.value
+
+private fun maxAge(setCookie: String): Int = Regex("Max-Age=(\\d+)").find(setCookie)!!.groupValues[1].toInt()
+
+private fun HttpResponse.sessionCookie(): String? =
+    setCookie().firstOrNull { it.name == "__Host-flex_session" && it.value != "not.a.session" }?.value
+
+/** Logs a new entity in, as the callback does, and returns its session token and the entity. */
+private suspend fun SessionService.newLogin(): Pair<SessionToken, Long> {
+    val entityId = seed(Triggers.OFF) { insertEntityIdentity("Logout Entity") }.entityId
+    return create(entityId).shouldBeRight().second to entityId
+}
 
 /**
  * Logs in with an ID token that has the [claims] and the [subject], and returns what is stored about the person who
@@ -251,11 +280,33 @@ class OidcRoutesTest : FunSpec({
             }
         }
 
+        test("works when the browser still has an access token that expired") {
+            withFlow { _, http ->
+                val response = http.get("/auth/v1/login") {
+                    header(HttpHeaders.Cookie, "__Host-flex_access=${makeJwt(scope = "manage:auth", ttlSeconds = -600)}")
+                }
+
+                response.status shouldBe HttpStatusCode.Found
+                response.setCookie().first { it.name == LOGIN_COOKIE_NAME }.value shouldNotBe ""
+            }
+        }
+
         test("a caller with a token that covers read:auth:login can log in") {
             withFlow { _, http ->
                 val response = http.get("/auth/v1/login") { header(HttpHeaders.Authorization, "Bearer ${makeJwt(scope = "read:auth:login")}") }
 
                 response.status shouldBe HttpStatusCode.Found
+            }
+        }
+
+        test("works when the browser still has an access token that expired") {
+            withFlow { provider, http ->
+                val response = http.get("/auth/v1/login") {
+                    header(HttpHeaders.Cookie, "__Host-flex_access=${makeJwt(scope = "manage:auth", ttlSeconds = -600)}")
+                }
+
+                response.status shouldBe HttpStatusCode.Found
+                response.setCookie().first { it.name == LOGIN_COOKIE_NAME }.value shouldNotBe ""
             }
         }
 
@@ -271,8 +322,9 @@ class OidcRoutesTest : FunSpec({
     }
 
     context("callback") {
-        test("logs the person in: sets the access cookie of the entity, unsets the login cookie, and redirects to the frontend") {
-            withFlow(repository = databaseRepository()) { provider, http ->
+        test("logs the person in: sets the session token and the access token of the entity, unsets the login cookie, and redirects to the frontend") {
+            val sessions = realSessions()
+            withFlow(repository = databaseRepository(), sessions = sessions) { provider, http ->
                 val pid = uniquePid()
                 val login = startLogin(provider, http)
                 provider.stubTokenWithIdToken(
@@ -287,7 +339,6 @@ class OidcRoutesTest : FunSpec({
                 // the access cookie
                 val accessCookie = response.setCookies().single { it.startsWith("__Host-flex_access=") }
                 accessCookie shouldContain "Path=/"
-                accessCookie shouldContain "Max-Age=120"
                 accessCookie shouldContain "Secure"
                 accessCookie shouldContain "HttpOnly"
                 accessCookie shouldContain "SameSite=Strict"
@@ -295,6 +346,22 @@ class OidcRoutesTest : FunSpec({
                 token.role shouldBe "flex_entity"
                 token.partyId shouldBe 0
                 token.scope shouldBe DefaultEntityScopes
+                // the JWT is short-lived, but the cookie lives as long as the session, so that it can be refreshed
+                token.expiryUnixSeconds - AccessToken.nowUnixSeconds() shouldBeInRange 110L..120L
+                maxAge(accessCookie) shouldBeInRange 43_190..43_200
+
+                // the session token: opaque, and as long-lived as the session
+                val sessionCookie = response.setCookies().single { it.startsWith("__Host-flex_session=") }
+                sessionCookie shouldContain "Path=/"
+                sessionCookie shouldContain "Secure"
+                sessionCookie shouldContain "HttpOnly"
+                sessionCookie shouldContain "SameSite=Strict"
+                maxAge(sessionCookie) shouldBeInRange 43_190..43_200
+                val sessionToken = SessionToken.parse(response.sessionCookie()).shouldNotBeNull()
+
+                // the session exists, for the entity of the access token
+                val session = sessions.find(sessionToken).shouldBeRight()
+                session.entityId shouldBe token.entityId.toLong()
 
                 // the entity was created from the identity of the person
                 val info = with(FlexPrincipal(role = "flex_entity", eid = token.externalId)) { AuthRepositoryImpl().currentUserInfo() }.shouldBeRight()
@@ -307,6 +374,46 @@ class OidcRoutesTest : FunSpec({
                 loginCookie shouldContain "$LOGIN_COOKIE_NAME=not.a.login"
                 loginCookie shouldContain "Max-Age=0"
                 loginCookie shouldContain "Path=/auth/v1/callback"
+            }
+        }
+
+        test("ends the session that the browser still had, and starts a new one") {
+            val sessions = realSessions()
+            withFlow(repository = databaseRepository(), sessions = sessions) { provider, http ->
+                val (oldToken, _) = sessions.newLogin()
+                val login = startLogin(provider, http)
+                provider.stubTokenWithIdToken(provider.idToken(nonce = login.nonce, claims = mapOf("preferred_username" to uniquePid())))
+
+                val response = http.get("/auth/v1/callback") {
+                    parameter("code", "the-code")
+                    parameter("state", login.state)
+                    header(HttpHeaders.Cookie, "$LOGIN_COOKIE_NAME=${login.cookie}; __Host-flex_session=${oldToken.value}")
+                }
+
+                response.status shouldBe HttpStatusCode.Found
+                sessions.find(oldToken).shouldBeLeft()
+                // exactly one session token is set, and it is a new one
+                val newToken = SessionToken.parse(response.sessionCookie()).shouldNotBeNull()
+                newToken shouldNotBe oldToken
+                sessions.find(newToken).shouldBeRight()
+            }
+        }
+
+        test("logs the person in when the browser still has an access token that expired, which is what it keeps for a refresh") {
+            withFlow(repository = databaseRepository()) { provider, http ->
+                val login = startLogin(provider, http)
+                provider.stubTokenWithIdToken(provider.idToken(nonce = login.nonce, claims = mapOf("preferred_username" to uniquePid())))
+                val expired = makeJwt(scope = "manage:auth", ttlSeconds = -600)
+
+                val response = http.get("/auth/v1/callback") {
+                    parameter("code", "the-code")
+                    parameter("state", login.state)
+                    header(HttpHeaders.Cookie, "$LOGIN_COOKIE_NAME=${login.cookie}; __Host-flex_access=$expired")
+                }
+
+                response.status shouldBe HttpStatusCode.Found
+                response.accessCookie().shouldNotBeNull()
+                response.sessionCookie().shouldNotBeNull()
             }
         }
 
@@ -393,6 +500,7 @@ class OidcRoutesTest : FunSpec({
                         response.status shouldBe status
                         response.errorBody()["details"]?.jsonPrimitive?.content shouldBe detail
                         response.setCookies().none { it.startsWith("__Host-flex_access=") } shouldBe true
+                        response.setCookies().none { it.startsWith("__Host-flex_session=") } shouldBe true
                     }
                 }
 
@@ -540,7 +648,7 @@ class OidcRoutesTest : FunSpec({
     }
 
     context("logout") {
-        test("unsets the access cookie and redirects to the logout page of the identity provider (Authelia)") {
+        test("unsets both cookies and redirects to the logout page of the identity provider (Authelia)") {
             withFlow { provider, http ->
                 val response = http.get("/auth/v1/logout")
 
@@ -555,6 +663,9 @@ class OidcRoutesTest : FunSpec({
                 cookie shouldContain "Secure"
                 cookie shouldContain "HttpOnly"
                 cookie shouldContain "SameSite=Strict"
+                val sessionCookie = response.setCookies().single { it.startsWith("__Host-flex_session=") }
+                sessionCookie shouldContain "__Host-flex_session=not.a.session"
+                sessionCookie shouldContain "Max-Age=0"
             }
         }
 
@@ -567,12 +678,57 @@ class OidcRoutesTest : FunSpec({
             }
         }
 
-        test("works with a access cookie") {
+        test("works with an access cookie") {
             withFlow { _, http ->
                 val response = http.get("/auth/v1/logout") { header(HttpHeaders.Cookie, "__Host-flex_access=${makeJwt(scope = "manage:auth")}") }
 
                 response.status shouldBe HttpStatusCode.Found
                 response.setCookies().single { it.startsWith("__Host-flex_access=") } shouldContain "Max-Age=0"
+            }
+        }
+
+        test("works with an access token that has expired, which is what the cookie holds when the user comes back") {
+            withFlow { _, http ->
+                val response = http.get("/auth/v1/logout") { header(HttpHeaders.Cookie, "__Host-flex_access=${makeJwt(scope = "manage:auth", ttlSeconds = -600)}") }
+
+                response.status shouldBe HttpStatusCode.Found
+                response.setCookies().single { it.startsWith("__Host-flex_access=") } shouldContain "Max-Age=0"
+            }
+        }
+
+        test("deletes the session of the session cookie") {
+            val sessions = realSessions()
+            withFlow(sessions = sessions) { _, http ->
+                val (token, _) = sessions.newLogin()
+
+                val response = http.get("/auth/v1/logout") { header(HttpHeaders.Cookie, "__Host-flex_session=${token.value}") }
+
+                response.status shouldBe HttpStatusCode.Found
+                sessions.find(token).shouldBeLeft()
+            }
+        }
+
+        test("ends the whole session with an old token, which is how a user whose token was stolen ends the thief's session") {
+            val sessions = realSessions()
+            withFlow(sessions = sessions) { _, http ->
+                val (oldToken, _) = sessions.newLogin()
+                val newToken = sessions.refresh(oldToken).shouldBeRight().shouldBeInstanceOf<RefreshResult.Refreshed>().token
+
+                http.get("/auth/v1/logout") { header(HttpHeaders.Cookie, "__Host-flex_session=${oldToken.value}") }
+                    .status shouldBe HttpStatusCode.Found
+
+                sessions.find(newToken).shouldBeLeft()
+            }
+        }
+
+        test("works with a session cookie that is unknown or malformed, and unsets it") {
+            withFlow { _, http ->
+                listOf(SessionToken.generate().value, "malformed").forEach { cookie ->
+                    val response = http.get("/auth/v1/logout") { header(HttpHeaders.Cookie, "__Host-flex_session=$cookie") }
+
+                    response.status shouldBe HttpStatusCode.Found
+                    response.setCookies().single { it.startsWith("__Host-flex_session=") } shouldContain "Max-Age=0"
+                }
             }
         }
 

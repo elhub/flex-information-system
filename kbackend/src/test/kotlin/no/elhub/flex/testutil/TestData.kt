@@ -1387,6 +1387,14 @@ class SeedScope(private val conn: Connection) {
             scopes.joinToString(",", "{", "}"),
         )
 
+    /** Removes the membership, so that the entity can no longer assume the party (unless it owns it). */
+    fun deletePartyMembership(membershipId: Long) {
+        conn.prepareStatement("DELETE FROM flex.party_membership WHERE id = ?").use { stmt ->
+            stmt.setLong(1, membershipId)
+            stmt.executeUpdate()
+        }
+    }
+
     /** Creates a person entity with the given business id and makes it a member of [partyId]. */
     fun insertPartyMember(partyId: Long, businessId: String, businessIdType: String = "email", name: String = "Person $businessId") {
         insertPartyMembership(partyId, insertPerson(businessId, businessIdType, name))
