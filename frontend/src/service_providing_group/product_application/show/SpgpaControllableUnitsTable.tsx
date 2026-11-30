@@ -46,8 +46,10 @@ import {
 } from "../../shared/changes/timelineUtils";
 import { useSpgpaTimelineMarks } from "./useSpgpaMilestones";
 import { exportRowsAsCsv } from "../../../utils/exportRowsAsCsv";
+import { formatDate } from "date-fns";
 
 type Props = {
+  spgName: string | undefined;
   spgId: number;
   spgpa: ServiceProvidingGroupProductApplication;
   powerScale: Scale;
@@ -71,6 +73,7 @@ const renderApprovalStatus = (value: unknown) =>
   );
 
 export const SpgpaControllableUnitsTable = ({
+  spgName,
   spgId,
   spgpa,
   powerScale,
@@ -204,7 +207,14 @@ export const SpgpaControllableUnitsTable = ({
     },
   ];
 
-  function exportCsv() {
+  function handleExportCsv() {
+    const snapshot = formatDate(selectedDate, "dd-MM-yyyy_HH-mm");
+    const fileName = [
+      (spgName ?? `spg_${spgId}`).trim().replace(/[^\p{L}\p{N}-]+/gu, "_"),
+      `spgpa_${spgpa.id}`,
+      snapshot,
+    ].join("_");
+
     exportRowsAsCsv(
       (filteredCUs ?? []).map((cu) => ({
         name: cu.name,
@@ -213,13 +223,11 @@ export const SpgpaControllableUnitsTable = ({
         accounting_point_id: cu.mpid,
         system_operator: cu.soName,
         regulation_direction: cu.regulation_direction,
-        grid_prequalification: cu.gridPrequalifiedAt ? "true" : "false",
-        pso_grid_prequalification: cu.psoGridPrequalifiedAt ? "true" : "false",
-        product_application: cu.productApplicationPrequalifiedAt
-          ? "true"
-          : "false",
+        grid_prequalification: cu.gridPrequalifiedAt ?? "",
+        pso_grid_prequalification: cu.psoGridPrequalifiedAt ?? "",
+        product_application: cu.productApplicationPrequalifiedAt ?? "",
       })),
-      "spgpa_controllable_unit",
+      fileName,
     );
   }
 
@@ -344,7 +352,7 @@ export const SpgpaControllableUnitsTable = ({
           </div>
           <Button
             variant="invisible"
-            onClick={exportCsv}
+            onClick={handleExportCsv}
             icon={IconDownload}
             disabled={isLoading}
           >

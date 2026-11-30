@@ -216,7 +216,7 @@ export const ControllableUnitList = () => {
     },
   ];
 
-  const exportCsv = async () => {
+  const handleExportCsv = async () => {
     const data = await fetchAllForExport();
     exportRowsAsCsv(
       data.map((cu) => ({
@@ -259,7 +259,7 @@ export const ControllableUnitList = () => {
           Create manually
         </Button>
       )}
-      <Button variant="invisible" onClick={exportCsv} icon={IconDownload}>
+      <Button variant="invisible" onClick={handleExportCsv} icon={IconDownload}>
         Export
       </Button>
     </>
