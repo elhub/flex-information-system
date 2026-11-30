@@ -257,7 +257,7 @@ export function AttachmentList({ resource, parentId }: AttachmentListProps) {
           </div>
         ) : attachmentsQuery.data?.length === 0 ? (
           <p className="text-center text-sm text-semantic-text-subtle py-8">
-            No attachments yet.
+            No attachments
           </p>
         ) : (
           attachmentsQuery.data?.map((attachment) => (
