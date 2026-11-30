@@ -524,7 +524,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     "event_type.service_providing_group_product_application.update":
       "Changes to SPG product application",
     "event_type.service_providing_group_product_application_attachment.create":
-      "Attachment added to SPG product application ",
+      "Attachment added to SPG product application",
     "event_type.service_providing_group_product_application_attachment.delete":
       "Attachment removed from SPG product application",
     "event_type.service_providing_group_product_suspension.create":
