@@ -160,6 +160,25 @@ class TokenTest : FunSpec({
             response.json().oauthError() shouldBe ("invalid_client" to "client is not anonymous")
             app.stop()
         }
+
+        test("an expired access cookie returns 401 invalid_token, so that the portal can refresh") {
+            val app = testApp()
+
+            val response = app.client.submitForm(
+                "/auth/v1/token",
+                Parameters.build {
+                    append("grant_type", JWT_BEARER)
+                    append("assertion", "a.b.c")
+                },
+            ) {
+                header(HttpHeaders.Cookie, "__Host-flex_access=${makeJwt(scope = "use:auth:token", ttlSeconds = -60)}")
+            }
+
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.json().oauthError() shouldBe ("invalid_token" to "token expired")
+            response.headers[HttpHeaders.WWWAuthenticate] shouldContain "invalid_token"
+            app.stop()
+        }
     }
 
     context("token exchange") {

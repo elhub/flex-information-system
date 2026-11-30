@@ -23,6 +23,9 @@ private const val BEARER_PREFIX = "Bearer "
  *
  * The plugin answers 401 to an invalid token, where the OAuth endpoints answer 400, so these
  * endpoints read the token themselves. Raises HTTP 400 if the token is not valid.
+ *
+ * The one exception is a token that has expired, which raises HTTP 401: the portal keeps its access cookie after
+ * it has expired, and knows that it can refresh and retry on a 401.
  */
 fun Raise<AppError>.callerToken(call: ApplicationCall, secret: String): AccessToken? {
     val authHeader = call.request.headers[HttpHeaders.Authorization]?.takeIf { it.isNotEmpty() }
@@ -40,7 +43,6 @@ fun Raise<AppError>.callerToken(call: ApplicationCall, secret: String): AccessTo
 
     return AccessToken.parse(jwt, secret).getOrElse { error ->
         if (error is ExpiredTokenError) {
-            // 401, so that the portal knows that it can refresh and retry
             call.response.header(HttpHeaders.WWWAuthenticate, BearerChallenge.invalidToken("token expired"))
             raise(OAuthError("invalid_token", "token expired", HttpStatusCode.Unauthorized))
         }

@@ -34,6 +34,9 @@ REVOKE ALL ON auth.session FROM public;
 REVOKE ALL ON auth.token FROM public;
 GRANT SELECT, INSERT, UPDATE, DELETE ON auth.session TO flex_internal_auth;
 GRANT SELECT, INSERT, UPDATE, DELETE ON auth.token TO flex_internal_auth;
+-- the default partition only has to be read, to monitor that it stays empty
+REVOKE ALL ON auth.token_default FROM public;
+GRANT SELECT ON auth.token_default TO flex_internal_auth;
 
 -- changeset flex:auth-session-maintenance runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION auth.session_maintenance()

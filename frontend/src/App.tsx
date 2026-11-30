@@ -31,7 +31,6 @@ import postgrestRestProvider, {
 
 import { useI18nProvider } from "./intl/intl";
 import { Header } from "./components/Header/Header";
-import { SessionExpiryBanner } from "./components/SessionExpiryBanner";
 
 const config: IDataProviderConfig = {
   apiUrl: apiURL,
@@ -61,7 +60,6 @@ const dataProvider: DataProvider = {
 const Layout = ({ children }: LayoutProps) => (
   <>
     <Header />
-    <SessionExpiryBanner />
     <div className="py-8 px-6 ">{children}</div>
     <ReactQueryDevtools initialIsOpen={false} />
   </>

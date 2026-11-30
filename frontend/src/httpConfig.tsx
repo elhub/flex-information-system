@@ -1,6 +1,6 @@
-import { fetchUtils } from "react-admin";
+import { fetchJsonWithRefresh } from "./auth/refresh";
+import { serverURL } from "./serverURL";
 
-const serverURL = window.env.VITE_FLEX_URL ?? import.meta.env.VITE_FLEX_URL;
 export const apiURL = serverURL + "/api/v1";
 export const authURL = serverURL + "/auth/v1";
 export const gridURL = serverURL + "/grid/v0";
@@ -84,5 +84,5 @@ export async function httpClient(url: string, options: any = {}) {
   if (u.href.startsWith(apiURL)) {
     options.headers.set("Api-Version", API_VERSION);
   }
-  return fetchUtils.fetchJson(u.href, options);
+  return fetchJsonWithRefresh(u.href, options);
 }

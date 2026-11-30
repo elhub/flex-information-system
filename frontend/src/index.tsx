@@ -14,6 +14,7 @@ import ReactDOM from "react-dom/client";
 import { App } from "./App";
 import { Modal } from "./components/ui";
 import { client } from "./generated-client/client.gen";
+import { fetchWithRefresh } from "./auth/refresh";
 import { apiURL, API_VERSION } from "./httpConfig";
 
 declare global {
@@ -31,6 +32,8 @@ declare global {
 
 client.setConfig({
   baseUrl: apiURL,
+  // refreshes the session and sends the request again when the access token has expired
+  fetch: fetchWithRefresh,
 });
 
 client.interceptors.request.use((request) => {
