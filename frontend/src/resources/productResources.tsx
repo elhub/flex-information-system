@@ -1,10 +1,9 @@
 import { Resource } from "react-admin";
-import { Route } from "react-router-dom";
 import { JSX } from "react";
 import {
   EditRedirectPreviousPage,
   CreateRedirectPreviousPage,
-  createHistoryShowResource,
+  createHistoryResource,
 } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { displayProductType } from "../product_type/components";
@@ -65,21 +64,15 @@ export const createProductResources = (permissions: Permissions) => {
             (null as any)
           )
         }
-      >
-        <Route
-          path=":system_operator_product_type_id/history"
-          element={<SystemOperatorProductTypeHistoryList />}
-        />
-      </Resource>,
+      />,
     );
   }
 
   resources.push(
-    ...createHistoryShowResource(
-      permissions,
-      "system_operator_product_type",
-      SystemOperatorProductTypeShow,
-    ),
+    ...createHistoryResource(permissions, "system_operator_product_type", {
+      list: SystemOperatorProductTypeHistoryList,
+      show: SystemOperatorProductTypeShow,
+    }),
   );
 
   return resources;

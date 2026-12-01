@@ -74,7 +74,11 @@ const ROUTE_LABELS: RouteLabel[] = [
     pattern: /^\/entity_client\/(\d+)\/show$/,
     label: (m) => `Client ${m[1]}`,
   },
-  // History show pages (flat URLs)
+  // History pages (flat URLs)
+  {
+    pattern: /^\/([a-z_]+)_history$/,
+    label: (m) => `${historyLabel(m[1])} history`,
+  },
   {
     pattern: /^\/([a-z_]+)_history\/(\d+)\/show$/,
     label: (m) => `${historyLabel(m[1])} history ${m[2]}`,

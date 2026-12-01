@@ -4,7 +4,7 @@ import { JSX } from "react";
 import {
   EditRedirectPreviousPage,
   CreateRedirectPreviousPage,
-  createHistoryShowResource,
+  createHistoryResource,
 } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { ServiceProvidingGroupList } from "../service_providing_group/ServiceProvidingGroupList";
@@ -67,21 +67,6 @@ export const createServiceProvidingGroupResources = (
         <Route
           path=":id/activate"
           element={<ServiceProvidingGroupActivate />}
-        />
-        {/* Membership routes */}
-        <Route
-          path=":service_providing_group_id/membership_history"
-          element={<ServiceProvidingGroupMembershipHistoryList />}
-        />
-        {/* service providing group grid suspension relation history */}
-        <Route
-          path=":service_providing_group_id/grid_suspension_history"
-          element={<ServiceProvidingGroupGridSuspensionHistoryList />}
-        />
-        {/* Product Suspension routes */}
-        <Route
-          path=":service_providing_group_id/product_suspension_history"
-          element={<ServiceProvidingGroupProductSuspensionHistoryList />}
         />
       </Resource>,
     );
@@ -167,12 +152,7 @@ export const createServiceProvidingGroupResources = (
             (null as any)
           )
         }
-      >
-        <Route
-          path=":service_providing_group_membership_id/history"
-          element={<ServiceProvidingGroupMembershipHistoryList />}
-        />
-      </Resource>,
+      />,
     );
   }
 
@@ -215,10 +195,6 @@ export const createServiceProvidingGroupResources = (
           )
         }
       >
-        <Route
-          path=":service_providing_group_product_application_id/history"
-          element={<ServiceProvidingGroupProductApplicationHistoryList />}
-        />
         <Route
           path=":id/print"
           element={<ServiceProvidingGroupProductApplicationPrint />}
@@ -264,13 +240,7 @@ export const createServiceProvidingGroupResources = (
             (null as any)
           )
         }
-      >
-        {/* service providing group grid suspension history */}
-        <Route
-          path=":service_providing_group_grid_suspension_id/history"
-          element={<ServiceProvidingGroupGridSuspensionHistoryList />}
-        />
-      </Resource>,
+      />,
     );
   }
 
@@ -311,31 +281,39 @@ export const createServiceProvidingGroupResources = (
             (null as any)
           )
         }
-      >
-        {/* service providing group product suspension history */}
-        <Route
-          path=":service_providing_group_product_suspension_id/history"
-          element={<ServiceProvidingGroupProductSuspensionHistoryList />}
-        />
-      </Resource>,
+      />,
     );
   }
 
   resources.push(
-    ...createHistoryShowResource(
+    ...createHistoryResource(
       permissions,
       "service_providing_group_membership",
-      ServiceProvidingGroupMembershipShow,
+      {
+        list: ServiceProvidingGroupMembershipHistoryList,
+        show: ServiceProvidingGroupMembershipShow,
+      },
     ),
-    ...createHistoryShowResource(
+    ...createHistoryResource(
       permissions,
       "service_providing_group_grid_suspension",
-      ServiceProvidingGroupGridSuspensionShow,
+      {
+        list: ServiceProvidingGroupGridSuspensionHistoryList,
+        show: ServiceProvidingGroupGridSuspensionShow,
+      },
     ),
-    ...createHistoryShowResource(
+    ...createHistoryResource(
       permissions,
       "service_providing_group_product_suspension",
-      ServiceProvidingGroupProductSuspensionShow,
+      {
+        list: ServiceProvidingGroupProductSuspensionHistoryList,
+        show: ServiceProvidingGroupProductSuspensionShow,
+      },
+    ),
+    ...createHistoryResource(
+      permissions,
+      "service_providing_group_product_application",
+      { list: ServiceProvidingGroupProductApplicationHistoryList },
     ),
   );
 

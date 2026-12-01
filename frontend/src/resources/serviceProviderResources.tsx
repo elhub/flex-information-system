@@ -1,10 +1,9 @@
 import { Resource } from "react-admin";
-import { Route } from "react-router-dom";
 import { JSX } from "react";
 import {
   EditRedirectPreviousPage,
   CreateRedirectPreviousPage,
-  createHistoryShowResource,
+  createHistoryResource,
 } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { ServiceProviderProductApplicationList } from "../service_provider_product_application/ServiceProviderProductApplicationList";
@@ -98,21 +97,18 @@ export const createServiceProviderResources = (permissions: Permissions) => {
             (null as any)
           )
         }
-      >
-        {/* history */}
-        <Route
-          path=":service_provider_product_suspension_id/history"
-          element={<ServiceProviderProductSuspensionHistoryList />}
-        />
-      </Resource>,
+      />,
     );
   }
 
   resources.push(
-    ...createHistoryShowResource(
+    ...createHistoryResource(
       permissions,
       "service_provider_product_suspension",
-      ServiceProviderProductSuspensionShow,
+      {
+        list: ServiceProviderProductSuspensionHistoryList,
+        show: ServiceProviderProductSuspensionShow,
+      },
     ),
   );
 

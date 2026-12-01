@@ -1,7 +1,6 @@
 import { Resource, Create } from "react-admin";
-import { Route } from "react-router-dom";
 import { JSX } from "react";
-import { EditRedirectPreviousPage, createHistoryShowResource } from "./shared";
+import { EditRedirectPreviousPage, createHistoryResource } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { PartyList } from "../party/PartyList";
 import { PartyShow } from "../party/show/PartyShow";
@@ -40,17 +39,7 @@ export const createPartyResources = (permissions: Permissions) => {
         ) : undefined
       }
       recordRepresentation="name"
-    >
-      {/* party history */}
-      <Route path=":party_id/history" element={<PartyHistoryList />} />
-      {/* party membership relation */}
-      {/* list is part of PTY show page */}
-      {/* party membership relation history */}
-      <Route
-        path=":party_id/membership_history"
-        element={<PartyMembershipHistoryList />}
-      />
-    </Resource>,
+    />,
   );
 
   if (permissions.allow("party_membership", "read")) {
@@ -80,7 +69,15 @@ export const createPartyResources = (permissions: Permissions) => {
     );
   }
 
-  resources.push(...createHistoryShowResource(permissions, "party", PartyShow));
+  resources.push(
+    ...createHistoryResource(permissions, "party", {
+      list: PartyHistoryList,
+      show: PartyShow,
+    }),
+    ...createHistoryResource(permissions, "party_membership", {
+      list: PartyMembershipHistoryList,
+    }),
+  );
 
   return resources;
 };

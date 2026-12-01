@@ -21,7 +21,7 @@ export const useResourceHistory = (props: UseResourceHistoryProps = {}) => {
       ? record?.[actualResource + "_id"]
       : record?.id);
 
-  const to = `/${actualResource}/${actualId}/history`;
+  const to = `/${actualResource}_history?${actualResource}_id=${actualId}`;
   const disabled = !canRead;
 
   return { to, disabled };

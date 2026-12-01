@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import {
   DateField,
@@ -11,11 +10,14 @@ import {
   zServiceProvidingGroupMembership,
   zServiceProvidingGroupMembershipHistory,
 } from "../../generated-client/zod.gen";
+import { useHistoryFilter } from "../../hooks/useHistoryFilter";
 import { getFields } from "../../zod";
 
 export const ServiceProvidingGroupMembershipHistoryList = () => {
-  const { service_providing_group_id } = useParams();
-
+  const filter = useHistoryFilter([
+    "service_providing_group_id",
+    "service_providing_group_membership_id",
+  ]);
   const fields = getFields(zServiceProvidingGroupMembership.shape);
   const historyFields = getFields(
     zServiceProvidingGroupMembershipHistory.shape,
@@ -24,7 +26,8 @@ export const ServiceProvidingGroupMembershipHistoryList = () => {
   return (
     <List
       resource="service_providing_group_membership_history"
-      filter={{ service_providing_group_id }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}

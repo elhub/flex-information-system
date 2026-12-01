@@ -4,7 +4,7 @@ import { JSX } from "react";
 import {
   EditRedirectPreviousPage,
   CreateRedirectPreviousPage,
-  createHistoryShowResource,
+  createHistoryResource,
 } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { ControllableUnitList } from "../controllable_unit/ControllableUnitList";
@@ -68,33 +68,15 @@ export const createControllableUnitResources = (permissions: Permissions) => {
           element={<ControllableUnitLookupResult />}
         />
         <Route path="/lookup/create" element={<ControllableUnitCreate />} />
-        {/* controllable unit history */}
-        <Route
-          path=":controllable_unit_id/history"
-          element={<ControllableUnitHistoryList />}
-        />
-        {/* controllable unit suspension */}
-        <Route
-          path=":controllable_unit_id/suspension_history"
-          element={<ControllableUnitSuspensionHistoryList />}
-        />
         {/* controllable unit service provider relation */}
         <Route
           path=":controllable_unit_id/service_provider"
           element={<ControllableUnitServiceProviderList />}
         />
-        <Route
-          path=":controllable_unit_id/service_provider_history"
-          element={<ControllableUnitServiceProviderHistoryList />}
-        />
         {/* technical resource */}
         <Route
           path=":controllable_unit_id/technical_resource"
           element={<Navigate to="../show" relative="path" replace={true} />}
-        />
-        <Route
-          path=":controllable_unit_id/technical_resource_history"
-          element={<TechnicalResourceHistoryList />}
         />
         <Route
           path=":controllable_unit_id/balance_responsible_party"
@@ -191,13 +173,7 @@ export const createControllableUnitResources = (permissions: Permissions) => {
             (null as any)
           )
         }
-      >
-        {/* controllable unit suspension history */}
-        <Route
-          path=":controllable_unit_suspension_id/history"
-          element={<ControllableUnitSuspensionHistoryList />}
-        />
-      </Resource>,
+      />,
     );
   }
 
@@ -238,21 +214,25 @@ export const createControllableUnitResources = (permissions: Permissions) => {
   }
 
   resources.push(
-    ...createHistoryShowResource(
-      permissions,
-      "controllable_unit_suspension",
-      ControllableUnitSuspensionShow,
-    ),
-    ...createHistoryShowResource(
+    ...createHistoryResource(permissions, "controllable_unit", {
+      list: ControllableUnitHistoryList,
+    }),
+    ...createHistoryResource(permissions, "controllable_unit_suspension", {
+      list: ControllableUnitSuspensionHistoryList,
+      show: ControllableUnitSuspensionShow,
+    }),
+    ...createHistoryResource(
       permissions,
       "controllable_unit_service_provider",
-      ControllableUnitServiceProviderShow,
+      {
+        list: ControllableUnitServiceProviderHistoryList,
+        show: ControllableUnitServiceProviderShow,
+      },
     ),
-    ...createHistoryShowResource(
-      permissions,
-      "technical_resource",
-      TechnicalResourceShow,
-    ),
+    ...createHistoryResource(permissions, "technical_resource", {
+      list: TechnicalResourceHistoryList,
+      show: TechnicalResourceShow,
+    }),
   );
 
   return resources;

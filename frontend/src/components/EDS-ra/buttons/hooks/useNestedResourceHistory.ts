@@ -35,19 +35,19 @@ export const useNestedResourceHistory = (
 
   if (targetingHistoryOfSingleRow) parentPath.pop();
 
-  const parentPathS = parentPath.map((p) => `/${p.resource}/${p.id}`).join("");
+  const parent = parentPath.at(-1);
 
   const childAPIResource =
     props.childAPIResource ??
     `${parentPath.map((p) => p.resource).join("_")}_${props.child}`;
 
-  const filter = childID
-    ? `?filter=` +
-      encodeURIComponent(`{ "${childAPIResource}_id": ${childID} }`)
-    : // Explicit empty filter overrides any filter stored by react-admin
-      `?filter=${encodeURIComponent("{}")}`;
+  const query = childID
+    ? `${childAPIResource}_id=${childID}`
+    : parent
+      ? `${parent.resource}_id=${parent.id}`
+      : "";
 
-  const to = `${parentPathS}/${props.child}_history${filter}`;
+  const to = `/${childAPIResource}_history${query && `?${query}`}`;
 
   const disabled = !permissions?.allow(
     `${childAPIResource}_history` as PermissionTarget,

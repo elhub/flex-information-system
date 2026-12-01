@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../components/EDS-ra/list";
 import {
   DateField,
@@ -10,6 +9,7 @@ import {
   zSystemOperatorProductType,
   zSystemOperatorProductTypeHistory,
 } from "../generated-client/zod.gen";
+import { useHistoryFilter } from "../hooks/useHistoryFilter";
 import { getFields } from "../zod";
 
 type Props = {
@@ -19,17 +19,17 @@ type Props = {
 export const SystemOperatorProductTypeHistoryList = ({
   systemOperatorProductTypeId,
 }: Props) => {
-  const params = useParams();
-  const system_operator_product_type_id =
-    params.system_operator_product_type_id ?? systemOperatorProductTypeId;
-
+  const filter = useHistoryFilter(["system_operator_product_type_id"], {
+    system_operator_product_type_id: systemOperatorProductTypeId,
+  });
   const fields = getFields(zSystemOperatorProductType.shape);
   const historyFields = getFields(zSystemOperatorProductTypeHistory.shape);
 
   return (
     <List
       resource="system_operator_product_type_history"
-      filter={{ system_operator_product_type_id }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}

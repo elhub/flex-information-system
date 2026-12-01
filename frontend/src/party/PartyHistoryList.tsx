@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../components/EDS-ra/list";
 import {
   DateField,
@@ -7,6 +6,7 @@ import {
   TextField,
 } from "../components/EDS-ra/fields";
 import { zParty, zPartyHistory } from "../generated-client/zod.gen";
+import { useHistoryFilter } from "../hooks/useHistoryFilter";
 import { getFields } from "../zod";
 
 type Props = {
@@ -14,18 +14,15 @@ type Props = {
 };
 
 export const PartyHistoryList = ({ partyId }: Props) => {
-  let { party_id } = useParams();
-  if (!party_id && partyId) {
-    party_id = partyId;
-  }
-
+  const filter = useHistoryFilter(["party_id"], { party_id: partyId });
   const fields = getFields(zParty.shape);
   const historyFields = getFields(zPartyHistory.shape);
 
   return (
     <List
       resource="party_history"
-      filter={{ party_id }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}

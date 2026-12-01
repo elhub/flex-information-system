@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import {
   DateField,
@@ -11,11 +10,14 @@ import {
   zControllableUnitServiceProvider,
   zControllableUnitServiceProviderHistory,
 } from "../../generated-client/zod.gen";
+import { useHistoryFilter } from "../../hooks/useHistoryFilter";
 import { getFields } from "../../zod";
 
 export const ControllableUnitServiceProviderHistoryList = () => {
-  const { controllable_unit_id } = useParams();
-
+  const filter = useHistoryFilter([
+    "controllable_unit_id",
+    "controllable_unit_service_provider_id",
+  ]);
   const fields = getFields(zControllableUnitServiceProvider.shape);
   const historyFields = getFields(
     zControllableUnitServiceProviderHistory.shape,
@@ -24,7 +26,8 @@ export const ControllableUnitServiceProviderHistoryList = () => {
   return (
     <List
       resource="controllable_unit_service_provider_history"
-      filter={{ controllable_unit_id }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}
