@@ -123,8 +123,6 @@ flowchart LR
   length of the roles that record events (for example
   `idle_in_transaction_session_timeout`, `statement_timeout`, or
   `transaction_timeout` on PostgreSQL 17 or newer) makes it true.
-- All database sessions must use the same `TimeZone`, since `recorded_at` is
-  stored from a timestamp without time zone.
 - Events reach consumers about 30 seconds after they were recorded.
 
 ### A new consumer
