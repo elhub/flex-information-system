@@ -1,6 +1,6 @@
 import { Form, useRecordContext } from "ra-core";
-import { useLocation } from "react-router-dom";
 import { useMemo } from "react";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import {
   AutocompleteReferenceInput,
   DateTimeInput,
@@ -31,7 +31,7 @@ const fields = getFields(
 
 export const ServiceProvidingGroupGridPrequalificationInput = () => {
   const createOrUpdate = useCreateOrUpdate();
-  const { state: overrideRecord } = useLocation();
+  const overrideRecord = useCreatePageDefaults();
   const actualRecord = useRecordContext();
 
   const record = useMemo(

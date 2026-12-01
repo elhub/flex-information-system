@@ -20,7 +20,6 @@ import {
   IconTrash,
 } from "@elhub/ds-icons";
 import { Permissions } from "../../auth/permissions";
-import { ControllableUnitServiceProviderLocationState } from "./ControllableUnitServiceProviderInput";
 import { ControllableUnit } from "../../generated-client";
 import { zControllableUnitServiceProvider } from "../../generated-client/zod.gen";
 import { getFields } from "../../zod";
@@ -146,22 +145,20 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
   );
 };
 
-const CreateButton = ({ id }: { id: number | undefined }) => {
-  const locationState: ControllableUnitServiceProviderLocationState = {
-    cusp: { controllable_unit_id: id },
-  };
-  return (
-    <Button
-      as={RouterLink}
-      icon={IconPlus}
-      to={`/controllable_unit/${id}/service_provider/create`}
-      state={id ? locationState : undefined}
-      variant="invisible"
-    >
-      Create
-    </Button>
-  );
-};
+const CreateButton = ({ id }: { id: number | undefined }) => (
+  <Button
+    as={RouterLink}
+    icon={IconPlus}
+    to={
+      id
+        ? `/controllable_unit_service_provider/create?controllable_unit_id=${id}`
+        : "/controllable_unit_service_provider/create"
+    }
+    variant="invisible"
+  >
+    Create
+  </Button>
+);
 
 const CULookupButton = ({
   business_id,

@@ -15,7 +15,7 @@ import {
   zControllableUnitServiceProviderCreateRequest,
 } from "../../generated-client/zod.gen";
 import { ControllableUnitServiceProvider } from "../../generated-client";
-import useLocationState from "../../hooks/useLocationState";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import { FormContainer, Heading, FlexDiv } from "../../components/ui";
 import {
   TextInput,
@@ -26,28 +26,25 @@ import {
 } from "../../components/EDS-ra/inputs";
 import { formatISO, parse } from "date-fns";
 
-export type ControllableUnitServiceProviderLocationState = {
-  cusp?: Partial<ControllableUnitServiceProvider>;
+export const ControllableUnitServiceProviderInput = () => {
+  const createDefaults = useCreatePageDefaults();
   // if we came to this page as a user who cannot see the CU, we want to input a
   // CU ID, instead of using the autocomplete component that works from the list
   // of readable CUs
-  cuIDAsNumber?: boolean;
-};
-
-export const ControllableUnitServiceProviderInput = () => {
-  const locationState =
-    useLocationState<ControllableUnitServiceProviderLocationState>();
-  const { cusp, cuIDAsNumber } = locationState ?? {};
+  const cuIDAsNumber = createDefaults.cu_id_as_number === "true";
   const actualRecord = useRecordContext<ControllableUnitServiceProvider>();
 
-  const overrideRecord = zControllableUnitServiceProvider.partial().parse({
-    ...cusp,
-    // if valid_from is given by CU create page, it will be a date (YYYY-MM-DD)
-    // and needs to be converted to a locally midnight-aligned datetime
-    ...(cusp?.valid_from && {
-      valid_from: formatISO(parse(cusp.valid_from, "yyyy-MM-dd", new Date())),
-    }),
-  });
+  const overrideRecord =
+    zControllableUnitServiceProvider.partial().safeParse({
+      ...createDefaults,
+      // if valid_from is given by CU create page, it will be a date (YYYY-MM-DD)
+      // and needs to be converted to a locally midnight-aligned datetime
+      ...(typeof createDefaults.valid_from === "string" && {
+        valid_from: formatISO(
+          parse(createDefaults.valid_from, "yyyy-MM-dd", new Date()),
+        ),
+      }),
+    }).data ?? {};
 
   const hasOverride = countDefinedValues(overrideRecord) > 0;
 

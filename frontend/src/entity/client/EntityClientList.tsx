@@ -176,8 +176,7 @@ const CreateEntityClientButton = ({ entityId }: { entityId: any }) => (
   <Button
     as={RouterLink}
     size="small"
-    to={`/entity/${entityId}/client/create`}
-    state={{ entity_id: entityId }}
+    to={`/entity_client/create?entity_id=${entityId}`}
     variant="primary"
     icon={IconPlus}
   >

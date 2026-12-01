@@ -1,5 +1,4 @@
-import { Resource, Create, ResourceContextProvider } from "react-admin";
-import { Route } from "react-router-dom";
+import { Resource, Create } from "react-admin";
 import { JSX } from "react";
 import { EditRedirectPreviousPage } from "./shared";
 import { Permissions } from "../auth/permissions";
@@ -42,24 +41,7 @@ export const createEntityResources = (permissions: Permissions) => {
         )
       }
       recordRepresentation="name"
-    >
-      {/* client subresource */}
-      {/* list is part of ENT show page */}
-      <Route
-        path=":entity_id/client/create"
-        element={
-          <ResourceContextProvider value="entity_client">
-            <Create
-              redirect={(_: any, _id: any, record: any) =>
-                `entity/${record.entity_id}/show?tab=client`
-              }
-            >
-              <EntityClientInput />
-            </Create>
-          </ResourceContextProvider>
-        }
-      />
-    </Resource>,
+    />,
   );
 
   if (permissions.allow("entity_client", "read")) {
@@ -72,6 +54,17 @@ export const createEntityResources = (permissions: Permissions) => {
             <EditRedirectPreviousPage>
               <EntityClientInput />
             </EditRedirectPreviousPage>
+          ) : undefined
+        }
+        create={
+          permissions.allow("entity_client", "create") ? (
+            <Create
+              redirect={(_: any, _id: any, record: any) =>
+                `entity/${record.entity_id}/show?tab=client`
+              }
+            >
+              <EntityClientInput />
+            </Create>
           ) : undefined
         }
       />,

@@ -5,8 +5,7 @@ import {
   FormToolbar,
   PartyReferenceInput,
 } from "../../components/EDS-ra/inputs";
-import { ControllableUnitSuspension } from "../../generated-client";
-import useLocationState from "../../hooks/useLocationState";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import {
   zControllableUnitSuspension,
   zControllableUnitSuspensionCreateRequest,
@@ -14,18 +13,12 @@ import {
 import { getFields, unTypedZodResolver } from "../../zod";
 import { FormContainer, Heading } from "../../components/ui";
 
-export type ControllableUnitSuspensionLocationState = {
-  cus?: Partial<ControllableUnitSuspension>;
-};
-
 const fields = getFields(zControllableUnitSuspensionCreateRequest.shape);
 
 export const ControllableUnitSuspensionInput = () => {
-  const locationState =
-    useLocationState<ControllableUnitSuspensionLocationState>();
-  const overrideRecord = zControllableUnitSuspension
-    .partial()
-    .parse(locationState?.cus);
+  const createDefaults = useCreatePageDefaults();
+  const overrideRecord =
+    zControllableUnitSuspension.partial().safeParse(createDefaults).data ?? {};
   const actualRecord = useRecordContext();
   const { data: identity } = useGetIdentity();
   const isSystemOperator = identity?.role == "flex_system_operator";

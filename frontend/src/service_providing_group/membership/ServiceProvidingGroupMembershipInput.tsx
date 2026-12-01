@@ -1,6 +1,6 @@
 import { Form, useRecordContext, useTranslate } from "ra-core";
-import { useLocation } from "react-router-dom";
 import { useMemo } from "react";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import { useCreateOrUpdate } from "../../auth";
 import { zServiceProvidingGroupMembershipCreateRequest } from "../../generated-client/zod.gen";
 import { getFields, unTypedZodResolver } from "../../zod";
@@ -28,7 +28,7 @@ const fields = getFields(zServiceProvidingGroupMembershipCreateRequest.shape);
 
 export const ServiceProvidingGroupMembershipInput = () => {
   const translate = useTranslate();
-  const { state: overrideRecord } = useLocation();
+  const overrideRecord = useCreatePageDefaults();
   const actualRecord = useRecordContext();
   const createOrUpdate = useCreateOrUpdate();
 

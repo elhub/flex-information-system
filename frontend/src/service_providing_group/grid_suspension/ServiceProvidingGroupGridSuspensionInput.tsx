@@ -10,7 +10,7 @@ import {
   ServiceProvidingGroupGridSuspensionCreateRequest,
   ServiceProvidingGroupGridSuspensionUpdateRequest,
 } from "../../generated-client";
-import useLocationState from "../../hooks/useLocationState";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import {
   zServiceProvidingGroupGridSuspension,
   zServiceProvidingGroupGridSuspensionCreateRequest,
@@ -18,20 +18,15 @@ import {
 import { getFields, unTypedZodResolver } from "../../zod";
 import { FormContainer, Heading } from "../../components/ui";
 
-export type ServiceProvidingGroupGridSuspensionLocationState = {
-  spggs: Partial<ServiceProvidingGroupGridSuspension>;
-};
-
 const fields = getFields(
   zServiceProvidingGroupGridSuspensionCreateRequest.shape,
 );
 
 export const ServiceProvidingGroupGridSuspensionInput = () => {
-  const locationState =
-    useLocationState<ServiceProvidingGroupGridSuspensionLocationState>();
+  const createDefaults = useCreatePageDefaults();
   const overrideRecord = zServiceProvidingGroupGridSuspension
     .partial()
-    .safeParse(locationState?.spggs ?? {});
+    .safeParse(createDefaults);
 
   const actualRecord = useRecordContext<ServiceProvidingGroupGridSuspension>();
   const { data: identity } = useGetIdentity();

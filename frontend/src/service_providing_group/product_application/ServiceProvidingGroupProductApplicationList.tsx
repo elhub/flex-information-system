@@ -28,7 +28,7 @@ const SERVICE_PROVIDER_FILTER =
 
 const createPath = (spgId?: number) =>
   spgId
-    ? `/service_providing_group/${spgId}/product_application/create`
+    ? `/service_providing_group_product_application/create?service_providing_group_id=${spgId}`
     : "/service_providing_group_product_application/create";
 
 const Dash = () => <BodyText size="small">-</BodyText>;

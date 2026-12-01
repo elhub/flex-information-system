@@ -1,5 +1,5 @@
 ﻿import { Form, useRecordContext } from "ra-core";
-import { useLocation } from "react-router-dom";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import { zEntityClientCreateRequest } from "../../generated-client/zod.gen";
 import { getFields, unTypedZodResolver } from "../../zod";
 import { FormContainer } from "../../components/ui";
@@ -16,7 +16,7 @@ const fields = getFields(zEntityClientCreateRequest.shape);
 
 // common layout to create and edit pages
 export const EntityClientInput = () => {
-  const { state: overrideRecord } = useLocation();
+  const overrideRecord = useCreatePageDefaults();
   const actualRecord = useRecordContext();
   const record = { ...actualRecord, ...overrideRecord };
   const entityId = record?.entity_id;

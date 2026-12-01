@@ -31,10 +31,9 @@ import { eventListLink } from "../../event/eventListLink";
 
 const CreateButton = ({ id }: { id: Identifier }) => {
   const navigate = useNavigate();
-  const state = { party_id: id };
   return (
     <Button
-      onClick={() => navigate(`/party/${id}/membership/create`, { state })}
+      onClick={() => navigate(`/party_membership/create?party_id=${id}`)}
       variant="invisible"
       icon={IconPlus}
     >

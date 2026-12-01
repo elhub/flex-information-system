@@ -1,4 +1,4 @@
-import { Resource, ResourceContextProvider } from "react-admin";
+import { Resource } from "react-admin";
 import { Route } from "react-router-dom";
 import { JSX } from "react";
 import {
@@ -70,51 +70,8 @@ export const createServiceProvidingGroupResources = (
         />
         {/* Membership routes */}
         <Route
-          path=":service_providing_group_id/membership/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupMembershipInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
           path=":service_providing_group_id/membership_history"
           element={<ServiceProvidingGroupMembershipHistoryList />}
-        />
-        {/* Grid Prequalification routes */}
-        <Route
-          path=":service_providing_group_id/grid_prequalification/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_prequalification">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupGridPrequalificationInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        {/* Product Application routes */}
-        <Route
-          path=":service_providing_group_id/product_application/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_application">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupProductApplicationInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        {/* service providing group grid suspension */}
-        <Route
-          path=":service_providing_group_id/grid_suspension/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupGridSuspensionInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
         />
         {/* service providing group grid suspension relation history */}
         <Route
@@ -122,16 +79,6 @@ export const createServiceProvidingGroupResources = (
           element={<ServiceProvidingGroupGridSuspensionHistoryList />}
         />
         {/* Product Suspension routes */}
-        <Route
-          path=":service_providing_group_id/product_suspension/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupProductSuspensionInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
         <Route
           path=":service_providing_group_id/product_suspension_history"
           element={<ServiceProvidingGroupProductSuspensionHistoryList />}

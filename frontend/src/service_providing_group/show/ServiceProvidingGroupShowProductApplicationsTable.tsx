@@ -131,8 +131,7 @@ export const ServiceProvidingGroupShowProductApplicationsTable = ({
           ) : (
             <Button
               as={RouterLink}
-              to={`/service_providing_group/${spgId}/product_application/create`}
-              state={{ service_providing_group_id: spgId }}
+              to={`/service_providing_group_product_application/create?service_providing_group_id=${spgId}`}
               variant="primary"
               icon={IconPlus}
             >
@@ -172,7 +171,7 @@ export const ServiceProvidingGroupShowProductApplicationsTable = ({
               (d) => d.spgId === spgId && d.draftId === draftId,
             );
             navigate(
-              `/service_providing_group/${spgId}/product_application/create`,
+              `/service_providing_group_product_application/create?service_providing_group_id=${spgId}`,
               { state: { ...draft?.values, __draftId: draftId } },
             );
           } else {

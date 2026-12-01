@@ -1,4 +1,4 @@
-import { Resource, Create, ResourceContextProvider } from "react-admin";
+import { Resource, Create } from "react-admin";
 import { Route } from "react-router-dom";
 import { JSX } from "react";
 import { EditRedirectPreviousPage, createHistoryShowResource } from "./shared";
@@ -45,20 +45,6 @@ export const createPartyResources = (permissions: Permissions) => {
       <Route path=":party_id/history" element={<PartyHistoryList />} />
       {/* party membership relation */}
       {/* list is part of PTY show page */}
-      <Route
-        path=":party_id/membership/create"
-        element={
-          <ResourceContextProvider value="party_membership">
-            <Create
-              redirect={(_: any, _id: any, record: any) =>
-                `party/${record.party_id}/show`
-              }
-            >
-              <PartyMembershipInput />
-            </Create>
-          </ResourceContextProvider>
-        }
-      />
       {/* party membership relation history */}
       <Route
         path=":party_id/membership_history"
@@ -77,6 +63,17 @@ export const createPartyResources = (permissions: Permissions) => {
             <EditRedirectPreviousPage>
               <PartyMembershipInput />
             </EditRedirectPreviousPage>
+          ) : undefined
+        }
+        create={
+          permissions.allow("party_membership", "create") ? (
+            <Create
+              redirect={(_: any, _id: any, record: any) =>
+                `party/${record.party_id}/show`
+              }
+            >
+              <PartyMembershipInput />
+            </Create>
           ) : undefined
         }
       />,

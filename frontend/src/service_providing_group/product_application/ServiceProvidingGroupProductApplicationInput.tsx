@@ -28,6 +28,7 @@ import {
 } from "../../components/EDS-ra/inputs";
 import { SystemOperatorProductTypesInput } from "../../product_type/components";
 import { draftStorageKey } from "../../hooks/useSpgpaDrafts";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import { DraftAutosaveWatcher } from "./DraftAutosaveWatcher";
 
 // ramping_capability and ramping_description are required in the frontend even
@@ -77,16 +78,18 @@ const AdditionalInformationNotice = () => {
 export const ServiceProvidingGroupProductApplicationInput = () => {
   const translate = useTranslate();
   const navigate = useNavigate();
-  const { state: overrideRecord } = useLocation();
+  const createDefaults = useCreatePageDefaults();
+  // Draft restore still passes the saved form values through location state
+  const { state: draftState } = useLocation();
+  const overrideRecord = { ...createDefaults, ...draftState };
   const actualRecord = useRecordContext();
 
   // Read the draft ID from location state when restoring a saved draft.
   // This must be extracted before Zod parses the state, as Zod strips unknown keys.
   const restoredDraftId = overrideRecord?.__draftId as string | undefined;
 
-  const parsedOverrideRecord = spgpaFormSchema
-    .partial()
-    .parse(overrideRecord ?? {});
+  const parsedOverrideRecord =
+    spgpaFormSchema.partial().safeParse(overrideRecord).data ?? {};
 
   const record = { ...actualRecord, ...parsedOverrideRecord };
   const createOrUpdate = useCreateOrUpdate();

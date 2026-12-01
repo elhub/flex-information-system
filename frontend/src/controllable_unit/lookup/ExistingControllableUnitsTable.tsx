@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslate } from "ra-core";
 import { ControllableUnitLookup } from "../../generated-client";
-import { ControllableUnitServiceProviderLocationState } from "../service_provider/ControllableUnitServiceProviderInput";
 import {
   Heading,
   BodyText,
@@ -79,13 +78,11 @@ export const ExistingControllableUnitsTable = ({
         </Table.Header>
         <Table.Body>
           {controllableUnits.map((cu) => {
-            const cuspState: ControllableUnitServiceProviderLocationState = {
-              cusp: {
-                controllable_unit_id: cu.id,
-                end_user_id: endUserId,
-              },
-              cuIDAsNumber: true,
-            };
+            const createParams = new URLSearchParams({
+              controllable_unit_id: String(cu.id),
+              end_user_id: String(endUserId),
+              cu_id_as_number: "true",
+            });
 
             return (
               <Table.ExpandableRow
@@ -103,8 +100,7 @@ export const ExistingControllableUnitsTable = ({
                 <Table.DataCell>
                   <Button
                     as={Link}
-                    to="/controllable_unit_service_provider/create"
-                    state={cuspState}
+                    to={`/controllable_unit_service_provider/create?${createParams}`}
                     variant="primary"
                     size="small"
                   >

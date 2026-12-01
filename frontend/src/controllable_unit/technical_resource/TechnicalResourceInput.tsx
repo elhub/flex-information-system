@@ -1,7 +1,7 @@
 import { Form, useRecordContext } from "ra-core";
 import { zTechnicalResource } from "../../generated-client/zod.gen";
 import { TechnicalResource } from "../../generated-client";
-import useLocationState from "../../hooks/useLocationState";
+import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import { zTechnicalResourceCreateRequest } from "../../generated-client/zod.gen";
 import { getFields, unTypedZodResolver } from "../../zod";
 import { FormContainer, BodyText, Heading, FlexDiv } from "../../components/ui";
@@ -15,15 +15,10 @@ import {
   FormToolbar,
 } from "../../components/EDS-ra/inputs";
 
-export type TechnicalResourceInputLocationState = {
-  technicalResource?: Partial<TechnicalResource>;
-};
-
 export const TechnicalResourceInput = () => {
-  const locationState = useLocationState<TechnicalResourceInputLocationState>();
-  const technicalResourceOverride = zTechnicalResource
-    .partial()
-    .parse(locationState?.technicalResource ?? {});
+  const createDefaults = useCreatePageDefaults();
+  const technicalResourceOverride =
+    zTechnicalResource.partial().safeParse(createDefaults).data ?? {};
 
   const record = useRecordContext<TechnicalResource>();
 

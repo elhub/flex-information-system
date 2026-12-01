@@ -65,8 +65,7 @@ export const ServiceProvidingGroupShowGridPrequalificationsTable = ({
         {canCreate && (
           <Button
             as={RouterLink}
-            to={`/service_providing_group/${spgId}/grid_prequalification/create`}
-            state={{ service_providing_group_id: spgId }}
+            to={`/service_providing_group_grid_prequalification/create?service_providing_group_id=${spgId}`}
             variant="primary"
             icon={IconPlus}
           >
