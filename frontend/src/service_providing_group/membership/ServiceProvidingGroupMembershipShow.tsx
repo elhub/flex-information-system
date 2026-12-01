@@ -49,9 +49,6 @@ const ServiceProvidingGroupMembershipShowContent = () => {
     false;
   const canReadEvents = permissions?.allow("event", "read") ?? false;
 
-  const historyFilter = encodeURIComponent(
-    JSON.stringify({ service_providing_group_membership_id: membershipId }),
-  );
   const eventsLink = eventListLink(
     "subject",
     `/service_providing_group_membership/${membershipId}`,
@@ -77,7 +74,7 @@ const ServiceProvidingGroupMembershipShowContent = () => {
       ]}
       moreNavigationActions={[
         {
-          to: `/service_providing_group/${record.service_providing_group_id}/membership_history?filter=${historyFilter}`,
+          to: `/service_providing_group_membership_history?service_providing_group_membership_id=${membershipId}`,
           title: translate("text.cu_spg_show_history"),
           shouldShow: canViewHistory,
         },

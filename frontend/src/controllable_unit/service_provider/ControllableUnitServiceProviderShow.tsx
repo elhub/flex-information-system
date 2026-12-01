@@ -45,12 +45,6 @@ const HistoryButton = () => {
 
   if (!record || record.id == null) return null;
 
-  const filter =
-    `?filter=` +
-    encodeURIComponent(
-      `{ "controllable_unit_service_provider_id": ${record.id} }`,
-    );
-
   return (
     <Button
       variant="invisible"
@@ -65,7 +59,7 @@ const HistoryButton = () => {
       onClick={(e: React.MouseEvent) => {
         e.stopPropagation();
         navigate(
-          `/controllable_unit/${record.controllable_unit_id}/service_provider_history${filter}`,
+          `/controllable_unit_service_provider_history?controllable_unit_service_provider_id=${record.id}`,
         );
       }}
     >

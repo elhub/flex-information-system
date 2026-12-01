@@ -9,10 +9,10 @@ import { Link as RouterLink, useParams } from "react-router-dom";
 import { FunctionField } from "react-admin";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import { DateField, TextField } from "../../components/EDS-ra/fields";
-import { NestedResourceHistoryButton } from "../../components/EDS-ra/buttons";
 import { useConfirmAction } from "../../components/ConfirmAction";
 import { Button, Dropdown, Link, Loader } from "../../components/ui";
 import {
+  IconClockReset,
   IconDots,
   IconPencil,
   IconPlus,
@@ -53,10 +53,6 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
     content: translate("text.delete_confirm"),
     onConfirmMutation: { mutationFn: async () => deleteMutation() },
   });
-  const base = `/controllable_unit/${record.controllable_unit_id}`;
-  const historyFilter = encodeURIComponent(
-    `{ "controllable_unit_service_provider_id": ${record.id} }`,
-  );
   const eventsLink = eventListLink(
     "subject",
     `/controllable_unit_service_provider/${record.id}`,
@@ -118,7 +114,7 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
                 {canReadHistory && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`${base}/service_provider_history?filter=${historyFilter}`}
+                    to={`/controllable_unit_service_provider_history?controllable_unit_service_provider_id=${record.id}`}
                   >
                     <div className="flex items-center gap-2">
                       {translate("text.tab.history")}
@@ -202,6 +198,10 @@ export const ControllableUnitServiceProviderList = ({
     "create",
   );
   const canLookup = permissions?.allow("controllable_unit", "lookup");
+  const canReadHistory = permissions?.allow(
+    "controllable_unit_service_provider_history",
+    "read",
+  );
 
   if (isLoading) return <Loader />;
   if (!canRead) return null;
@@ -213,7 +213,19 @@ export const ControllableUnitServiceProviderList = ({
       ? [<CULookupButton key="lookup" business_id={cu.business_id} />]
       : []),
     ...(canCreate ? [<CreateButton key="create" id={cu?.id} />] : []),
-    <NestedResourceHistoryButton key="history" child="service_provider" />,
+    ...(canReadHistory
+      ? [
+          <Button
+            key="history"
+            as={RouterLink}
+            to={`/controllable_unit_service_provider_history${cu ? `?controllable_unit_id=${cu.id}` : ""}`}
+            icon={IconClockReset}
+            variant="invisible"
+          >
+            View History
+          </Button>,
+        ]
+      : []),
   ];
 
   return (

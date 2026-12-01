@@ -102,12 +102,10 @@ const HistoryButton = () => {
     return null;
   }
 
-  const filter = `?filter=${encodeURIComponent(JSON.stringify({ technical_resource_id: record.id }))}`;
-
   return (
     <Button
       as={RouterLink}
-      to={`/controllable_unit/${record.controllable_unit_id}/technical_resource_history${filter}`}
+      to={`/technical_resource_history?technical_resource_id=${record.id}`}
       variant="invisible"
       icon={IconClockReset}
     >

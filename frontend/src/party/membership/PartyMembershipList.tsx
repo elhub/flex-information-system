@@ -9,13 +9,13 @@ import {
 import { useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
+  IconClockReset,
   IconDots,
   IconPencil,
   IconPlus,
   IconSearch,
   IconTrash,
 } from "@elhub/ds-icons";
-import { NestedResourceHistoryButton } from "../../components/EDS-ra";
 import { ColumnOf, SimpleTable } from "../../components/SimpleTable";
 import { useConfirmAction } from "../../components/ConfirmAction";
 import { Button, Chips, Dropdown } from "../../components/ui";
@@ -56,9 +56,6 @@ const RowActionsMenu = ({ record }: { record: PartyMembershipRow }) => {
     onConfirmMutation: { mutationFn: () => remove.mutateAsync(record.id) },
   });
 
-  const historyFilter = encodeURIComponent(
-    JSON.stringify({ party_membership_id: record.id }),
-  );
   const eventsLink = eventListLink("subject", `/party_membership/${record.id}`);
 
   const hasActions = canUpdate || canDelete;
@@ -117,7 +114,7 @@ const RowActionsMenu = ({ record }: { record: PartyMembershipRow }) => {
                 {canReadHistory && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`/party/${record.party_id}/membership_history?filter=${historyFilter}`}
+                    to={`/party_membership_history?party_membership_id=${record.id}`}
                   >
                     <div className="flex items-center gap-2">
                       {translate("text.tab.history")}
@@ -160,6 +157,7 @@ export const PartyMembershipList = () => {
   const canRead = permissions?.allow("party_membership", "read");
   const canCreate = permissions?.allow("party_membership", "create");
   const canLookup = permissions?.allow("entity", "lookup");
+  const canReadHistory = permissions?.allow("party_membership_history", "read");
 
   if (!canRead) return null;
 
@@ -211,7 +209,16 @@ export const PartyMembershipList = () => {
             Add new member
           </Button>
         )}
-        <NestedResourceHistoryButton child="membership" label="View History" />
+        {canReadHistory && (
+          <Button
+            as={RouterLink}
+            to={`/party_membership_history?party_id=${id}`}
+            icon={IconClockReset}
+            variant="invisible"
+          >
+            View History
+          </Button>
+        )}
       </div>
       <SimpleTable
         data={data ?? []}

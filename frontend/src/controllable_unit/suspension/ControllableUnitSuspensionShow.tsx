@@ -46,10 +46,6 @@ const HistoryButton = () => {
 
   if (!record || record.id == null) return null;
 
-  const filter =
-    `?filter=` +
-    encodeURIComponent(`{ "controllable_unit_suspension_id": ${record.id} }`);
-
   return (
     <Button
       variant="invisible"
@@ -61,7 +57,7 @@ const HistoryButton = () => {
       onClick={(e: React.MouseEvent) => {
         e.stopPropagation();
         navigate(
-          `/controllable_unit/${record.controllable_unit_id}/suspension_history${filter}`,
+          `/controllable_unit_suspension_history?controllable_unit_suspension_id=${record.id}`,
         );
       }}
     >

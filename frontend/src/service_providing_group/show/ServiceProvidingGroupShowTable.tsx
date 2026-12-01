@@ -73,9 +73,6 @@ const RowActionsMenu = ({
     "read",
   );
   const canReadEvent = !!permissions?.allow("event", "read");
-  const historyFilter = encodeURIComponent(
-    JSON.stringify({ service_providing_group_membership_id: membershipId }),
-  );
   const eventsLink = eventListLink(
     "subject",
     `/service_providing_group_membership/${membershipId}`,
@@ -134,7 +131,7 @@ const RowActionsMenu = ({
                 {canReadHistory && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`/service_providing_group/${spgId}/membership_history?filter=${historyFilter}`}
+                    to={`/service_providing_group_membership_history?service_providing_group_membership_id=${membershipId}`}
                   >
                     <div className="flex items-center gap-2">
                       {translate("text.tab.history")}
