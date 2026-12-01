@@ -5,7 +5,7 @@ import {
   FormToolbar,
   PartyReferenceInput,
 } from "../../components/EDS-ra/inputs";
-import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
+import { useLocation } from "react-router-dom";
 import {
   zControllableUnitSuspension,
   zControllableUnitSuspensionCreateRequest,
@@ -16,9 +16,9 @@ import { FormContainer, Heading } from "../../components/ui";
 const fields = getFields(zControllableUnitSuspensionCreateRequest.shape);
 
 export const ControllableUnitSuspensionInput = () => {
-  const createDefaults = useCreatePageDefaults();
+  const { state } = useLocation();
   const overrideRecord =
-    zControllableUnitSuspension.partial().safeParse(createDefaults).data ?? {};
+    zControllableUnitSuspension.partial().safeParse(state).data ?? {};
   const actualRecord = useRecordContext();
   const { data: identity } = useGetIdentity();
   const isSystemOperator = identity?.role == "flex_system_operator";

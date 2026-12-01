@@ -33,7 +33,11 @@ const CreateButton = ({ id }: { id: Identifier }) => {
   const navigate = useNavigate();
   return (
     <Button
-      onClick={() => navigate(`/party_membership/create?party_id=${id}`)}
+      onClick={() =>
+        navigate("/party_membership/create", {
+          state: { party_id: Number(id) },
+        })
+      }
       variant="invisible"
       icon={IconPlus}
     >

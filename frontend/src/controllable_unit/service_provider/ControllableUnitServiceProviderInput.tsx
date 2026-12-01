@@ -5,7 +5,7 @@ import {
   useTranslate,
   UserIdentity,
 } from "ra-core";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useCreateOrUpdate } from "../../auth";
 import { ValidTimeTooltip } from "../../components/ValidTimeTooltip";
 import { getFields, unTypedZodResolver } from "../../zod";
@@ -15,7 +15,6 @@ import {
   zControllableUnitServiceProviderCreateRequest,
 } from "../../generated-client/zod.gen";
 import { ControllableUnitServiceProvider } from "../../generated-client";
-import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import { FormContainer, Heading, FlexDiv } from "../../components/ui";
 import {
   TextInput,
@@ -27,21 +26,21 @@ import {
 import { formatISO, parse } from "date-fns";
 
 export const ControllableUnitServiceProviderInput = () => {
-  const createDefaults = useCreatePageDefaults();
+  const { state } = useLocation();
   // if we came to this page as a user who cannot see the CU, we want to input a
   // CU ID, instead of using the autocomplete component that works from the list
   // of readable CUs
-  const cuIDAsNumber = createDefaults.cu_id_as_number === "true";
+  const cuIDAsNumber = state?.cu_id_as_number === true;
   const actualRecord = useRecordContext<ControllableUnitServiceProvider>();
 
   const overrideRecord =
     zControllableUnitServiceProvider.partial().safeParse({
-      ...createDefaults,
+      ...state,
       // if valid_from is given by CU create page, it will be a date (YYYY-MM-DD)
       // and needs to be converted to a locally midnight-aligned datetime
-      ...(typeof createDefaults.valid_from === "string" && {
+      ...(typeof state?.valid_from === "string" && {
         valid_from: formatISO(
-          parse(createDefaults.valid_from, "yyyy-MM-dd", new Date()),
+          parse(state.valid_from, "yyyy-MM-dd", new Date()),
         ),
       }),
     }).data ?? {};

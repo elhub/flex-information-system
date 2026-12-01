@@ -39,7 +39,8 @@ const CreateButton = ({
 }) => (
   <Button
     as={RouterLink}
-    to={`/technical_resource/create?controllable_unit_id=${controllableUnitId}`}
+    to="/technical_resource/create"
+    state={{ controllable_unit_id: Number(controllableUnitId) }}
     variant="primary"
     icon={IconPlus}
     size="small"

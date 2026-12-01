@@ -10,7 +10,7 @@ import {
   ServiceProvidingGroupGridSuspensionCreateRequest,
   ServiceProvidingGroupGridSuspensionUpdateRequest,
 } from "../../generated-client";
-import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
+import { useLocation } from "react-router-dom";
 import {
   zServiceProvidingGroupGridSuspension,
   zServiceProvidingGroupGridSuspensionCreateRequest,
@@ -23,10 +23,10 @@ const fields = getFields(
 );
 
 export const ServiceProvidingGroupGridSuspensionInput = () => {
-  const createDefaults = useCreatePageDefaults();
+  const { state } = useLocation();
   const overrideRecord = zServiceProvidingGroupGridSuspension
     .partial()
-    .safeParse(createDefaults);
+    .safeParse(state);
 
   const actualRecord = useRecordContext<ServiceProvidingGroupGridSuspension>();
   const { data: identity } = useGetIdentity();

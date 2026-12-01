@@ -28,7 +28,6 @@ import {
 } from "../../components/EDS-ra/inputs";
 import { SystemOperatorProductTypesInput } from "../../product_type/components";
 import { draftStorageKey } from "../../hooks/useSpgpaDrafts";
-import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
 import { DraftAutosaveWatcher } from "./DraftAutosaveWatcher";
 
 // ramping_capability and ramping_description are required in the frontend even
@@ -78,10 +77,8 @@ const AdditionalInformationNotice = () => {
 export const ServiceProvidingGroupProductApplicationInput = () => {
   const translate = useTranslate();
   const navigate = useNavigate();
-  const createDefaults = useCreatePageDefaults();
-  // Draft restore still passes the saved form values through location state
-  const { state: draftState } = useLocation();
-  const overrideRecord = { ...createDefaults, ...draftState };
+  // The state also carries the saved form values when restoring a draft
+  const { state: overrideRecord } = useLocation();
   const actualRecord = useRecordContext();
 
   // Read the draft ID from location state when restoring a saved draft.

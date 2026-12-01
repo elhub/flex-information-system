@@ -145,11 +145,8 @@ const CreateButton = ({ id }: { id: number | undefined }) => (
   <Button
     as={RouterLink}
     icon={IconPlus}
-    to={
-      id
-        ? `/controllable_unit_service_provider/create?controllable_unit_id=${id}`
-        : "/controllable_unit_service_provider/create"
-    }
+    to="/controllable_unit_service_provider/create"
+    state={id ? { controllable_unit_id: id } : undefined}
     variant="invisible"
   >
     Create

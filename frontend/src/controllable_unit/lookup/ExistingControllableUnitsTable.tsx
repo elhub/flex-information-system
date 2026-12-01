@@ -78,12 +78,6 @@ export const ExistingControllableUnitsTable = ({
         </Table.Header>
         <Table.Body>
           {controllableUnits.map((cu) => {
-            const createParams = new URLSearchParams({
-              controllable_unit_id: String(cu.id),
-              end_user_id: String(endUserId),
-              cu_id_as_number: "true",
-            });
-
             return (
               <Table.ExpandableRow
                 key={cu.id}
@@ -100,7 +94,12 @@ export const ExistingControllableUnitsTable = ({
                 <Table.DataCell>
                   <Button
                     as={Link}
-                    to={`/controllable_unit_service_provider/create?${createParams}`}
+                    to="/controllable_unit_service_provider/create"
+                    state={{
+                      controllable_unit_id: cu.id,
+                      end_user_id: endUserId,
+                      cu_id_as_number: true,
+                    }}
                     variant="primary"
                     size="small"
                   >

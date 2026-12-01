@@ -1,6 +1,6 @@
 import { Form, useGetIdentity, useRecordContext } from "ra-core";
 import { useMemo } from "react";
-import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
+import { useLocation } from "react-router-dom";
 import { getFields, unTypedZodResolver } from "../../zod";
 import { zServiceProvidingGroupProductSuspensionCreateRequest } from "../../generated-client/zod.gen";
 import { FormContainer, Heading, VerticalSpace } from "../../components/ui";
@@ -25,7 +25,7 @@ const filterRecord = ({
 });
 
 export const ServiceProvidingGroupProductSuspensionInput = () => {
-  const overrideRecord = useCreatePageDefaults();
+  const { state: overrideRecord } = useLocation();
   const actualRecord = useRecordContext();
   const { data: identity } = useGetIdentity();
   const isSystemOperator = identity?.role == "flex_system_operator";

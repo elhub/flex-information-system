@@ -1,6 +1,6 @@
 import { Form, useRecordContext } from "ra-core";
 import { useMemo } from "react";
-import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
+import { useLocation } from "react-router-dom";
 import { zPartyMembershipCreateRequest } from "../../generated-client/zod.gen";
 import { getFields, unTypedZodResolver } from "../../zod";
 import { FormContainer, Heading } from "../../components/ui";
@@ -21,7 +21,7 @@ const filterRecord = ({ party_id, entity_id, scopes }: any) => ({
 const fields = getFields(zPartyMembershipCreateRequest.shape);
 
 export const PartyMembershipInput = () => {
-  const overrideRecord = useCreatePageDefaults();
+  const { state: overrideRecord } = useLocation();
   const actualRecord = useRecordContext();
 
   const record = useMemo(

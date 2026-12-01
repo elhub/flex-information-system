@@ -34,8 +34,9 @@ Resources are not nested in URLs. Every resource, including relations such as
 (`/{resource}`, `/{resource}/create`, `/{resource}/:id/show`,
 `/{resource}/:id/edit` and `/{resource}_history`). The parent of a relation is
 data on the record, or a query parameter such as
-`/controllable_unit_service_provider/create?controllable_unit_id=5`, never a
-part of the path.
+`/party_membership_history?party_id=5` on history lists. When a create page is
+opened from a parent, the parent is passed as navigation state (not in the
+URL) to prefill the form. It is never a part of the path.
 
 For instance, the `controllable_unit_service_provider` relation links
 controllable units to service providers. The contracts are displayed as a tab

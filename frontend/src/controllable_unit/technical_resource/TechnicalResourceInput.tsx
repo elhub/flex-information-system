@@ -1,7 +1,7 @@
 import { Form, useRecordContext } from "ra-core";
 import { zTechnicalResource } from "../../generated-client/zod.gen";
 import { TechnicalResource } from "../../generated-client";
-import { useCreatePageDefaults } from "../../hooks/useCreatePageDefaults";
+import { useLocation } from "react-router-dom";
 import { zTechnicalResourceCreateRequest } from "../../generated-client/zod.gen";
 import { getFields, unTypedZodResolver } from "../../zod";
 import { FormContainer, BodyText, Heading, FlexDiv } from "../../components/ui";
@@ -16,9 +16,9 @@ import {
 } from "../../components/EDS-ra/inputs";
 
 export const TechnicalResourceInput = () => {
-  const createDefaults = useCreatePageDefaults();
+  const { state } = useLocation();
   const technicalResourceOverride =
-    zTechnicalResource.partial().safeParse(createDefaults).data ?? {};
+    zTechnicalResource.partial().safeParse(state).data ?? {};
 
   const record = useRecordContext<TechnicalResource>();
 
