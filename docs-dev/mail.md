@@ -74,12 +74,10 @@ in the history, so an update of another field could not be told from the
 rejection, and would send the mails twice. For such an event it checks that the
 version created by the event has the status `rejected`, that the previous
 version had another status, and that the event was recorded by an identity of
-the procuring SO. Recipients are the email-entities that were members of the SP
-party of the SPG at the time of the event, if the party was active then (read
-from the history), one mail per entity. Members that join or leave after the
-event do not change who is mailed. The template and content are generic, as
-above. The mail settings are the `MAIL_*` variables, and mails are only logged
-unless `MAIL_DRY_RUN=false`.
+the procuring SO. Recipients are the email-entities in the SP party of the SPG
+when the event is handled (active parties only), one mail per entity. The
+template and content are generic, as above. The mail settings are the `MAIL_*`
+variables, and mails are only logged unless `MAIL_DRY_RUN=false`.
 
 A mail that cannot be sent is logged and not retried. A crash between sending
 and moving the position of the consumer can send the mails of an event twice.

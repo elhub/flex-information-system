@@ -28,7 +28,6 @@ private val logger = KotlinLogging.logger {}
  *
  * Only updates that changed the status are of interest. Several updates in one transaction share a
  * version in the history, so an update of other fields could not be told from the rejection otherwise.
- * The recipients are the members of the service provider at the time of the event.
  *
  * Sending mail is fire and forget, like the other mails: a mail that cannot be sent is logged and the
  * event counts as handled. A crash between sending and moving the position can send the mails of an event
@@ -64,7 +63,7 @@ class SpgpaRejectedMailConsumer(
             val author = partyRepository.partyOfIdentity(event.recordedBy).bind()
             if (author != rejection.procuringSystemOperatorId) return@either
 
-            val recipients = repository.getEmailRecipients(rejection.serviceProviderId, event.recordedAt).bind()
+            val recipients = repository.getEmailRecipients(rejection.serviceProviderId).bind()
             if (recipients.isEmpty()) {
                 logger.info {
                     "No mail recipients in service provider ${rejection.serviceProviderId} for event ${event.id}"

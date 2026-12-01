@@ -76,20 +76,6 @@ class SpgpaRejectedMailConsumerTest : FunSpec({
         MailpitTestContainer.messages().shouldBeEmpty()
     }
 
-    test("mails the members from the time of the event, not from when the event is handled") {
-        val event = seedRejection(
-            rejectedBySo = true,
-            spEmails = listOf("member@example.com"),
-            joinedAfter = listOf("new@example.com"),
-            leftAfter = listOf("left@example.com"),
-        )
-
-        handle(event)
-
-        MailpitTestContainer.messages().flatMap { it.to }.sorted() shouldContainExactly
-            listOf("left@example.com", "member@example.com")
-    }
-
     test("does not handle an update that did not change the status") {
         val event = seedRejection(rejectedBySo = true, updatedFields = listOf("additional_information"))
 
@@ -122,30 +108,11 @@ private fun seedRejection(
     previousStatus: String = "requested",
     spEmails: List<String> = listOf("sp@example.com"),
     spStatus: String = "active",
-    joinedAfter: List<String> = emptyList(),
-    leftAfter: List<String> = emptyList(),
     updatedFields: List<String> = listOf("status"),
 ): Event = seed(Triggers.OFF) {
     val sp = insertServiceProvider()
     execute("UPDATE flex.party SET status = ? WHERE id = ?", spStatus, sp)
     spEmails.forEach { insertPartyMember(sp, it) }
-    execute("UPDATE flex.party SET record_time_range = tstzrange(?::timestamptz - interval '1 day', NULL) WHERE id = ?", REJECTED_AT, sp)
-    execute(
-        "UPDATE flex.party_membership SET record_time_range = tstzrange(?::timestamptz - interval '1 day', NULL) " +
-            "WHERE party_id = ?",
-        REJECTED_AT,
-        sp,
-    )
-    joinedAfter.forEach {
-        insertPartyMember(sp, it)
-        execute(
-            "UPDATE flex.party_membership SET record_time_range = tstzrange(?::timestamptz + interval '1 hour', NULL) " +
-                "WHERE entity_id = (SELECT id FROM flex.entity WHERE business_id = ?)",
-            REJECTED_AT,
-            it,
-        )
-    }
-    leftAfter.forEach { leaveAfterRejection(sp, it) }
     val spg = insertServiceProvidingGroup(serviceProviderId = sp)
     val so = insertSystemOperator("SO")
     val other = insertSystemOperator("Other SO")
@@ -217,22 +184,6 @@ private fun seedRejectionAndEditInOneTransaction(): List<Event> {
             }
         }
     }
-}
-
-/** Makes the member leave after the rejection, so that the membership is only in the history. */
-private fun SeedScope.leaveAfterRejection(partyId: Long, email: String) {
-    insertPartyMember(partyId, email)
-    val member = "FROM flex.party_membership WHERE party_id = ? AND entity_id = (SELECT id FROM flex.entity WHERE business_id = ?)"
-    execute(
-        "INSERT INTO flex.party_membership_history (id, party_id, entity_id, scopes, recorded_by, record_time_range, replaced_by) " +
-            "SELECT id, party_id, entity_id, scopes, 0, " +
-            "tstzrange(?::timestamptz - interval '1 day', ?::timestamptz + interval '1 hour'), 0 $member",
-        REJECTED_AT,
-        REJECTED_AT,
-        partyId,
-        email,
-    )
-    execute("DELETE $member", partyId, email)
 }
 
 /** Writes the history row for the previous version, then makes the current version the rejected one. */

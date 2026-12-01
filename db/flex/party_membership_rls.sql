@@ -32,14 +32,6 @@ FOR SELECT
 TO flex_internal_event_notification
 USING (true);
 
--- internal: used to find the members of a party at the time of an event
-GRANT SELECT ON party_membership_history TO flex_internal_event_notification;
-DROP POLICY IF EXISTS "PTYMH_INTERNAL_EVENT_NOTIFICATION" ON party_membership_history;
-CREATE POLICY "PTYMH_INTERNAL_EVENT_NOTIFICATION" ON party_membership_history
-FOR SELECT
-TO flex_internal_event_notification
-USING (true);
-
 -- RLS: PTYM-ENT001
 GRANT SELECT ON party_membership TO flex_entity;
 DROP POLICY IF EXISTS "PTYM_ENT001" ON party_membership;
