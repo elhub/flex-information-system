@@ -463,6 +463,166 @@ export type NoticeData =
     } & NoticeDataServiceProvidingGroupGridPrequalificationOutdated);
 
 /**
+ * Application details for Manual Frequency Restoration (mFRR), with `kind` = manual_frequency_restoration. Answered by no assessment variant for now.
+ */
+export type SpgpaApplicationDetailsMfrr = {
+  /**
+   * Identifies the variant of the application details for discriminated union deserialization.
+   */
+  kind: "manual_frequency_restoration";
+  /**
+   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   */
+  maximum_active_power_up: number;
+  /**
+   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   */
+  maximum_active_power_down: number;
+  /**
+   * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
+   */
+  ramping_capability: "always" | "partial" | "never";
+  /**
+   * Free text description of ramping details.
+   */
+  ramping_description: string;
+  /**
+   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   */
+  additional_information?: string;
+};
+
+/**
+ * The maximum active power applied for per regulation direction, in the section of a product in the FCR application details. At least one of the directions is required.
+ */
+export type SpgpaFcrMaximumActivePower = {
+  /**
+   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   */
+  maximum_active_power_up?: number;
+  /**
+   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   */
+  maximum_active_power_down?: number;
+};
+
+/**
+ * The section of FCR-N in the FCR application details. It is required if and only if the product type automatic_frequency_containment (FCR-N) is in `product_type_ids`. FCR-N is symmetric, so both directions are required and must be equal.
+ */
+export type SpgpaApplicationDetailsFcrN = {
+  /**
+   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   */
+  maximum_active_power_up: number;
+  /**
+   * The maximum active power applied for in regulation direction down. Stored in kilowatts. Must be equal to `maximum_active_power_up`.
+   */
+  maximum_active_power_down: number;
+};
+
+/**
+ * The section of FCR-D in the FCR application details. It is required if and only if the product type automatic_frequency_containment_disturbance (FCR-D) is in `product_type_ids`. At least one of the directions is required.
+ */
+export type SpgpaApplicationDetailsFcrD = {
+  /**
+   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   */
+  maximum_active_power_up?: number;
+  /**
+   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   */
+  maximum_active_power_down?: number;
+};
+
+/**
+ * Application details for Frequency Containment Reserve (FCR), with `kind` = automatic_frequency_containment. It covers FCR-N (product type automatic_frequency_containment), FCR-D (product type automatic_frequency_containment_disturbance) or both. The sections `fcr_n` and `fcr_d` are present if and only if the respective product type is in `product_type_ids`. Answered by `spgpa_assessment_details_fcr`.
+ */
+export type SpgpaApplicationDetailsFcr = {
+  /**
+   * Identifies the variant of the application details for discriminated union deserialization.
+   */
+  kind: "automatic_frequency_containment";
+  /**
+   * Contact information of the person at the service provider.
+   */
+  service_provider_contact_information: string;
+  /**
+   * Contact information of the technical contact person.
+   */
+  technical_contact_information: string;
+  /**
+   * Whether the service providing group has a limited energy reservoir.
+   */
+  limited_energy_reservoir: boolean;
+  /**
+   * Whether the service providing group has variable production or consumption.
+   */
+  variable_production_consumption: boolean;
+  /**
+   * The date the prequalification test is planned for.
+   */
+  planned_prequalification_test_date: string;
+  fcr_n?: SpgpaApplicationDetailsFcrN;
+  fcr_d?: SpgpaApplicationDetailsFcrD;
+};
+
+/**
+ * Product-specific input from the applicant (service provider). The variant is identified by `kind` and depends on the product types of the application.
+ */
+export type SpgpaApplicationDetails =
+  | ({
+      kind: "manual_frequency_restoration";
+    } & SpgpaApplicationDetailsMfrr)
+  | ({
+      kind: "automatic_frequency_containment";
+    } & SpgpaApplicationDetailsFcr);
+
+/**
+ * The section of FCR-N in the FCR assessment details. It is required if and only if FCR-N is in `product_type_ids`. Both directions are required and must be equal.
+ */
+export type SpgpaAssessmentDetailsFcrN = {
+  /**
+   * The maximum active power approved in regulation direction up. Stored in kilowatts.
+   */
+  approved_maximum_active_power_up: number;
+  /**
+   * The maximum active power approved in regulation direction down. Stored in kilowatts. Must be equal to `approved_maximum_active_power_up`.
+   */
+  approved_maximum_active_power_down: number;
+};
+
+/**
+ * The section of FCR-D in the FCR assessment details. It is required if and only if FCR-D is in `product_type_ids`. At least one of the directions is required.
+ */
+export type SpgpaAssessmentDetailsFcrD = {
+  /**
+   * The maximum active power approved in regulation direction up. Stored in kilowatts.
+   */
+  approved_maximum_active_power_up?: number;
+  /**
+   * The maximum active power approved in regulation direction down. Stored in kilowatts.
+   */
+  approved_maximum_active_power_down?: number;
+};
+
+/**
+ * Assessment details for Frequency Containment Reserve (FCR), with `kind` = automatic_frequency_containment. It answers `spgpa_application_details_fcr`, with the same sections present.
+ */
+export type SpgpaAssessmentDetailsFcr = {
+  /**
+   * Identifies the variant of the assessment details for discriminated union deserialization.
+   */
+  kind: "automatic_frequency_containment";
+  fcr_n?: SpgpaAssessmentDetailsFcrN;
+  fcr_d?: SpgpaAssessmentDetailsFcrD;
+};
+
+/**
+ * Product-specific response from the procuring system operator. The variant is identified by `kind`, which is the same as the `kind` of the application details. Only FCR has an assessment for now.
+ */
+export type SpgpaAssessmentDetails = SpgpaAssessmentDetailsFcr;
+
+/**
  * Common format of the data field in events concerning update operations.
  */
 export type EventDataUpdatedFields = {
@@ -727,7 +887,9 @@ export type ServiceProvidingGroupProductApplicationStatus =
   | "inactive";
 
 /**
- * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
+ * Deprecated, use `application_details`. Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
+ *
+ * @deprecated
  */
 export type ServiceProvidingGroupProductApplicationRampingCapability =
   "always" | "partial" | "never";
@@ -3048,15 +3210,21 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
   product_type_ids?: Array<number>;
   status?: ServiceProvidingGroupProductApplicationStatus;
   /**
-   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
   maximum_active_power_up?: number;
   /**
-   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
   maximum_active_power_down?: number;
   /**
-   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   * Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -3069,7 +3237,9 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
   verified_at?: string;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   * Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -3080,6 +3250,14 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
 };
 
 /**
@@ -3100,15 +3278,21 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
   product_type_ids: Array<number>;
   status?: ServiceProvidingGroupProductApplicationStatus;
   /**
-   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
-   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
-   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   * Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -3121,7 +3305,9 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
   verified_at?: string;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   * Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -3132,6 +3318,14 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
 };
 
 /**
@@ -3156,15 +3350,21 @@ export type ServiceProvidingGroupProductApplication = {
   product_type_ids: Array<number>;
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
-   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
-   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
-   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   * Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -3177,7 +3377,9 @@ export type ServiceProvidingGroupProductApplication = {
   verified_at?: string;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   * Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -3192,6 +3394,14 @@ export type ServiceProvidingGroupProductApplication = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -4582,15 +4792,21 @@ export type ServiceProvidingGroupProductApplicationHistory = {
   product_type_ids: Array<number>;
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
-   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
-   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
-   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   * Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -4603,7 +4819,9 @@ export type ServiceProvidingGroupProductApplicationHistory = {
   verified_at?: string;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   * Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -4618,6 +4836,14 @@ export type ServiceProvidingGroupProductApplicationHistory = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -5829,15 +6055,21 @@ export type ServiceProvidingGroupProductApplicationWritable = {
   product_type_ids: Array<number>;
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
-   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
-   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
-   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   * Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -5850,7 +6082,9 @@ export type ServiceProvidingGroupProductApplicationWritable = {
   verified_at?: string;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   * Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -5861,6 +6095,14 @@ export type ServiceProvidingGroupProductApplicationWritable = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * Embedded service_providing_group
    */
@@ -6780,15 +7022,21 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
   product_type_ids: Array<number>;
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
-   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
-   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
-   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   * Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -6801,7 +7049,9 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
   verified_at?: string;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   * Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -6812,6 +7062,14 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * Reference to the resource that was updated.
    */

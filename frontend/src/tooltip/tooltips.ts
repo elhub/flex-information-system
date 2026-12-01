@@ -887,25 +887,29 @@ export const tooltips = {
   "service_providing_group_product_application.status":
     "The status of the application.",
   "service_providing_group_product_application.maximum_active_power_up":
-    "The maximum active power applied for in regulation direction up. Stored in kilowatts.",
+    "Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.",
   "service_providing_group_product_application.maximum_active_power_down":
-    "The maximum active power applied for in regulation direction down. Stored in kilowatts.",
+    "Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.",
   "service_providing_group_product_application.additional_information":
-    "Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
+    "Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
   "service_providing_group_product_application.prequalified_at":
     "When the product application was last prequalified.",
   "service_providing_group_product_application.verified_at":
     "When the product application was last verified.",
   "service_providing_group_product_application.ramping_capability":
-    "Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.",
+    "Deprecated, use `application_details`. Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.",
   "service_providing_group_product_application.ramping_description":
-    "Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
+    "Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
   "service_providing_group_product_application.created_at":
     "When the application was first created.",
   "service_providing_group_product_application.complete_at":
     "When the application was last marked complete by the procuring system operator.",
   "service_providing_group_product_application.requested_at":
     "When the product application was put to requested.",
+  "service_providing_group_product_application.application_details":
+    "Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.",
+  "service_providing_group_product_application.assessment_details":
+    "Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.",
   "service_providing_group_product_application.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group_product_application.recorded_by":
@@ -921,25 +925,29 @@ export const tooltips = {
   "service_providing_group_product_application_history.status":
     "The status of the application.",
   "service_providing_group_product_application_history.maximum_active_power_up":
-    "The maximum active power applied for in regulation direction up. Stored in kilowatts.",
+    "Deprecated, use `application_details`. The maximum active power applied for in regulation direction up. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.",
   "service_providing_group_product_application_history.maximum_active_power_down":
-    "The maximum active power applied for in regulation direction down. Stored in kilowatts.",
+    "Deprecated, use `application_details`. The maximum active power applied for in regulation direction down. Stored in kilowatts. Only used for mFRR and for product types without product-specific details, and kept in sync with `application_details`.",
   "service_providing_group_product_application_history.additional_information":
-    "Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
+    "Deprecated, use `application_details`. Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
   "service_providing_group_product_application_history.prequalified_at":
     "When the product application was last prequalified.",
   "service_providing_group_product_application_history.verified_at":
     "When the product application was last verified.",
   "service_providing_group_product_application_history.ramping_capability":
-    "Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.",
+    "Deprecated, use `application_details`. Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.",
   "service_providing_group_product_application_history.ramping_description":
-    "Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
+    "Deprecated, use `application_details`. Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
   "service_providing_group_product_application_history.created_at":
     "When the application was first created.",
   "service_providing_group_product_application_history.complete_at":
     "When the application was last marked complete by the procuring system operator.",
   "service_providing_group_product_application_history.requested_at":
     "When the product application was put to requested.",
+  "service_providing_group_product_application_history.application_details":
+    "Product-specific input from the applicant (service provider). The `kind` identifies the variant, which depends on `product_type_ids`, see [Product-specific details](#product-specific-details). Null for product types without product-specific details.",
+  "service_providing_group_product_application_history.assessment_details":
+    "Product-specific response from the procuring system operator, for example the approved values. Null until the procuring system operator responds, and for product types without an assessment. Its `kind` must be the same as the `kind` of `application_details`.",
   "service_providing_group_product_application_history.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group_product_application_history.recorded_by":

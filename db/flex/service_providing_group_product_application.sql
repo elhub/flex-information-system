@@ -14,11 +14,16 @@ CREATE TABLE IF NOT EXISTS service_providing_group_product_application (
         product_type_ids_exists(product_type_ids)
     ),
     status text NOT NULL DEFAULT 'requested',
-    maximum_active_power_up decimal(9, 3) NOT NULL,
-    maximum_active_power_down decimal(9, 3) NOT NULL,
+    -- deprecated: the product-specific fields live in application_details
+    maximum_active_power_up decimal(9, 3) NULL,
+    maximum_active_power_down decimal(9, 3) NULL,
     additional_information text NULL,
     ramping_capability text NULL,
     ramping_description text NULL,
+    -- product-specific input from the applicant (SP), see SPGPA-VAL013
+    application_details jsonb NULL,
+    -- product-specific response from the procuring system operator
+    assessment_details jsonb NULL,
     prequalified_at timestamp with time zone NULL,
     verified_at timestamp with time zone NULL,
     created_at timestamp with time zone NOT NULL DEFAULT current_timestamp,

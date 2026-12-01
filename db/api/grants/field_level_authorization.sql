@@ -5339,7 +5339,9 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
-    requested_at
+    requested_at,
+    application_details,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_flexibility_information_system_operator;
@@ -5355,7 +5357,9 @@ GRANT UPDATE (
     ramping_capability,
     ramping_description,
     complete_at,
-    requested_at
+    requested_at,
+    application_details,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_flexibility_information_system_operator;
@@ -5377,7 +5381,9 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
-    requested_at
+    requested_at,
+    application_details,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_system_operator;
@@ -5388,7 +5394,8 @@ GRANT UPDATE (
     prequalified_at,
     verified_at,
     complete_at,
-    requested_at
+    requested_at,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_system_operator;
@@ -5402,7 +5409,8 @@ GRANT INSERT (
     maximum_active_power_down,
     additional_information,
     ramping_capability,
-    ramping_description
+    ramping_description,
+    application_details
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_service_provider;
@@ -5424,7 +5432,9 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
-    requested_at
+    requested_at,
+    application_details,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_service_provider;
@@ -5436,7 +5446,8 @@ GRANT UPDATE (
     maximum_active_power_down,
     additional_information,
     ramping_capability,
-    ramping_description
+    ramping_description,
+    application_details
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_service_provider;
@@ -5465,7 +5476,9 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
-    requested_at
+    requested_at,
+    application_details,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application_history
 TO flex_flexibility_information_system_operator;
@@ -5490,7 +5503,9 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
-    requested_at
+    requested_at,
+    application_details,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application_history
 TO flex_system_operator;
@@ -5515,7 +5530,9 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
-    requested_at
+    requested_at,
+    application_details,
+    assessment_details
 ) ON TABLE
 api.service_providing_group_product_application_history
 TO flex_service_provider;

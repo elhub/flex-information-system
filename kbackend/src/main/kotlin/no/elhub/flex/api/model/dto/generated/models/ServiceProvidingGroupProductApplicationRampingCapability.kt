@@ -5,8 +5,8 @@ import kotlin.collections.Map
 import kotlinx.serialization.SerialName
 
 /**
- * Whether the service providing group can ramp in accordance with the product requirements during
- * both activation and deactivation.
+ * Deprecated, use `application_details`. Whether the service providing group can ramp in accordance
+ * with the product requirements during both activation and deactivation.
  */
 public enum class ServiceProvidingGroupProductApplicationRampingCapability(
   public val `value`: String,

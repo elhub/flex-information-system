@@ -350,3 +350,73 @@ CREATE OR REPLACE TRIGGER service_providing_group_product_application_set_reques
 BEFORE INSERT OR UPDATE ON flex.service_providing_group_product_application
 FOR EACH ROW
 EXECUTE FUNCTION flex.spgpa_set_requested_at();
+
+-- changeset flex:spgpa-add-details-columns runOnChange:false endDelimiter:;
+ALTER TABLE flex.service_providing_group_product_application
+ADD COLUMN IF NOT EXISTS application_details jsonb,
+ADD COLUMN IF NOT EXISTS assessment_details jsonb;
+
+ALTER TABLE flex.service_providing_group_product_application_history
+ADD COLUMN IF NOT EXISTS application_details jsonb,
+ADD COLUMN IF NOT EXISTS assessment_details jsonb;
+
+-- the maximum active power moves to the details, where it is optional for
+-- product types that have no such field
+ALTER TABLE flex.service_providing_group_product_application
+ALTER COLUMN maximum_active_power_up DROP NOT NULL,
+ALTER COLUMN maximum_active_power_down DROP NOT NULL;
+
+ALTER TABLE flex.service_providing_group_product_application_history
+ALTER COLUMN maximum_active_power_up DROP NOT NULL,
+ALTER COLUMN maximum_active_power_down DROP NOT NULL;
+
+-- changeset flex:spgpa-backfill-mfrr-application-details runOnChange:false endDelimiter:;
+SELECT public.disable_triggers();
+
+-- the mFRR applications get their legacy columns copied into the details,
+-- in the main table and in the history table so that nothing is lost later
+UPDATE flex.service_providing_group_product_application AS spgpa
+SET
+    application_details = jsonb_strip_nulls(jsonb_build_object(
+        'kind', 'manual_frequency_restoration',
+        'maximum_active_power_up', spgpa.maximum_active_power_up,
+        'maximum_active_power_down', spgpa.maximum_active_power_down,
+        'ramping_capability', spgpa.ramping_capability,
+        'ramping_description', spgpa.ramping_description,
+        'additional_information', spgpa.additional_information
+    ))
+FROM flex.product_type AS pt
+WHERE pt.business_id = 'manual_frequency_restoration'
+    AND spgpa.product_type_ids = ARRAY[pt.id]
+    AND spgpa.application_details IS NULL;
+
+UPDATE flex.service_providing_group_product_application_history AS spgpah
+SET
+    application_details = jsonb_strip_nulls(jsonb_build_object(
+        'kind', 'manual_frequency_restoration',
+        'maximum_active_power_up', spgpah.maximum_active_power_up,
+        'maximum_active_power_down', spgpah.maximum_active_power_down,
+        'ramping_capability', spgpah.ramping_capability,
+        'ramping_description', spgpah.ramping_description,
+        'additional_information', spgpah.additional_information
+    ))
+FROM flex.product_type AS pt
+WHERE pt.business_id = 'manual_frequency_restoration'
+    AND spgpah.product_type_ids = ARRAY[pt.id]
+    AND spgpah.application_details IS NULL;
+
+SELECT public.enable_triggers();
+
+-- changeset flex:spgpa-log-product-type-combinations runOnChange:false endDelimiter:--
+-- applications whose combination of product types is not allowed
+-- (SPGPA-VAL012) are left as they are until they are updated
+DO $$
+DECLARE
+    l_count bigint;
+BEGIN
+    SELECT count(*) INTO l_count
+    FROM flex.service_providing_group_product_application AS spgpa
+    WHERE cardinality(spgpa.product_type_ids) > 1;
+    RAISE NOTICE 'SPGPA with several product types, to be checked: %', l_count;
+END
+$$;

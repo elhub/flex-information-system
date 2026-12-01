@@ -617,6 +617,7 @@ DECLARE
   so_id bigint;
 
   pt_id bigint;
+  pt_mfrr_id bigint;
 
   so_mga_business_id text;
   so_mga_id bigint;
@@ -774,6 +775,10 @@ BEGIN
   FROM flex.product_type AS pt
   WHERE pt.business_id = 'manual_congestion';
 
+  SELECT id INTO pt_mfrr_id
+  FROM flex.product_type AS pt
+  WHERE pt.business_id = 'manual_frequency_restoration';
+
   -- Product type
   INSERT INTO flex.system_operator_product_type (
     system_operator_id,
@@ -781,6 +786,9 @@ BEGIN
   ) VALUES (
     so_id,
     pt_id
+  ), (
+    so_id,
+    pt_mfrr_id
   );
 
   so_mga_business_id := test_data.forge_valid_eic(42, in_entity_name);
@@ -1022,7 +1030,7 @@ BEGIN
   INSERT INTO flex.service_provider_product_application (
     service_provider_id, system_operator_id, product_type_ids
   ) VALUES (
-    sp_id, so_id, array[pt_id]
+    sp_id, so_id, array[pt_id, pt_mfrr_id]
   ) RETURNING id INTO sppa_id;
 
   UPDATE flex.service_provider_product_application
@@ -1058,6 +1066,33 @@ BEGIN
     'always',
     'Ramping details'
   ) RETURNING id INTO spgpa_id;
+
+  -- mFRR has product-specific details, in sync with the deprecated fields
+  INSERT INTO flex.service_providing_group_product_application (
+    service_providing_group_id,
+    procuring_system_operator_id,
+    product_type_ids,
+    maximum_active_power_up,
+    maximum_active_power_down,
+    ramping_capability,
+    ramping_description,
+    application_details
+  ) VALUES (
+    spg_id,
+    so_id,
+    array[pt_mfrr_id],
+    7,
+    7,
+    'always',
+    'Ramping details',
+    jsonb_build_object(
+      'kind', 'manual_frequency_restoration',
+      'maximum_active_power_up', 7,
+      'maximum_active_power_down', 7,
+      'ramping_capability', 'always',
+      'ramping_description', 'Ramping details'
+    )
+  );
 
   UPDATE flex.service_providing_group_product_application
   SET status = 'prequalification', complete_at = CURRENT_TIMESTAMP

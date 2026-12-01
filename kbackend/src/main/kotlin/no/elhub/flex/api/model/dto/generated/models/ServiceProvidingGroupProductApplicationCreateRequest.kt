@@ -37,20 +37,24 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
   public val status: ServiceProvidingGroupProductApplicationStatus =
       ServiceProvidingGroupProductApplicationStatus.REQUESTED,
   /**
-   * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation
+   * direction up. Stored in kilowatts. Only used for mFRR and for product types without
+   * product-specific details, and kept in sync with `application_details`.
    */
   @Contextual
   @SerialName("maximum_active_power_up")
-  public val maximumActivePowerUp: BigDecimal,
+  public val maximumActivePowerUp: BigDecimal? = null,
   /**
-   * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   * Deprecated, use `application_details`. The maximum active power applied for in regulation
+   * direction down. Stored in kilowatts. Only used for mFRR and for product types without
+   * product-specific details, and kept in sync with `application_details`.
    */
   @Contextual
   @SerialName("maximum_active_power_down")
-  public val maximumActivePowerDown: BigDecimal,
+  public val maximumActivePowerDown: BigDecimal? = null,
   /**
-   * Free text field for extra information about the application if needed (bidding periods,
-   * unavailabilities, etc).
+   * Deprecated, use `application_details`. Free text field for extra information about the
+   * application if needed (bidding periods, unavailabilities, etc).
    */
   @SerialName("additional_information")
   public val additionalInformation: String? = null,
@@ -65,14 +69,14 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
   @SerialName("verified_at")
   public val verifiedAt: Instant? = null,
   /**
-   * Whether the service providing group can ramp in accordance with the product requirements during
-   * both activation and deactivation.
+   * Deprecated, use `application_details`. Whether the service providing group can ramp in
+   * accordance with the product requirements during both activation and deactivation.
    */
   @SerialName("ramping_capability")
   public val rampingCapability: ServiceProvidingGroupProductApplicationRampingCapability? = null,
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency
-   * Restoration (mFRR).
+   * Deprecated, use `application_details`. Free text description of ramping details. Only required
+   * for product Manual Frequency Restoration (mFRR).
    */
   @SerialName("ramping_description")
   public val rampingDescription: String? = null,
@@ -86,4 +90,17 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
    */
   @SerialName("requested_at")
   public val requestedAt: Instant? = null,
+  /**
+   * Product-specific input from the applicant (service provider). The variant is identified by
+   * `kind` and depends on the product types of the application.
+   */
+  @SerialName("application_details")
+  public val applicationDetails: SpgpaApplicationDetails? = null,
+  /**
+   * Product-specific response from the procuring system operator. The variant is identified by
+   * `kind`, which is the same as the `kind` of the application details. Only FCR has an assessment for
+   * now.
+   */
+  @SerialName("assessment_details")
+  public val assessmentDetails: SpgpaAssessmentDetails? = null,
 )

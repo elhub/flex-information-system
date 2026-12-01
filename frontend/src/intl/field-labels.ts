@@ -429,6 +429,8 @@ export type FieldLabel =
   | "service_providing_group_power_per_substation.service_providing_group_id"
   | "service_providing_group_power_per_substation.substations"
   | "service_providing_group_product_application.additional_information"
+  | "service_providing_group_product_application.application_details"
+  | "service_providing_group_product_application.assessment_details"
   | "service_providing_group_product_application.complete_at"
   | "service_providing_group_product_application.created_at"
   | "service_providing_group_product_application.id"
@@ -465,6 +467,8 @@ export type FieldLabel =
   | "service_providing_group_product_application_comment_history.service_providing_group_product_application_id"
   | "service_providing_group_product_application_comment_history.visibility"
   | "service_providing_group_product_application_history.additional_information"
+  | "service_providing_group_product_application_history.application_details"
+  | "service_providing_group_product_application_history.assessment_details"
   | "service_providing_group_product_application_history.complete_at"
   | "service_providing_group_product_application_history.created_at"
   | "service_providing_group_product_application_history.id"
@@ -1234,6 +1238,10 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_product_application.created_at": "Created at",
     "service_providing_group_product_application.complete_at": "Complete at",
     "service_providing_group_product_application.requested_at": "Requested at",
+    "service_providing_group_product_application.application_details":
+      "Application details",
+    "service_providing_group_product_application.assessment_details":
+      "Assessment details",
     "service_providing_group_product_application.recorded_at": "Recorded at",
     "service_providing_group_product_application.recorded_by": "Recorded by",
     "service_providing_group_product_application_history.id": "ID",
@@ -1264,6 +1272,10 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Complete at",
     "service_providing_group_product_application_history.requested_at":
       "Requested at",
+    "service_providing_group_product_application_history.application_details":
+      "Application details",
+    "service_providing_group_product_application_history.assessment_details":
+      "Assessment details",
     "service_providing_group_product_application_history.recorded_at":
       "Recorded at",
     "service_providing_group_product_application_history.recorded_by":
@@ -2019,6 +2031,10 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_product_application.complete_at": "Fullført",
     "service_providing_group_product_application.requested_at":
       "Tidspunkt for forespørsel",
+    "service_providing_group_product_application.application_details":
+      "Søknadsdetaljer",
+    "service_providing_group_product_application.assessment_details":
+      "Vurderingsdetaljer",
     "service_providing_group_product_application.recorded_at": "Registrert",
     "service_providing_group_product_application.recorded_by": "Registrert av",
     "service_providing_group_product_application_history.id": "ID",
@@ -2049,6 +2065,10 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Fullført",
     "service_providing_group_product_application_history.requested_at":
       "Tidspunkt for forespørsel",
+    "service_providing_group_product_application_history.application_details":
+      "Søknadsdetaljer",
+    "service_providing_group_product_application_history.assessment_details":
+      "Vurderingsdetaljer",
     "service_providing_group_product_application_history.recorded_at":
       "Registrert",
     "service_providing_group_product_application_history.recorded_by":
@@ -2803,6 +2823,10 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_product_application.complete_at": "Fullført",
     "service_providing_group_product_application.requested_at":
       "Tidpunkt for forespørsel",
+    "service_providing_group_product_application.application_details":
+      "Søknadsdetaljar",
+    "service_providing_group_product_application.assessment_details":
+      "Vurderingsdetaljar",
     "service_providing_group_product_application.recorded_at": "Registrert",
     "service_providing_group_product_application.recorded_by": "Registrert av",
     "service_providing_group_product_application_history.id": "ID",
@@ -2833,6 +2857,10 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Fullført",
     "service_providing_group_product_application_history.requested_at":
       "Tidpunkt for forespørsel",
+    "service_providing_group_product_application_history.application_details":
+      "Søknadsdetaljar",
+    "service_providing_group_product_application_history.assessment_details":
+      "Vurderingsdetaljar",
     "service_providing_group_product_application_history.recorded_at":
       "Registrert",
     "service_providing_group_product_application_history.recorded_by":

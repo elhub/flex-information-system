@@ -297,6 +297,110 @@ export const zNoticeDataServiceProvidingGroupGridPrequalificationOutdated =
   });
 
 /**
+ * Application details for Manual Frequency Restoration (mFRR), with `kind` = manual_frequency_restoration. Answered by no assessment variant for now.
+ */
+export const zSpgpaApplicationDetailsMfrr = z.object({
+  kind: z.literal("manual_frequency_restoration"),
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
+  maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+  ramping_capability: z.enum(["always", "partial", "never"]),
+  ramping_description: z.string(),
+  additional_information: z.string().max(512).optional(),
+});
+
+/**
+ * The maximum active power applied for per regulation direction, in the section of a product in the FCR application details. At least one of the directions is required.
+ */
+export const zSpgpaFcrMaximumActivePower = z.object({
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999).optional(),
+  maximum_active_power_down: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
+});
+
+/**
+ * The section of FCR-N in the FCR application details. It is required if and only if the product type automatic_frequency_containment (FCR-N) is in `product_type_ids`. FCR-N is symmetric, so both directions are required and must be equal.
+ */
+export const zSpgpaApplicationDetailsFcrN = z.object({
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
+  maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+});
+
+/**
+ * The section of FCR-D in the FCR application details. It is required if and only if the product type automatic_frequency_containment_disturbance (FCR-D) is in `product_type_ids`. At least one of the directions is required.
+ */
+export const zSpgpaApplicationDetailsFcrD = z.object({
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999).optional(),
+  maximum_active_power_down: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
+});
+
+/**
+ * Application details for Frequency Containment Reserve (FCR), with `kind` = automatic_frequency_containment. It covers FCR-N (product type automatic_frequency_containment), FCR-D (product type automatic_frequency_containment_disturbance) or both. The sections `fcr_n` and `fcr_d` are present if and only if the respective product type is in `product_type_ids`. Answered by `spgpa_assessment_details_fcr`.
+ */
+export const zSpgpaApplicationDetailsFcr = z.object({
+  kind: z.literal("automatic_frequency_containment"),
+  service_provider_contact_information: z.string(),
+  technical_contact_information: z.string(),
+  limited_energy_reservoir: z.boolean(),
+  variable_production_consumption: z.boolean(),
+  planned_prequalification_test_date: z.iso.date(),
+  fcr_n: zSpgpaApplicationDetailsFcrN.optional(),
+  fcr_d: zSpgpaApplicationDetailsFcrD.optional(),
+});
+
+/**
+ * Product-specific input from the applicant (service provider). The variant is identified by `kind` and depends on the product types of the application.
+ */
+export const zSpgpaApplicationDetails = z.discriminatedUnion("kind", [
+  zSpgpaApplicationDetailsMfrr,
+  zSpgpaApplicationDetailsFcr,
+]);
+
+/**
+ * The section of FCR-N in the FCR assessment details. It is required if and only if FCR-N is in `product_type_ids`. Both directions are required and must be equal.
+ */
+export const zSpgpaAssessmentDetailsFcrN = z.object({
+  approved_maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
+  approved_maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+});
+
+/**
+ * The section of FCR-D in the FCR assessment details. It is required if and only if FCR-D is in `product_type_ids`. At least one of the directions is required.
+ */
+export const zSpgpaAssessmentDetailsFcrD = z.object({
+  approved_maximum_active_power_up: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
+  approved_maximum_active_power_down: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
+});
+
+/**
+ * Assessment details for Frequency Containment Reserve (FCR), with `kind` = automatic_frequency_containment. It answers `spgpa_application_details_fcr`, with the same sections present.
+ */
+export const zSpgpaAssessmentDetailsFcr = z.object({
+  kind: z.literal("automatic_frequency_containment"),
+  fcr_n: zSpgpaAssessmentDetailsFcrN.optional(),
+  fcr_d: zSpgpaAssessmentDetailsFcrD.optional(),
+});
+
+/**
+ * Product-specific response from the procuring system operator. The variant is identified by `kind`, which is the same as the `kind` of the application details. Only FCR has an assessment for now.
+ */
+export const zSpgpaAssessmentDetails = zSpgpaAssessmentDetailsFcr;
+
+/**
  * Common format of the data field in events concerning update operations.
  */
 export const zEventDataUpdatedFields = z.object({
@@ -598,7 +702,9 @@ export const zServiceProvidingGroupProductApplicationStatus = z.enum([
 ]);
 
 /**
- * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
+ * Deprecated, use `application_details`. Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
+ *
+ * @deprecated
  */
 export const zServiceProvidingGroupProductApplicationRampingCapability = z.enum(
   ["always", "partial", "never"],
@@ -1131,6 +1237,8 @@ export const zServiceProvidingGroupProductApplicationUpdateRequest = z.object({
   ramping_description: z.string().optional(),
   complete_at: z.iso.datetime({ offset: true }).optional(),
   requested_at: z.iso.datetime({ offset: true }).optional(),
+  application_details: zSpgpaApplicationDetails.nullish(),
+  assessment_details: zSpgpaAssessmentDetails.nullish(),
 });
 
 /**
@@ -1141,8 +1249,12 @@ export const zServiceProvidingGroupProductApplicationCreateRequest = z.object({
   procuring_system_operator_id: z.coerce.number(),
   product_type_ids: z.array(z.coerce.number()),
   status: zServiceProvidingGroupProductApplicationStatus.optional(),
-  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
-  maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999).optional(),
+  maximum_active_power_down: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
   additional_information: z.string().max(512).optional(),
   prequalified_at: z.iso.datetime({ offset: true }).optional(),
   verified_at: z.iso.datetime({ offset: true }).optional(),
@@ -1151,6 +1263,8 @@ export const zServiceProvidingGroupProductApplicationCreateRequest = z.object({
   ramping_description: z.string().optional(),
   complete_at: z.iso.datetime({ offset: true }).optional(),
   requested_at: z.iso.datetime({ offset: true }).optional(),
+  application_details: zSpgpaApplicationDetails.nullish(),
+  assessment_details: zSpgpaAssessmentDetails.nullish(),
 });
 
 /**
@@ -2091,8 +2205,12 @@ export const zServiceProvidingGroupProductApplication = z.object({
   procuring_system_operator_id: z.coerce.number(),
   product_type_ids: z.array(z.coerce.number()),
   status: zServiceProvidingGroupProductApplicationStatus,
-  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
-  maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999).optional(),
+  maximum_active_power_down: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
   additional_information: z.string().max(512).optional(),
   prequalified_at: z.iso.datetime({ offset: true }).optional(),
   verified_at: z.iso.datetime({ offset: true }).optional(),
@@ -2102,6 +2220,8 @@ export const zServiceProvidingGroupProductApplication = z.object({
   created_at: z.iso.datetime({ offset: true }).readonly(),
   complete_at: z.iso.datetime({ offset: true }).optional(),
   requested_at: z.iso.datetime({ offset: true }).optional(),
+  application_details: zSpgpaApplicationDetails.nullish(),
+  assessment_details: zSpgpaAssessmentDetails.nullish(),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group: zServiceProvidingGroup.nullish(),
@@ -2566,8 +2686,12 @@ export const zServiceProvidingGroupProductApplicationHistory = z.object({
   procuring_system_operator_id: z.coerce.number(),
   product_type_ids: z.array(z.coerce.number()),
   status: zServiceProvidingGroupProductApplicationStatus,
-  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
-  maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999).optional(),
+  maximum_active_power_down: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
   additional_information: z.string().max(512).optional(),
   prequalified_at: z.iso.datetime({ offset: true }).optional(),
   verified_at: z.iso.datetime({ offset: true }).optional(),
@@ -2577,6 +2701,8 @@ export const zServiceProvidingGroupProductApplicationHistory = z.object({
   created_at: z.iso.datetime({ offset: true }).readonly(),
   complete_at: z.iso.datetime({ offset: true }).optional(),
   requested_at: z.iso.datetime({ offset: true }).optional(),
+  application_details: zSpgpaApplicationDetails.nullish(),
+  assessment_details: zSpgpaAssessmentDetails.nullish(),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_product_application_id: z.coerce.number(),
@@ -3213,8 +3339,12 @@ export const zServiceProvidingGroupProductApplicationWritable = z.object({
   procuring_system_operator_id: z.coerce.number(),
   product_type_ids: z.array(z.coerce.number()),
   status: zServiceProvidingGroupProductApplicationStatus,
-  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
-  maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+  maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999).optional(),
+  maximum_active_power_down: z.coerce
+    .number()
+    .gte(0)
+    .lte(999999.999)
+    .optional(),
   additional_information: z.string().max(512).optional(),
   prequalified_at: z.iso.datetime({ offset: true }).optional(),
   verified_at: z.iso.datetime({ offset: true }).optional(),
@@ -3223,6 +3353,8 @@ export const zServiceProvidingGroupProductApplicationWritable = z.object({
   ramping_description: z.string().optional(),
   complete_at: z.iso.datetime({ offset: true }).optional(),
   requested_at: z.iso.datetime({ offset: true }).optional(),
+  application_details: zSpgpaApplicationDetails.nullish(),
+  assessment_details: zSpgpaAssessmentDetails.nullish(),
   service_providing_group: zServiceProvidingGroupWritable.nullish(),
   procuring_system_operator: zPartyWritable.nullish(),
   attachment: z
@@ -3638,8 +3770,16 @@ export const zServiceProvidingGroupProductApplicationHistoryWritable = z.object(
     procuring_system_operator_id: z.coerce.number(),
     product_type_ids: z.array(z.coerce.number()),
     status: zServiceProvidingGroupProductApplicationStatus,
-    maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
-    maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
+    maximum_active_power_up: z.coerce
+      .number()
+      .gte(0)
+      .lte(999999.999)
+      .optional(),
+    maximum_active_power_down: z.coerce
+      .number()
+      .gte(0)
+      .lte(999999.999)
+      .optional(),
     additional_information: z.string().max(512).optional(),
     prequalified_at: z.iso.datetime({ offset: true }).optional(),
     verified_at: z.iso.datetime({ offset: true }).optional(),
@@ -3648,6 +3788,8 @@ export const zServiceProvidingGroupProductApplicationHistoryWritable = z.object(
     ramping_description: z.string().optional(),
     complete_at: z.iso.datetime({ offset: true }).optional(),
     requested_at: z.iso.datetime({ offset: true }).optional(),
+    application_details: zSpgpaApplicationDetails.nullish(),
+    assessment_details: zSpgpaAssessmentDetails.nullish(),
     service_providing_group_product_application_id: z.coerce.number(),
     replaced_by: z.coerce.number().optional(),
     replaced_at: z.iso.datetime({ offset: true }).optional(),
