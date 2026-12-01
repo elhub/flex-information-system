@@ -1,5 +1,6 @@
 import { Resource, Create, ResourceContextProvider } from "react-admin";
 import { Route } from "react-router-dom";
+import { JSX } from "react";
 import { EditRedirectPreviousPage } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { PartyList } from "../party/PartyList";
@@ -14,11 +15,13 @@ export const createPartyResources = (permissions: Permissions) => {
   const canRead = permissions.allow("party", "read");
   const canCreate = permissions.allow("party", "create");
   const canUpdate = permissions.allow("party", "update");
+  const resources: JSX.Element[] = [];
 
-  if (!canRead) return null;
+  if (!canRead) return resources;
 
-  return (
+  resources.push(
     <Resource
+      key="party"
       name="party"
       list={PartyList}
       show={PartyShow}
@@ -64,21 +67,29 @@ export const createPartyResources = (permissions: Permissions) => {
           </ResourceContextProvider>
         }
       />
-      <Route
-        path=":party_id/membership/:id"
-        element={
-          <ResourceContextProvider value="party_membership">
-            <EditRedirectPreviousPage>
-              <PartyMembershipInput />
-            </EditRedirectPreviousPage>
-          </ResourceContextProvider>
-        }
-      />
       {/* party membership relation history */}
       <Route
         path=":party_id/membership_history"
         element={<PartyMembershipHistoryList />}
       />
-    </Resource>
+    </Resource>,
   );
+
+  if (permissions.allow("party_membership", "read")) {
+    resources.push(
+      <Resource
+        key="party_membership"
+        name="party_membership"
+        edit={
+          permissions.allow("party_membership", "update") ? (
+            <EditRedirectPreviousPage>
+              <PartyMembershipInput />
+            </EditRedirectPreviousPage>
+          ) : undefined
+        }
+      />,
+    );
+  }
+
+  return resources;
 };

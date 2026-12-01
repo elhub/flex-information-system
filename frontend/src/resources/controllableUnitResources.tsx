@@ -93,36 +93,10 @@ export const createControllableUnitResources = (permissions: Permissions) => {
             </ResourceContextProvider>
           }
         />
-        <Route
-          path=":controllable_unit_id/suspension/:id"
-          element={
-            <ResourceContextProvider value="controllable_unit_suspension">
-              <EditRedirectPreviousPage>
-                <ControllableUnitSuspensionInput />
-              </EditRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":controllable_unit_id/suspension/:id/show"
-          element={
-            <ResourceContextProvider value="controllable_unit_suspension">
-              <ControllableUnitSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
         {/* controllable unit service provider relation */}
         <Route
           path=":controllable_unit_id/service_provider"
           element={<ControllableUnitServiceProviderList />}
-        />
-        <Route
-          path=":controllable_unit_id/service_provider/:id/show"
-          element={
-            <ResourceContextProvider value="controllable_unit_service_provider">
-              <ControllableUnitServiceProviderShow />
-            </ResourceContextProvider>
-          }
         />
         <Route
           path=":controllable_unit_id/service_provider/create"
@@ -135,16 +109,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
               >
                 <ControllableUnitServiceProviderInput />
               </Create>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":controllable_unit_id/service_provider/:id"
-          element={
-            <ResourceContextProvider value="controllable_unit_service_provider">
-              <EditRedirectPreviousPage>
-                <ControllableUnitServiceProviderInput />
-              </EditRedirectPreviousPage>
             </ResourceContextProvider>
           }
         />
@@ -166,14 +130,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
           element={<Navigate to="../show" relative="path" replace={true} />}
         />
         <Route
-          path=":controllable_unit_id/technical_resource/:id/show"
-          element={
-            <ResourceContextProvider value="technical_resource">
-              <TechnicalResourceShow />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
           path=":controllable_unit_id/technical_resource/create"
           element={
             <ResourceContextProvider value="technical_resource">
@@ -184,16 +140,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
               >
                 <TechnicalResourceInput />
               </Create>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":controllable_unit_id/technical_resource/:id"
-          element={
-            <ResourceContextProvider value="technical_resource">
-              <EditRedirectPreviousPage>
-                <TechnicalResourceInput />
-              </EditRedirectPreviousPage>
             </ResourceContextProvider>
           }
         />
@@ -232,6 +178,10 @@ export const createControllableUnitResources = (permissions: Permissions) => {
     "controllable_unit_service_provider",
     "create",
   );
+  const canUpdateCUSP = permissions.allow(
+    "controllable_unit_service_provider",
+    "update",
+  );
 
   if (canReadCUSP) {
     resources.push(
@@ -240,6 +190,15 @@ export const createControllableUnitResources = (permissions: Permissions) => {
         name="controllable_unit_service_provider"
         list={ControllableUnitServiceProviderList}
         show={ControllableUnitServiceProviderShow}
+        edit={
+          canUpdateCUSP ? (
+            <EditRedirectPreviousPage>
+              <ControllableUnitServiceProviderInput />
+            </EditRedirectPreviousPage>
+          ) : (
+            (null as any)
+          )
+        }
         create={
           canCreateCUSP ? (
             <Create redirect={() => `controllable_unit`}>
@@ -258,6 +217,10 @@ export const createControllableUnitResources = (permissions: Permissions) => {
     "controllable_unit_suspension",
     "create",
   );
+  const canUpdateCUS = permissions.allow(
+    "controllable_unit_suspension",
+    "update",
+  );
 
   if (canReadCUS) {
     resources.push(
@@ -265,6 +228,15 @@ export const createControllableUnitResources = (permissions: Permissions) => {
         key="controllable_unit_suspension"
         name="controllable_unit_suspension"
         show={ControllableUnitSuspensionShow}
+        edit={
+          canUpdateCUS ? (
+            <EditRedirectPreviousPage>
+              <ControllableUnitSuspensionInput />
+            </EditRedirectPreviousPage>
+          ) : (
+            (null as any)
+          )
+        }
         create={
           canCreateCUS ? (
             <CreateRedirectPreviousPage>
@@ -289,6 +261,28 @@ export const createControllableUnitResources = (permissions: Permissions) => {
           }
         />
       </Resource>,
+    );
+  }
+
+  const canReadTR = permissions.allow("technical_resource", "read");
+  const canUpdateTR = permissions.allow("technical_resource", "update");
+
+  if (canReadTR) {
+    resources.push(
+      <Resource
+        key="technical_resource"
+        name="technical_resource"
+        show={TechnicalResourceShow}
+        edit={
+          canUpdateTR ? (
+            <EditRedirectPreviousPage>
+              <TechnicalResourceInput />
+            </EditRedirectPreviousPage>
+          ) : (
+            (null as any)
+          )
+        }
+      />,
     );
   }
 
