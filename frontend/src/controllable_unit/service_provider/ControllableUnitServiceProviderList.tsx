@@ -153,16 +153,11 @@ const CreateButton = ({ id }: { id: number | undefined }) => (
   </Button>
 );
 
-const CULookupButton = ({
-  business_id,
-}: {
-  business_id: string | undefined;
-}) => (
+const CULookupButton = () => (
   <Button
     as={RouterLink}
     icon={IconSearch}
     to="/controllable_unit/lookup"
-    state={business_id ? { controllable_unit: business_id } : undefined}
     variant="invisible"
   >
     Lookup this controllable unit
@@ -201,9 +196,7 @@ export const ControllableUnitServiceProviderList = ({
   const fields = getFields(zControllableUnitServiceProvider.shape);
 
   const actions = [
-    ...(cu?.id && canLookup
-      ? [<CULookupButton key="lookup" business_id={cu.business_id} />]
-      : []),
+    ...(cu?.id && canLookup ? [<CULookupButton key="lookup" />] : []),
     ...(canCreate ? [<CreateButton key="create" id={cu?.id} />] : []),
     ...(canReadHistory
       ? [
