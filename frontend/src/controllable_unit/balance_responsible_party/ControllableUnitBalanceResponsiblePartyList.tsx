@@ -1,6 +1,5 @@
 import { useGetOne, usePermissions } from "ra-core";
 import { ResourceContextProvider } from "ra-core";
-import { useParams } from "react-router-dom";
 import { Permissions } from "../../auth/permissions";
 import { List, Datagrid } from "../../components/EDS-ra/list";
 import {
@@ -15,17 +14,11 @@ import { ControllableUnit } from "../../generated-client";
 export const ControllableUnitBalanceResponsiblePartyList = ({
   controllableUnitId,
 }: {
-  controllableUnitId?: number;
+  controllableUnitId: number;
 }) => {
-  const { controllable_unit_id } = useParams<{
-    controllable_unit_id: string;
-  }>();
-  const effectiveControllableUnitId =
-    controllableUnitId ?? Number(controllable_unit_id);
   const { data: cu, isLoading } = useGetOne<ControllableUnit & { id: number }>(
     "controllable_unit",
-    { id: effectiveControllableUnitId },
-    { enabled: Number.isFinite(effectiveControllableUnitId) },
+    { id: controllableUnitId },
   );
 
   const { permissions } = usePermissions<Permissions>();

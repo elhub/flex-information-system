@@ -1,5 +1,5 @@
 import { Resource, Create, ResourceContextProvider } from "react-admin";
-import { Route, Navigate } from "react-router-dom";
+import { Route } from "react-router-dom";
 import { JSX } from "react";
 import {
   EditRedirectPreviousPage,
@@ -23,7 +23,6 @@ import { TechnicalResourceShow } from "../controllable_unit/technical_resource/T
 import { TechnicalResourceInput } from "../controllable_unit/technical_resource/TechnicalResourceInput";
 import { TechnicalResourceHistoryList } from "../controllable_unit/technical_resource/TechnicalResourceHistoryList";
 import { ControllableUnitServiceProviderList } from "../controllable_unit/service_provider/ControllableUnitServiceProviderList";
-import { ControllableUnitBalanceResponsiblePartyList } from "../controllable_unit/balance_responsible_party/ControllableUnitBalanceResponsiblePartyList";
 import ControllableUnitCreate from "../controllable_unit/ControllableUnitCreate";
 
 export const createControllableUnitResources = (permissions: Permissions) => {
@@ -68,24 +67,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
           element={<ControllableUnitLookupResult />}
         />
         <Route path="/lookup/create" element={<ControllableUnitCreate />} />
-        {/* controllable unit service provider relation */}
-        <Route
-          path=":controllable_unit_id/service_provider"
-          element={<ControllableUnitServiceProviderList />}
-        />
-        {/* technical resource */}
-        <Route
-          path=":controllable_unit_id/technical_resource"
-          element={<Navigate to="../show" relative="path" replace={true} />}
-        />
-        <Route
-          path=":controllable_unit_id/balance_responsible_party"
-          element={
-            <ResourceContextProvider value="controllable_unit">
-              <ControllableUnitBalanceResponsiblePartyList />
-            </ResourceContextProvider>
-          }
-        />
       </Resource>,
     );
   }

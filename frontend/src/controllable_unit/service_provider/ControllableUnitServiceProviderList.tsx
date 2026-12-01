@@ -5,7 +5,7 @@ import {
   usePermissions,
   useTranslate,
 } from "ra-core";
-import { Link as RouterLink, useParams } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import { FunctionField } from "react-admin";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import { DateField, TextField } from "../../components/EDS-ra/fields";
@@ -177,15 +177,10 @@ export const ControllableUnitServiceProviderList = ({
 }: {
   controllableUnitId?: number;
 }) => {
-  const { controllable_unit_id } = useParams<{
-    controllable_unit_id: string;
-  }>();
-  const effectiveControllableUnitId =
-    controllableUnitId ?? Number(controllable_unit_id);
   const { data: cu, isLoading } = useGetOne<ControllableUnit & { id: number }>(
     "controllable_unit",
-    { id: effectiveControllableUnitId },
-    { enabled: Number.isFinite(effectiveControllableUnitId) },
+    { id: controllableUnitId! },
+    { enabled: controllableUnitId !== undefined },
   );
   const { permissions } = usePermissions<Permissions>();
 
