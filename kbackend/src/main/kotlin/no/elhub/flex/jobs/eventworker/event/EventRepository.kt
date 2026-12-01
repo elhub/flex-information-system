@@ -64,6 +64,7 @@ class EventRepositoryImpl : EventRepository {
                             subject_id,
                             recorded_at,
                             recorded_by,
+                            ARRAY(SELECT jsonb_array_elements_text(data -> 'updated_fields'))::text[] AS updated_fields,
                             recorded_at < now() - (:delay_ms::bigint * interval '1 millisecond') AS old_enough
                         FROM notification.event
                         WHERE id > :after_id
@@ -83,6 +84,7 @@ class EventRepositoryImpl : EventRepository {
                             subjectId = rs.getLong("subject_id").takeUnless { rs.wasNull() },
                             recordedAt = rs.getObject("recorded_at", OffsetDateTime::class.java),
                             recordedBy = rs.getLong("recorded_by"),
+                            updatedFields = (rs.getArray("updated_fields").array as Array<*>).map { it.toString() },
                         ) to rs.getBoolean("old_enough")
                     }.takeWhile { (_, oldEnough) -> oldEnough }.map { (event, _) -> event }
                 }.getOrElse { e ->

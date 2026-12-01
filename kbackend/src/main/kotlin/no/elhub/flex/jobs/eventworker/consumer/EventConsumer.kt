@@ -12,6 +12,7 @@ import java.time.OffsetDateTime
  * @property subjectId the ID of the resource impacted, when the source is not the one that changed
  * @property recordedAt when the event was recorded
  * @property recordedBy the identity that caused the event
+ * @property updatedFields the names of the fields that an update event changed, empty for other events
  */
 data class Event(
     val id: Long,
@@ -20,6 +21,7 @@ data class Event(
     val subjectId: Long?,
     val recordedAt: OffsetDateTime,
     val recordedBy: Long,
+    val updatedFields: List<String> = emptyList(),
 )
 
 /** Where a consumer that has not run before starts reading the event log. */

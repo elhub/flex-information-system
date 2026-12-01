@@ -32,9 +32,12 @@ interface SpgpaRejectedRepository {
     context(principal: FlexPrincipal)
     suspend fun getVersions(applicationId: Long): Either<RepositoryError, List<SpgpaVersion>>
 
-    /** Returns the entities with an email address that are members of the party, if the party is active. */
+    /**
+     * Returns the entities with an email address that were members of the party at [memberAt], if the
+     * party was active then.
+     */
     context(principal: FlexPrincipal)
-    suspend fun getEmailRecipients(partyId: Long): Either<RepositoryError, List<NoticeRecipient>>
+    suspend fun getEmailRecipients(partyId: Long, memberAt: OffsetDateTime): Either<RepositoryError, List<NoticeRecipient>>
 }
 
 private val logger = KotlinLogging.logger {}
@@ -86,21 +89,38 @@ class SpgpaRejectedRepositoryImpl : SpgpaRejectedRepository {
         }
 
     context(principal: FlexPrincipal)
-    override suspend fun getEmailRecipients(partyId: Long): Either<RepositoryError, List<NoticeRecipient>> =
+    override suspend fun getEmailRecipients(
+        partyId: Long,
+        memberAt: OffsetDateTime,
+    ): Either<RepositoryError, List<NoticeRecipient>> =
         flexTransaction { conn ->
             either {
                 runCatching {
                     conn.prepareNamed(
                         """
+                        WITH party_versions AS (
+                            SELECT status, record_time_range FROM flex.party WHERE id = :party_id
+                            UNION ALL
+                            SELECT status, record_time_range FROM flex.party_history WHERE id = :party_id
+                        ),
+
+                        memberships AS (
+                            SELECT entity_id, record_time_range FROM flex.party_membership WHERE party_id = :party_id
+                            UNION ALL
+                            SELECT entity_id, record_time_range FROM flex.party_membership_history
+                            WHERE party_id = :party_id
+                        )
+
                         SELECT DISTINCT e.id, e.name, e.business_id AS email
-                        FROM flex.party AS pty
-                        INNER JOIN flex.party_membership AS pm ON pty.id = pm.party_id
-                        INNER JOIN flex.entity AS e ON pm.entity_id = e.id
-                        WHERE pty.id = :party_id
-                            AND pty.status = 'active'
+                        FROM party_versions AS pv
+                        CROSS JOIN memberships AS m
+                        INNER JOIN flex.entity AS e ON m.entity_id = e.id
+                        WHERE pv.status = 'active'
+                            AND pv.record_time_range @> :member_at::timestamptz
+                            AND m.record_time_range @> :member_at::timestamptz
                             AND e.business_id_type = 'email'
                         """,
-                        mapOf("party_id" to partyId),
+                        mapOf("party_id" to partyId, "member_at" to memberAt),
                     ).query { rs -> NoticeRecipient(rs.getLong("id"), rs.getString("name"), rs.getString("email")) }
                 }.getOrElse { e ->
                     logger.error(e) { "getEmailRecipients failed for party $partyId" }

@@ -18,12 +18,17 @@ import java.time.OffsetDateTime
 
 private const val SPGPA_UPDATE = "no.elhub.flex.service_providing_group_product_application.update"
 private const val REJECTED = "rejected"
+private const val STATUS = "status"
 
 private val logger = KotlinLogging.logger {}
 
 /**
  * Mails the members of the service provider when the procuring system operator rejects one of its SPG
  * product applications.
+ *
+ * Only updates that changed the status are of interest. Several updates in one transaction share a
+ * version in the history, so an update of other fields could not be told from the rejection otherwise.
+ * The recipients are the members of the service provider at the time of the event.
  *
  * Sending mail is fire and forget, like the other mails: a mail that cannot be sent is logged and the
  * event counts as handled. A crash between sending and moving the position can send the mails of an event
@@ -38,7 +43,7 @@ class SpgpaRejectedMailConsumer(
 
     override val name = "spgpa-rejected-mail"
 
-    override fun handles(event: Event) = event.type == SPGPA_UPDATE && event.subjectId != null
+    override fun handles(event: Event) = event.type == SPGPA_UPDATE && event.subjectId != null && STATUS in event.updatedFields
 
     context(principal: FlexPrincipal)
     override suspend fun handle(event: Event): Either<ConsumerError, Unit> =
@@ -59,7 +64,7 @@ class SpgpaRejectedMailConsumer(
             val author = partyRepository.partyOfIdentity(event.recordedBy).bind()
             if (author != rejection.procuringSystemOperatorId) return@either
 
-            val recipients = repository.getEmailRecipients(rejection.serviceProviderId).bind()
+            val recipients = repository.getEmailRecipients(rejection.serviceProviderId, event.recordedAt).bind()
             if (recipients.isEmpty()) {
                 logger.info {
                     "No mail recipients in service provider ${rejection.serviceProviderId} for event ${event.id}"
