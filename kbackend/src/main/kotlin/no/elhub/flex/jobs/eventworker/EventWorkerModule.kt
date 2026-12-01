@@ -2,6 +2,8 @@ package no.elhub.flex.jobs.eventworker
 
 import com.zaxxer.hikari.HikariDataSource
 import no.elhub.flex.jobs.dataSourceFromEnv
+import no.elhub.flex.jobs.eventworker.notification.NotificationConsumer
+import no.elhub.flex.jobs.eventworker.spgparejectedmail.SpgpaRejectedMailConsumer
 import no.elhub.flex.jobs.sendnoticemail.MailConfig
 import no.elhub.flex.jobs.sendnoticemail.email.LoggingMailClient
 import no.elhub.flex.jobs.sendnoticemail.email.MailClient

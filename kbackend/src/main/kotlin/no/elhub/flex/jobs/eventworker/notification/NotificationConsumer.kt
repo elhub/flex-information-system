@@ -1,9 +1,13 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.notification
 
 import arrow.core.Either
 import arrow.core.raise.Raise
 import arrow.core.raise.either
 import io.github.oshai.kotlinlogging.KotlinLogging
+import no.elhub.flex.jobs.eventworker.PartyRepository
+import no.elhub.flex.jobs.eventworker.consumer.ConsumerError
+import no.elhub.flex.jobs.eventworker.consumer.Event
+import no.elhub.flex.jobs.eventworker.consumer.EventConsumer
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.RepositoryError
 import org.koin.core.annotation.Single

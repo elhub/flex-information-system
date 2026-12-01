@@ -1,4 +1,4 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.consumer
 
 import arrow.core.Either
 import arrow.core.left
@@ -9,6 +9,8 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import no.elhub.flex.jobs.eventworker.EventWorkerConfig
+import no.elhub.flex.jobs.eventworker.event.EventRepository
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.DatabaseError
 import no.elhub.flex.shared.db.RepositoryError

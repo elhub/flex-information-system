@@ -1,4 +1,4 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.notification
 
 import arrow.core.Either
 import io.kotest.assertions.arrow.core.shouldBeRight
@@ -7,6 +7,9 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import no.elhub.flex.PostgresTestContainer
+import no.elhub.flex.jobs.eventworker.PartyRepositoryImpl
+import no.elhub.flex.jobs.eventworker.consumer.ConsumerError
+import no.elhub.flex.jobs.eventworker.consumer.Event
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.testutil.seed
 import no.elhub.flex.testutil.truncate

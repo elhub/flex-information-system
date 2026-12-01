@@ -1,4 +1,4 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.spgparejectedmail
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -6,6 +6,8 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import no.elhub.flex.MailpitTestContainer
+import no.elhub.flex.jobs.eventworker.PartyRepositoryImpl
+import no.elhub.flex.jobs.eventworker.consumer.Event
 import no.elhub.flex.jobs.sendnoticemail.MailConfig
 import no.elhub.flex.jobs.sendnoticemail.email.SmtpMailClient
 import no.elhub.flex.shared.auth.FlexPrincipal

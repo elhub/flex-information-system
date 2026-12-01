@@ -1,4 +1,4 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.consumer
 
 import arrow.core.Either
 import arrow.core.raise.either

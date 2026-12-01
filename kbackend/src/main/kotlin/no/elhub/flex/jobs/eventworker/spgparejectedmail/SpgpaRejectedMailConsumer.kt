@@ -1,9 +1,13 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.spgparejectedmail
 
 import arrow.core.Either
 import arrow.core.raise.either
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
+import no.elhub.flex.jobs.eventworker.PartyRepository
+import no.elhub.flex.jobs.eventworker.consumer.ConsumerError
+import no.elhub.flex.jobs.eventworker.consumer.Event
+import no.elhub.flex.jobs.eventworker.consumer.EventConsumer
 import no.elhub.flex.jobs.sendnoticemail.NoticeRecipient
 import no.elhub.flex.jobs.sendnoticemail.email.MailClient
 import no.elhub.flex.jobs.sendnoticemail.email.MailTemplate
@@ -55,7 +59,13 @@ class SpgpaRejectedMailConsumer(
             val author = partyRepository.partyOfIdentity(event.recordedBy).bind()
             if (author != rejection.procuringSystemOperatorId) return@either
 
-            repository.getEmailRecipients(rejection.serviceProviderId).bind().forEach { send(it, event) }
+            val recipients = repository.getEmailRecipients(rejection.serviceProviderId).bind()
+            if (recipients.isEmpty()) {
+                logger.info {
+                    "No mail recipients in service provider ${rejection.serviceProviderId} for event ${event.id}"
+                }
+            }
+            recipients.forEach { send(it, event) }
         }.mapLeft { ConsumerError(it.message) }
 
     /** The version that was recorded by the transaction of the event, which has the same start time. */

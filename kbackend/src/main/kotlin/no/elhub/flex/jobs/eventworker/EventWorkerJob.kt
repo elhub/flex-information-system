@@ -10,6 +10,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import no.elhub.flex.jobs.JobError
 import no.elhub.flex.jobs.ScheduledJob
+import no.elhub.flex.jobs.eventworker.consumer.Event
+import no.elhub.flex.jobs.eventworker.consumer.EventConsumer
+import no.elhub.flex.jobs.eventworker.consumer.EventConsumerRepository
+import no.elhub.flex.jobs.eventworker.consumer.EventConsumerRunner
+import no.elhub.flex.jobs.eventworker.consumer.StartFrom
+import no.elhub.flex.jobs.eventworker.event.EventRepository
 import no.elhub.flex.shared.auth.FlexPrincipal
 import org.koin.core.annotation.Single
 import java.util.concurrent.Executors
