@@ -56,7 +56,7 @@ class SpgpaRejectedMailConsumer(
                 return@either
             }
             val rejection = recorded.takeIf { it.status == REJECTED } ?: return@either
-            val previous = versions.endingAt(rejection.validFrom) ?: return@either
+            val previous = versions.replacedAt(rejection.recordedAt) ?: return@either
             if (previous.status == REJECTED) return@either
 
             // and only if it was the procuring system operator that rejected it
@@ -74,11 +74,11 @@ class SpgpaRejectedMailConsumer(
 
     /** The version that was recorded by the transaction of the event, which has the same start time. */
     private fun List<SpgpaVersion>.recordedAt(time: OffsetDateTime) =
-        firstOrNull { it.validFrom.toInstant() == time.toInstant() }
+        firstOrNull { it.recordedAt.toInstant() == time.toInstant() }
 
     /** The version that the version starting at [time] replaced. */
-    private fun List<SpgpaVersion>.endingAt(time: OffsetDateTime) =
-        firstOrNull { it.validTo?.toInstant() == time.toInstant() }
+    private fun List<SpgpaVersion>.replacedAt(time: OffsetDateTime) =
+        firstOrNull { it.replacedAt?.toInstant() == time.toInstant() }
 
     private suspend fun send(recipient: NoticeRecipient, event: Event) {
         try {

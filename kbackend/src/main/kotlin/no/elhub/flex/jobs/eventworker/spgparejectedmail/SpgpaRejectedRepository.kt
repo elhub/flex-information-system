@@ -16,13 +16,13 @@ import java.time.OffsetDateTime
 /**
  * One version of an SPG product application.
  *
- * @property validFrom when the version was recorded
- * @property validTo when the next version was recorded, or `null` for the current version
+ * @property recordedAt when the version was recorded
+ * @property replacedAt when the next version was recorded, or `null` for the current version
  */
 data class SpgpaVersion(
     val status: String,
-    val validFrom: OffsetDateTime,
-    val validTo: OffsetDateTime?,
+    val recordedAt: OffsetDateTime,
+    val replacedAt: OffsetDateTime?,
     val serviceProviderId: Long,
     val procuringSystemOperatorId: Long,
 )
@@ -61,8 +61,8 @@ class SpgpaRejectedRepositoryImpl : SpgpaRejectedRepository {
 
                         SELECT
                             v.status::text AS status,
-                            lower(v.record_time_range) AS valid_from,
-                            upper(v.record_time_range) AS valid_to,
+                            lower(v.record_time_range) AS recorded_at,
+                            upper(v.record_time_range) AS replaced_at,
                             spg.service_provider_id,
                             v.procuring_system_operator_id
                         FROM versions AS v
@@ -72,8 +72,8 @@ class SpgpaRejectedRepositoryImpl : SpgpaRejectedRepository {
                     ).query { rs ->
                         SpgpaVersion(
                             status = rs.getString("status"),
-                            validFrom = rs.getObject("valid_from", OffsetDateTime::class.java),
-                            validTo = rs.getObject("valid_to", OffsetDateTime::class.java),
+                            recordedAt = rs.getObject("recorded_at", OffsetDateTime::class.java),
+                            replacedAt = rs.getObject("replaced_at", OffsetDateTime::class.java),
                             serviceProviderId = rs.getLong("service_provider_id"),
                             procuringSystemOperatorId = rs.getLong("procuring_system_operator_id"),
                         )
