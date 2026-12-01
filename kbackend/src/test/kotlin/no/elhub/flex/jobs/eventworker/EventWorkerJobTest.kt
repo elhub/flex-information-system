@@ -40,7 +40,7 @@ class EventWorkerJobTest : FunSpec({
         EventWorkerJob(
             EventConsumers(consumers.toList()),
             EventRepositoryImpl(),
-            ConsumerStateRepositoryImpl(pool),
+            EventConsumerRepositoryImpl(pool),
             config,
             pool,
         )

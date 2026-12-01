@@ -23,7 +23,7 @@ private val logger = KotlinLogging.logger {}
  */
 class EventConsumerRunner(
     private val events: EventRepository,
-    private val state: ConsumerStateRepository,
+    private val eventConsumerRepository: EventConsumerRepository,
     private val config: EventWorkerConfig,
 ) {
 
@@ -36,7 +36,7 @@ class EventConsumerRunner(
         val backoff = Backoff(config.initialBackoff, config.maxBackoff)
         while (currentCoroutineContext().isActive) {
             try {
-                val ran = state.withLock(consumer.name) { lock -> consume(consumer, backoff, lock) }
+                val ran = eventConsumerRepository.withLock(consumer.name) { lock -> consume(consumer, backoff, lock) }
                 if (ran == null) {
                     logger.debug { "Consumer ${consumer.name} is running in another instance" }
                     delay(config.lockRetryInterval)
@@ -54,7 +54,7 @@ class EventConsumerRunner(
     private suspend fun consume(consumer: EventConsumer, backoff: Backoff, lock: ConsumerLock) {
         logger.info { "Consumer ${consumer.name} started (poll interval ${config.pollInterval}, batch size ${config.batchSize})" }
         with(FlexPrincipal.internalEventNotification) {
-            var position = state.getPosition(consumer.name).orThrow()
+            var position = eventConsumerRepository.getPosition(consumer.name).orThrow()
             while (currentCoroutineContext().isActive) {
                 // another instance could have taken over if the lock was lost, so stop and start again
                 lock.ensureHeld()
@@ -79,13 +79,13 @@ class EventConsumerRunner(
         for (event in batch) {
             if (consumer.handles(event)) {
                 handleUntilSuccess(consumer, event)
-                state.advance(consumer.name, event.id).orThrow()
+                eventConsumerRepository.advance(consumer.name, event.id).orThrow()
                 advancedTo = event.id
             }
         }
         val last = batch.lastOrNull()?.id ?: return position
         // events that the consumer does not handle also count, but are not worth a write each
-        if (last > advancedTo) state.advance(consumer.name, last).orThrow()
+        if (last > advancedTo) eventConsumerRepository.advance(consumer.name, last).orThrow()
         return last
     }
 
