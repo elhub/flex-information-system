@@ -1,14 +1,19 @@
 package no.elhub.flex.jobs.eventworker
 
 import arrow.core.Either
+import arrow.core.raise.either
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CancellationException
+import no.elhub.flex.jobs.sendnoticemail.NoticeRecipient
 import no.elhub.flex.jobs.sendnoticemail.email.MailClient
 import no.elhub.flex.jobs.sendnoticemail.email.MailTemplate
 import no.elhub.flex.shared.auth.FlexPrincipal
+import no.elhub.flex.shared.db.RepositoryError
 import org.koin.core.annotation.Single
+import java.time.OffsetDateTime
 
 private const val SPGPA_UPDATE = "no.elhub.flex.service_providing_group_product_application.update"
+private const val REJECTED = "rejected"
 
 private val logger = KotlinLogging.logger {}
 
@@ -22,7 +27,8 @@ private val logger = KotlinLogging.logger {}
  */
 @Single(createdAtStart = true)
 class SpgpaRejectedMailConsumer(
-    private val recipientRepository: SpgpaRejectedRecipientRepository,
+    private val repository: SpgpaRejectedRepository,
+    private val partyRepository: PartyRepository,
     private val mailClient: MailClient,
 ) : EventConsumer {
 
@@ -32,23 +38,44 @@ class SpgpaRejectedMailConsumer(
 
     context(principal: FlexPrincipal)
     override suspend fun handle(event: Event): Either<ConsumerError, Unit> =
-        recipientRepository.getRecipients(event)
-            .mapLeft { ConsumerError(it.message) }
-            .map { recipients ->
-                if (recipients.isNotEmpty()) logger.info { "Mailing ${recipients.size} recipient(s) of event ${event.id}" }
-                recipients.forEach { recipient ->
-                    try {
-                        mailClient.send(
-                            MailTemplate.SPGPA_REJECTED.render(
-                                to = recipient.email,
-                                variables = mapOf("userName" to recipient.name),
-                            ),
-                        )
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        logger.error(e) { "Failed to mail entity ${recipient.entityId} of event ${event.id}" }
-                    }
-                }
+        either<RepositoryError, Unit> {
+            val versions = repository.getVersions(requireNotNull(event.subjectId)).bind()
+
+            // only an update that made the application rejected is of interest
+            val recorded = versions.recordedAt(event.recordedAt)
+            if (recorded == null) {
+                logger.warn { "No version of application ${event.subjectId} recorded at ${event.recordedAt} for event ${event.id}" }
+                return@either
             }
+            val rejection = recorded.takeIf { it.status == REJECTED } ?: return@either
+            val previous = versions.endingAt(rejection.validFrom) ?: return@either
+            if (previous.status == REJECTED) return@either
+
+            // and only if it was the procuring system operator that rejected it
+            val author = partyRepository.partyOfIdentity(event.recordedBy).bind()
+            if (author != rejection.procuringSystemOperatorId) return@either
+
+            repository.getEmailRecipients(rejection.serviceProviderId).bind().forEach { send(it, event) }
+        }.mapLeft { ConsumerError(it.message) }
+
+    /** The version that was recorded by the transaction of the event, which has the same start time. */
+    private fun List<SpgpaVersion>.recordedAt(time: OffsetDateTime) =
+        firstOrNull { it.validFrom.toInstant() == time.toInstant() }
+
+    /** The version that the version starting at [time] replaced. */
+    private fun List<SpgpaVersion>.endingAt(time: OffsetDateTime) =
+        firstOrNull { it.validTo?.toInstant() == time.toInstant() }
+
+    private suspend fun send(recipient: NoticeRecipient, event: Event) {
+        try {
+            mailClient.send(
+                MailTemplate.SPGPA_REJECTED.render(to = recipient.email, variables = mapOf("userName" to recipient.name)),
+            )
+            logger.info { "Mailed entity ${recipient.entityId} of event ${event.id}" }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.error(e) { "Failed to mail entity ${recipient.entityId} of event ${event.id}" }
+        }
+    }
 }

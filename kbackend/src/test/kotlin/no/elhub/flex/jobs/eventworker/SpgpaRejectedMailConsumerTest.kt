@@ -27,7 +27,7 @@ class SpgpaRejectedMailConsumerTest : FunSpec({
         startTls = false,
         dryRun = false,
     )
-    val consumer = SpgpaRejectedMailConsumer(SpgpaRejectedRecipientRepositoryImpl(), SmtpMailClient(config))
+    val consumer = SpgpaRejectedMailConsumer(SpgpaRejectedRepositoryImpl(), PartyRepositoryImpl(), SmtpMailClient(config))
 
     beforeEach {
         MailpitTestContainer.clearMessages()
