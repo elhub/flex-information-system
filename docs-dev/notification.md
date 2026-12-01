@@ -102,7 +102,9 @@ The client must acknowledge the notification by calling
 
 > [!NOTE]
 > We might add a push-based system in the future. This could e.g. include email
-> or webhooks. Acknowledgement would still be needed.
+> or webhooks. Acknowledgement would still be needed. Actions based on events,
+> such as email, are added as event consumers, see
+> [event consumers](event-actions.md).
 >
 > Note that [notice](notice.md) reminders are already sent by email. See
 > [mail](mail.md). That mail is separate from event notifications.
@@ -158,10 +160,11 @@ duplicate deliveries. Duplicate acknowledgements are not accepted so having
 several consumers could cause errors and degrade client-side user experience.
 
 Ordering of notifications is guaranteed by having a single process that reads
-events to produce notifications. Events can be ordered by the `id` field and it
-can be used as a "high water mark" as a light weight way to keep track of what
-has been processed or not. The acknowledged field is the actual way to keep
-track.
+events to produce notifications. Events are ordered by the `id` field. The
+notification consumer keeps the `id` of the last event it has handled as its
+position, as a light weight way to keep track of what has been processed. The
+acknowledged field is the actual way to keep track on the client side. See
+[event consumers](event-actions.md) for how events are read safely.
 
 ## Retention
 
@@ -192,8 +195,10 @@ customize transactions.
 
 To read the data from the event table to create notifications, a poll based
 worker identifies recipients and inserts notifications. The worker is defined in
-the `event-worker` job of the Kotlin backend. The worker is concurrency safe due
-to the use of the `FOR UPDATE SKIP LOCKED` pattern.
+the `event-worker` job of the Kotlin backend. It runs event consumers, and
+creating notifications is the `notification` consumer. Every consumer has its
+own position in the event log, and only one instance of a consumer runs at a
+time. See [event consumers](event-actions.md).
 
 We are doing this in an external worker since to allow for flexibility to add
 other notification mechanisms as well as being able to offload the
