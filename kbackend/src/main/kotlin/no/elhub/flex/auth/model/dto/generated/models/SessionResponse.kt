@@ -21,8 +21,8 @@ public data class SessionResponse(
   @SerialName("entity_name")
   public val entityName: String,
   /**
-   * The expiration time in Unix time of the access token of the session, which is short-lived. The
-   * session itself lasts longer: when the access token has expired, call `/refresh` to get a new one.
+   * The expiration time in Unix time of the access token of the session. When expired, call
+   * `/refresh` to get a new one.
    */
   @SerialName("exp")
   public val exp: Int,
