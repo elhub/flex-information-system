@@ -111,6 +111,21 @@ object PostgresTestContainer {
         )
     }
 
+    /**
+     * A new connection pool for the `flex` application user, for tests that need a [HikariDataSource]. The caller closes it.
+     */
+    fun dataSource(maximumPoolSize: Int = 4): HikariDataSource =
+        HikariDataSource(
+            HikariConfig().apply {
+                jdbcUrl = this@PostgresTestContainer.jdbcUrl
+                driverClassName = "org.postgresql.Driver"
+                username = flexUsername
+                password = flexPassword
+                this.maximumPoolSize = maximumPoolSize
+                transactionIsolation = "TRANSACTION_READ_COMMITTED"
+            },
+        )
+
     private fun applyMigrations() {
         val changelogFile = "changelog.yml"
         val dbDir = findDbDirectory()

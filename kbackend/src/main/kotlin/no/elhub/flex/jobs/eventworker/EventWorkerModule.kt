@@ -22,6 +22,9 @@ class EventWorkerModule {
 
     @Single(createdAtStart = true)
     fun config(): EventWorkerConfig = EventWorkerConfig.fromEnv()
+
+    @Single(createdAtStart = true)
+    fun consumers(notification: NotificationConsumer): EventConsumers = EventConsumers(listOf(notification))
 }
 
 @KoinApplication(modules = [EventWorkerModule::class])
