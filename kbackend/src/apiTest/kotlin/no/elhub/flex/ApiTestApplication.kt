@@ -39,6 +39,7 @@ import no.elhub.flex.api.routes.data.dataApiRoutes
 import no.elhub.flex.api.routes.entity.EntityLookup
 import no.elhub.flex.api.routes.entity.entityRoutes
 import no.elhub.flex.api.routes.notFoundRoute
+import no.elhub.flex.api.routes.serviceprovidinggroupproductapplication.serviceProvidingGroupProductApplicationRoutes
 import no.elhub.flex.auth.plugin.configureAuthentication
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.config.Tracing
@@ -128,6 +129,7 @@ fun apiTestServer(syncAccountingPoints: Boolean = false): EmbeddedServer<NettyAp
         }
         controllableUnitRoutes()
         attachmentRoutes()
+        serviceProvidingGroupProductApplicationRoutes()
         entityRoutes()
         apiDocsRoutes()
         dataApiRoutes()
