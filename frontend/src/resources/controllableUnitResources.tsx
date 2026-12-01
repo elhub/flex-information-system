@@ -1,7 +1,11 @@
 import { Resource, Create, ResourceContextProvider } from "react-admin";
 import { Route, Navigate } from "react-router-dom";
 import { JSX } from "react";
-import { EditRedirectPreviousPage, CreateRedirectPreviousPage } from "./shared";
+import {
+  EditRedirectPreviousPage,
+  CreateRedirectPreviousPage,
+  createHistoryShowResource,
+} from "./shared";
 import { Permissions } from "../auth/permissions";
 import { ControllableUnitList } from "../controllable_unit/ControllableUnitList";
 import { ControllableUnitShow } from "../controllable_unit/show/ControllableUnitShow";
@@ -85,14 +89,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
           path=":controllable_unit_id/suspension_history"
           element={<ControllableUnitSuspensionHistoryList />}
         />
-        <Route
-          path=":controllable_unit_id/suspension_history/:id/show"
-          element={
-            <ResourceContextProvider value="controllable_unit_suspension_history">
-              <ControllableUnitSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
         {/* controllable unit service provider relation */}
         <Route
           path=":controllable_unit_id/service_provider"
@@ -116,14 +112,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
           path=":controllable_unit_id/service_provider_history"
           element={<ControllableUnitServiceProviderHistoryList />}
         />
-        <Route
-          path=":controllable_unit_id/service_provider_history/:id/show"
-          element={
-            <ResourceContextProvider value="controllable_unit_service_provider_history">
-              <ControllableUnitServiceProviderShow />
-            </ResourceContextProvider>
-          }
-        />
         {/* technical resource */}
         <Route
           path=":controllable_unit_id/technical_resource"
@@ -146,14 +134,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
         <Route
           path=":controllable_unit_id/technical_resource_history"
           element={<TechnicalResourceHistoryList />}
-        />
-        <Route
-          path=":controllable_unit_id/technical_resource_history/:id/show"
-          element={
-            <ResourceContextProvider value="technical_resource_history">
-              <TechnicalResourceShow />
-            </ResourceContextProvider>
-          }
         />
         <Route
           path=":controllable_unit_id/balance_responsible_party"
@@ -252,14 +232,6 @@ export const createControllableUnitResources = (permissions: Permissions) => {
           path=":controllable_unit_suspension_id/history"
           element={<ControllableUnitSuspensionHistoryList />}
         />
-        <Route
-          path=":controllable_unit_suspension_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="controllable_unit_suspension_history">
-              <ControllableUnitSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
       </Resource>,
     );
   }
@@ -285,6 +257,24 @@ export const createControllableUnitResources = (permissions: Permissions) => {
       />,
     );
   }
+
+  resources.push(
+    ...createHistoryShowResource(
+      permissions,
+      "controllable_unit_suspension",
+      ControllableUnitSuspensionShow,
+    ),
+    ...createHistoryShowResource(
+      permissions,
+      "controllable_unit_service_provider",
+      ControllableUnitServiceProviderShow,
+    ),
+    ...createHistoryShowResource(
+      permissions,
+      "technical_resource",
+      TechnicalResourceShow,
+    ),
+  );
 
   return resources;
 };

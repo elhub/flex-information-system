@@ -1,7 +1,11 @@
 import { Resource, ResourceContextProvider } from "react-admin";
 import { Route } from "react-router-dom";
 import { JSX } from "react";
-import { EditRedirectPreviousPage, CreateRedirectPreviousPage } from "./shared";
+import {
+  EditRedirectPreviousPage,
+  CreateRedirectPreviousPage,
+  createHistoryShowResource,
+} from "./shared";
 import { Permissions } from "../auth/permissions";
 import { ServiceProvidingGroupList } from "../service_providing_group/ServiceProvidingGroupList";
 import { ServiceProvidingGroupShow } from "../service_providing_group/show/ServiceProvidingGroupShow";
@@ -79,14 +83,6 @@ export const createServiceProvidingGroupResources = (
           path=":service_providing_group_id/membership_history"
           element={<ServiceProvidingGroupMembershipHistoryList />}
         />
-        <Route
-          path=":service_providing_group_id/membership_history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership_history">
-              <ServiceProvidingGroupMembershipShow />
-            </ResourceContextProvider>
-          }
-        />
         {/* Grid Prequalification routes */}
         <Route
           path=":service_providing_group_id/grid_prequalification/create"
@@ -125,14 +121,6 @@ export const createServiceProvidingGroupResources = (
           path=":service_providing_group_id/grid_suspension_history"
           element={<ServiceProvidingGroupGridSuspensionHistoryList />}
         />
-        <Route
-          path=":service_providing_group_id/grid_suspension_history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension_history">
-              <ServiceProvidingGroupGridSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
         {/* Product Suspension routes */}
         <Route
           path=":service_providing_group_id/product_suspension/create"
@@ -147,14 +135,6 @@ export const createServiceProvidingGroupResources = (
         <Route
           path=":service_providing_group_id/product_suspension_history"
           element={<ServiceProvidingGroupProductSuspensionHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_id/product_suspension_history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension_history">
-              <ServiceProvidingGroupProductSuspensionShow />
-            </ResourceContextProvider>
-          }
         />
       </Resource>,
     );
@@ -244,14 +224,6 @@ export const createServiceProvidingGroupResources = (
         <Route
           path=":service_providing_group_membership_id/history"
           element={<ServiceProvidingGroupMembershipHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_membership_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership_history">
-              <ServiceProvidingGroupMembershipShow />
-            </ResourceContextProvider>
-          }
         />
       </Resource>,
     );
@@ -351,14 +323,6 @@ export const createServiceProvidingGroupResources = (
           path=":service_providing_group_grid_suspension_id/history"
           element={<ServiceProvidingGroupGridSuspensionHistoryList />}
         />
-        <Route
-          path=":service_providing_group_grid_suspension_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension_history">
-              <ServiceProvidingGroupGridSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
       </Resource>,
     );
   }
@@ -406,17 +370,27 @@ export const createServiceProvidingGroupResources = (
           path=":service_providing_group_product_suspension_id/history"
           element={<ServiceProvidingGroupProductSuspensionHistoryList />}
         />
-        <Route
-          path=":service_providing_group_product_suspension_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension_history">
-              <ServiceProvidingGroupProductSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
       </Resource>,
     );
   }
+
+  resources.push(
+    ...createHistoryShowResource(
+      permissions,
+      "service_providing_group_membership",
+      ServiceProvidingGroupMembershipShow,
+    ),
+    ...createHistoryShowResource(
+      permissions,
+      "service_providing_group_grid_suspension",
+      ServiceProvidingGroupGridSuspensionShow,
+    ),
+    ...createHistoryShowResource(
+      permissions,
+      "service_providing_group_product_suspension",
+      ServiceProvidingGroupProductSuspensionShow,
+    ),
+  );
 
   return resources;
 };

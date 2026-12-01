@@ -1,7 +1,11 @@
-import { Resource, ResourceContextProvider } from "react-admin";
+import { Resource } from "react-admin";
 import { Route } from "react-router-dom";
 import { JSX } from "react";
-import { EditRedirectPreviousPage, CreateRedirectPreviousPage } from "./shared";
+import {
+  EditRedirectPreviousPage,
+  CreateRedirectPreviousPage,
+  createHistoryShowResource,
+} from "./shared";
 import { Permissions } from "../auth/permissions";
 import { ServiceProviderProductApplicationList } from "../service_provider_product_application/ServiceProviderProductApplicationList";
 import { ServiceProviderProductApplicationShow } from "../service_provider_product_application/show/ServiceProviderProductApplicationShow";
@@ -100,17 +104,17 @@ export const createServiceProviderResources = (permissions: Permissions) => {
           path=":service_provider_product_suspension_id/history"
           element={<ServiceProviderProductSuspensionHistoryList />}
         />
-        <Route
-          path=":service_provider_product_suspension_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="service_provider_product_suspension_history">
-              <ServiceProviderProductSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
       </Resource>,
     );
   }
+
+  resources.push(
+    ...createHistoryShowResource(
+      permissions,
+      "service_provider_product_suspension",
+      ServiceProviderProductSuspensionShow,
+    ),
+  );
 
   return resources;
 };

@@ -1,7 +1,7 @@
 import { Resource, Create, ResourceContextProvider } from "react-admin";
 import { Route } from "react-router-dom";
 import { JSX } from "react";
-import { EditRedirectPreviousPage } from "./shared";
+import { EditRedirectPreviousPage, createHistoryShowResource } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { PartyList } from "../party/PartyList";
 import { PartyShow } from "../party/show/PartyShow";
@@ -43,14 +43,6 @@ export const createPartyResources = (permissions: Permissions) => {
     >
       {/* party history */}
       <Route path=":party_id/history" element={<PartyHistoryList />} />
-      <Route
-        path=":party_id/history/:id/show"
-        element={
-          <ResourceContextProvider value="party_history">
-            <PartyShow />
-          </ResourceContextProvider>
-        }
-      ></Route>
       {/* party membership relation */}
       {/* list is part of PTY show page */}
       <Route
@@ -90,6 +82,8 @@ export const createPartyResources = (permissions: Permissions) => {
       />,
     );
   }
+
+  resources.push(...createHistoryShowResource(permissions, "party", PartyShow));
 
   return resources;
 };
