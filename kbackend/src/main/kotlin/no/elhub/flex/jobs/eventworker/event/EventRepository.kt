@@ -1,8 +1,9 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.event
 
 import arrow.core.Either
 import arrow.core.raise.either
 import io.github.oshai.kotlinlogging.KotlinLogging
+import no.elhub.flex.jobs.eventworker.consumer.Event
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.DatabaseError
 import no.elhub.flex.shared.db.FlexTransaction.flexTransaction
@@ -63,6 +64,7 @@ class EventRepositoryImpl : EventRepository {
                             subject_id,
                             recorded_at,
                             recorded_by,
+                            ARRAY(SELECT jsonb_array_elements_text(data -> 'updated_fields'))::text[] AS updated_fields,
                             recorded_at < now() - (:delay_ms::bigint * interval '1 millisecond') AS old_enough
                         FROM notification.event
                         WHERE id > :after_id
@@ -82,6 +84,7 @@ class EventRepositoryImpl : EventRepository {
                             subjectId = rs.getLong("subject_id").takeUnless { rs.wasNull() },
                             recordedAt = rs.getObject("recorded_at", OffsetDateTime::class.java),
                             recordedBy = rs.getLong("recorded_by"),
+                            updatedFields = (rs.getArray("updated_fields").array as Array<*>).map { it.toString() },
                         ) to rs.getBoolean("old_enough")
                     }.takeWhile { (_, oldEnough) -> oldEnough }.map { (event, _) -> event }
                 }.getOrElse { e ->

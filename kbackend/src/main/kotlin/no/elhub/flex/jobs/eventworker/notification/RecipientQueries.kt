@@ -1,4 +1,6 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.notification
+
+import no.elhub.flex.jobs.eventworker.consumer.Event
 
 /**
  * The queries that give the recipients of the notification of an event.
