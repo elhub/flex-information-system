@@ -1,4 +1,4 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.consumer
 
 import io.kotest.assertions.arrow.core.shouldBeLeft
 import io.kotest.assertions.arrow.core.shouldBeRight

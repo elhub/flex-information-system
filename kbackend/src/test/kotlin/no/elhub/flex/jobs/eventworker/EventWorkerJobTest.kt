@@ -13,6 +13,12 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import no.elhub.flex.PostgresTestContainer
 import no.elhub.flex.jobs.JobError
+import no.elhub.flex.jobs.eventworker.consumer.ConsumerError
+import no.elhub.flex.jobs.eventworker.consumer.Event
+import no.elhub.flex.jobs.eventworker.consumer.EventConsumer
+import no.elhub.flex.jobs.eventworker.consumer.EventConsumerRepositoryImpl
+import no.elhub.flex.jobs.eventworker.consumer.StartFrom
+import no.elhub.flex.jobs.eventworker.event.EventRepositoryImpl
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.testutil.truncate
 import java.util.concurrent.CopyOnWriteArrayList

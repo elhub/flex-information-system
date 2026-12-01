@@ -1,4 +1,4 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.consumer
 
 import arrow.core.Either
 import arrow.core.getOrElse
@@ -8,6 +8,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import no.elhub.flex.jobs.eventworker.EventWorkerConfig
+import no.elhub.flex.jobs.eventworker.event.EventRepository
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.RepositoryError
 import no.elhub.flex.shared.tracing.TraceInfo

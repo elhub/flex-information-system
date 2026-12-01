@@ -13,8 +13,8 @@ TO flex_internal_event_notification
 USING (true);
 
 GRANT SELECT ON party_history TO flex_internal_event_notification;
-DROP POLICY IF EXISTS "PTYH_INTERNAL_EVENT_NOTIFICATION" ON party;
-CREATE POLICY "PTYH_INTERNAL_EVENT_NOTIFICATION" ON party
+DROP POLICY IF EXISTS "PTYH_INTERNAL_EVENT_NOTIFICATION" ON party_history;
+CREATE POLICY "PTYH_INTERNAL_EVENT_NOTIFICATION" ON party_history
 FOR SELECT
 TO flex_internal_event_notification
 USING (true);
