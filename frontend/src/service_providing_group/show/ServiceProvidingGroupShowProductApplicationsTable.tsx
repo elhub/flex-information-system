@@ -177,7 +177,7 @@ export const ServiceProvidingGroupShowProductApplicationsTable = ({
             );
           } else {
             navigate(
-              `/service_providing_group/${spgId}/product_application/${row.id}/show`,
+              `/service_providing_group_product_application/${row.id}/show`,
             );
           }
         }}

@@ -102,7 +102,7 @@ export const ServiceProvidingGroupProductApplicationShow = () => {
       }
       moreActions={[
         {
-          to: `/service_providing_group/${spgpa.service_providing_group_id}/product_application/${spgpa.id}`,
+          to: `/service_providing_group_product_application/${spgpa.id}/edit`,
           title: translate("text.edit"),
           icon: <IconPencil />,
           shouldShow: canEdit ?? false,

@@ -31,9 +31,7 @@ const EditButton = () => {
       icon={IconPencil}
       onClick={(e: React.MouseEvent) => {
         e.stopPropagation();
-        navigate(
-          `/controllable_unit/${record.controllable_unit_id}/suspension/${record.id}`,
-        );
+        navigate(`/controllable_unit_suspension/${record.id}/edit`);
       }}
     >
       Edit

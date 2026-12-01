@@ -88,7 +88,7 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
                 {canUpdate && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`${base}/service_provider/${record.id}`}
+                    to={`/controllable_unit_service_provider/${record.id}/edit`}
                   >
                     <div className="flex items-center gap-2">
                       <IconPencil />

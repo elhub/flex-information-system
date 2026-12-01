@@ -50,7 +50,7 @@ const RowActionsMenu = ({
   const translate = useTranslate();
   const navigate = useNavigate();
   const { mutateAsync: removeMembership } = useRemoveMembershipFromShow(spgId);
-  const editPath = `/service_providing_group/${spgId}/membership/${membershipId}`;
+  const editPath = `/service_providing_group_membership/${membershipId}/edit`;
   const { buttonProps, dialog } = useConfirmAction({
     title: translate("text.spg_membership_remove_title"),
     content: translate("text.spg_membership_remove_confirm"),

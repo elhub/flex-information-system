@@ -78,7 +78,7 @@ export const ServiceProvidingGroupShowGridPrequalificationsTable = ({
         size="small"
         rowClick={(row) =>
           navigate(
-            `/service_providing_group/${spgId}/grid_prequalification/${row.id}/show`,
+            `/service_providing_group_grid_prequalification/${row.id}/show`,
           )
         }
         data={data ?? []}

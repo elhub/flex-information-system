@@ -69,7 +69,7 @@ const ServiceProvidingGroupMembershipShowContent = () => {
       }
       moreActions={[
         {
-          to: `/service_providing_group/${record.service_providing_group_id}/membership/${membershipId}`,
+          to: `/service_providing_group_membership/${membershipId}/edit`,
           title: translate("text.edit"),
           icon: <IconPencil />,
           shouldShow: canEdit,

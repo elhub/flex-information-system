@@ -58,7 +58,7 @@ const TechnicalResourceLink = () => {
   if (!record) return null;
   return (
     <Link
-      to={`/controllable_unit/${record.controllable_unit_id}/technical_resource/${record.technical_resource_id}/show`}
+      to={`/technical_resource/${record.technical_resource_id}/show`}
       as={RouterLink}
     >
       {record.technical_resource_id}
@@ -86,9 +86,7 @@ const EditButton = () => {
       icon={IconPencil}
       onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        navigate(
-          `/controllable_unit/${record?.controllable_unit_id}/technical_resource/${record?.id}`,
-        );
+        navigate(`/technical_resource/${record?.id}/edit`);
       }}
     >
       Edit

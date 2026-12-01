@@ -26,7 +26,7 @@ const EditButton = () => {
   return (
     <Button
       as={Link}
-      to={`/service_providing_group/${record.service_providing_group_id}/product_suspension/${record.id}`}
+      to={`/service_providing_group_product_suspension/${record.id}/edit`}
       variant="invisible"
       size="medium"
       icon={IconPencil}

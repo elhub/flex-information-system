@@ -68,7 +68,7 @@ export const ServiceProviderProductApplicationShow = () => {
       }}
       moreActions={[
         {
-          to: `/service_provider_product_application/${sppa.id}`,
+          to: `/service_provider_product_application/${sppa.id}/edit`,
           title: translate("text.edit"),
           icon: <IconPencil />,
           shouldShow: canEdit,

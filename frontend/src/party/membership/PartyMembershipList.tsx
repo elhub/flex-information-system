@@ -87,7 +87,7 @@ const RowActionsMenu = ({ record }: { record: PartyMembershipRow }) => {
                 {canUpdate && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`/party/${record.party_id}/membership/${record.id}`}
+                    to={`/party_membership/${record.id}/edit`}
                   >
                     <div className="flex items-center gap-2">
                       <IconPencil />

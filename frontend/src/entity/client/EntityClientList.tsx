@@ -129,7 +129,7 @@ const RowActionsMenu = ({ record }: { record: EntityClientRow }) => {
                 {canUpdate && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`/entity/${record.entity_id}/client/${record.id}`}
+                    to={`/entity_client/${record.id}/edit`}
                   >
                     <div className="flex items-center gap-2">
                       <IconPencil />
