@@ -9,6 +9,7 @@ import {
   Switch,
   Tooltip,
   TimelineSlider,
+  Button,
 } from "../../../components/ui";
 import { Column, SimpleTable } from "../../../components/SimpleTable";
 import {
@@ -24,6 +25,7 @@ import { useTranslateField } from "../../../intl/intl";
 import {
   IconClockCircle,
   IconCross,
+  IconDownload,
   IconValidationCheck,
 } from "@elhub/ds-icons";
 import { RegulationDirectionIcon } from "../../../controllable_unit/RegulationDirectionField";
@@ -44,8 +46,11 @@ import {
   parseValue,
 } from "../../shared/changes/timelineUtils";
 import { useSpgpaTimelineMarks } from "./useSpgpaMilestones";
+import { exportRowsAsCsv } from "../../../utils/exportRowsAsCsv";
+import { formatDate } from "date-fns";
 
 type Props = {
+  spgName: string | undefined;
   spgId: number;
   spgpa: ServiceProvidingGroupProductApplication;
   powerScale: Scale;
@@ -69,6 +74,7 @@ const renderApprovalStatus = (value: unknown) =>
   );
 
 export const SpgpaControllableUnitsTable = ({
+  spgName,
   spgId,
   spgpa,
   powerScale,
@@ -205,6 +211,30 @@ export const SpgpaControllableUnitsTable = ({
       render: renderApprovalStatus,
     },
   ];
+
+  function handleExportCsv() {
+    const snapshot = formatDate(selectedDate, "dd-MM-yyyy_HH-mm");
+    const fileName = [
+      (spgName ?? `spg_${spgId}`).trim().replace(/[^\p{L}\p{N}-]+/gu, "_"),
+      `spgpa_${spgpa.id}`,
+      snapshot,
+    ].join("_");
+
+    exportRowsAsCsv(
+      (filteredCUs ?? []).map((cu) => ({
+        name: cu.name,
+        recorded_at: cu.membershipRecordedAt,
+        flexible_power_kw: cu.maximum_active_power,
+        accounting_point_id: cu.mpid,
+        system_operator: cu.soName,
+        regulation_direction: cu.regulation_direction,
+        grid_prequalification: cu.gridPrequalifiedAt ?? "",
+        pso_grid_prequalification: cu.psoGridPrequalifiedAt ?? "",
+        product_application: cu.productApplicationPrequalifiedAt ?? "",
+      })),
+      fileName,
+    );
+  }
 
   return (
     <div className="flex flex-col gap-12">
@@ -345,6 +375,14 @@ export const SpgpaControllableUnitsTable = ({
               />
             </FormItem>
           </div>
+          <Button
+            variant="invisible"
+            onClick={handleExportCsv}
+            icon={IconDownload}
+            disabled={isLoading}
+          >
+            Export
+          </Button>
         </div>
         {isLoading || (filteredCUs && filteredCUs.length > 0) ? (
           <SimpleTable
