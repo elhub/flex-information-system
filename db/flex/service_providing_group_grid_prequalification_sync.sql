@@ -37,7 +37,9 @@ WITH (security_invoker = false) AS (
         INNER JOIN flex.accounting_point_system_operator AS ap_so
             ON
                 cu.accounting_point_id = ap_so.accounting_point_id
-                AND spgm.valid_time_range && ap_so.valid_time_range
+                -- we don't want to create grid-prequalification for cso back in time
+                AND (tstzrange(current_timestamp, null, '[)') * spgm.valid_time_range)
+                && ap_so.valid_time_range
     -- the SPG-PA is being processed so the CSO should grid-prequalify the SPG
     WHERE spgpa.status NOT IN ('requested', 'rejected', 'inactive')
 );
