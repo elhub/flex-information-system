@@ -33,7 +33,7 @@ private class FakeEventRepository(private val events: List<Event>) : EventReposi
     override suspend fun getLatestPosition(): Either<RepositoryError, Long> = (events.maxOfOrNull { it.id } ?: 0).right()
 }
 
-private class FakeState(initial: Long = 0, var locked: Boolean = false) : ConsumerStateRepository {
+private class FakeEventConsumerRepository(initial: Long = 0, var locked: Boolean = false) : EventConsumerRepository {
     var lostLockChecks = 0
     val positions = ConcurrentHashMap<String, Long>().apply { put("test", initial) }
     val advances = CopyOnWriteArrayList<Long>()
@@ -108,95 +108,95 @@ class EventConsumerRunnerTest : FunSpec({
         lockRetryInterval = 10.milliseconds,
     )
 
-    fun runner(events: List<Event>, state: FakeState) = EventConsumerRunner(FakeEventRepository(events), state, config)
+    fun runner(events: List<Event>, repository: FakeEventConsumerRepository) = EventConsumerRunner(FakeEventRepository(events), repository, config)
 
     suspend fun poll(runner: EventConsumerRunner, consumer: EventConsumer, position: Long): Long =
         with(FlexPrincipal.internalEventNotification) { runner.poll(consumer, position) }
 
     test("gives the events one by one, in order, and moves the position after each") {
-        val state = FakeState()
+        val repository = FakeEventConsumerRepository()
         val consumer = RecordingConsumer()
 
-        val position = poll(runner(listOf(event(1), event(2), event(3)), state), consumer, 0)
+        val position = poll(runner(listOf(event(1), event(2), event(3)), repository), consumer, 0)
 
         position shouldBe 2
         consumer.calls shouldBe listOf(1L, 2L)
-        state.advances shouldBe listOf(1L, 2L)
+        repository.advances shouldBe listOf(1L, 2L)
     }
 
     test("returns the same position when there are no events") {
-        val state = FakeState()
+        val repository = FakeEventConsumerRepository()
 
-        poll(runner(emptyList(), state), RecordingConsumer(), 7) shouldBe 7
+        poll(runner(emptyList(), repository), RecordingConsumer(), 7) shouldBe 7
 
-        state.advances shouldBe emptyList()
+        repository.advances shouldBe emptyList()
     }
 
     test("only gives events after the position") {
         val consumer = RecordingConsumer()
 
-        poll(runner(listOf(event(1), event(2), event(3)), FakeState()), consumer, 1) shouldBe 3
+        poll(runner(listOf(event(1), event(2), event(3)), FakeEventConsumerRepository()), consumer, 1) shouldBe 3
 
         consumer.calls shouldBe listOf(2L, 3L)
     }
 
     test("moves the position past events that the consumer does not handle") {
-        val state = FakeState()
+        val repository = FakeEventConsumerRepository()
         val consumer = RecordingConsumer(handled = { it.type == TYPE_A })
 
-        val position = poll(runner(listOf(event(1, TYPE_A), event(2, TYPE_B)), state), consumer, 0)
+        val position = poll(runner(listOf(event(1, TYPE_A), event(2, TYPE_B)), repository), consumer, 0)
 
         position shouldBe 2
         consumer.calls shouldBe listOf(1L)
-        state.advances shouldBe listOf(1L, 2L)
+        repository.advances shouldBe listOf(1L, 2L)
     }
 
     test("moves the position once for a batch of events that the consumer does not handle") {
-        val state = FakeState()
+        val repository = FakeEventConsumerRepository()
         val consumer = RecordingConsumer(handled = { false })
 
-        poll(runner(listOf(event(1), event(2)), state), consumer, 0) shouldBe 2
+        poll(runner(listOf(event(1), event(2)), repository), consumer, 0) shouldBe 2
 
         consumer.calls shouldBe emptyList()
-        state.advances shouldBe listOf(2L)
+        repository.advances shouldBe listOf(2L)
     }
 
     test("tries an event again until it is handled, and does not move on before") {
-        val state = FakeState()
+        val repository = FakeEventConsumerRepository()
         val consumer = RecordingConsumer(failures = mutableMapOf(1L to 3))
 
-        poll(runner(listOf(event(1), event(2)), state), consumer, 0) shouldBe 2
+        poll(runner(listOf(event(1), event(2)), repository), consumer, 0) shouldBe 2
 
         consumer.calls shouldBe listOf(1L, 1L, 1L, 1L, 2L)
-        state.advances shouldBe listOf(1L, 2L)
+        repository.advances shouldBe listOf(1L, 2L)
     }
 
     test("an exception from the consumer is a failure that is tried again") {
-        val state = FakeState()
+        val repository = FakeEventConsumerRepository()
         val consumer = RecordingConsumer(failures = mutableMapOf(1L to 1), throwInstead = true)
 
-        poll(runner(listOf(event(1)), state), consumer, 0) shouldBe 1
+        poll(runner(listOf(event(1)), repository), consumer, 0) shouldBe 1
 
         consumer.calls shouldBe listOf(1L, 1L)
     }
 
     test("does not move the position while the consumer keeps failing") {
-        val state = FakeState()
+        val repository = FakeEventConsumerRepository()
         val consumer = RecordingConsumer(failures = mutableMapOf(1L to Int.MAX_VALUE))
 
-        val running = launch { poll(runner(listOf(event(1)), state), consumer, 0) }
+        val running = launch { poll(runner(listOf(event(1)), repository), consumer, 0) }
         eventually(5.seconds) { (consumer.calls.size > 1) shouldBe true }
         running.cancelAndJoin()
 
-        state.advances shouldBe emptyList()
+        repository.advances shouldBe emptyList()
     }
 
     test("run continues from the stored position and keeps polling") {
-        val state = FakeState(initial = 1)
+        val repository = FakeEventConsumerRepository(initial = 1)
         val consumer = RecordingConsumer()
 
-        val running = launch { runner(listOf(event(1), event(2), event(3)), state).run(consumer) }
-        eventually(5.seconds) { state.positions.getValue("test") shouldBe 3 }
+        val running = launch { runner(listOf(event(1), event(2), event(3)), repository).run(consumer) }
+        eventually(5.seconds) { repository.positions.getValue("test") shouldBe 3 }
         delay(50.milliseconds)
         running.isActive shouldBe true
         running.cancelAndJoin()
@@ -205,32 +205,32 @@ class EventConsumerRunnerTest : FunSpec({
     }
 
     test("run does nothing while another instance holds the lock, and starts when it is released") {
-        val state = FakeState(locked = true)
+        val repository = FakeEventConsumerRepository(locked = true)
         val consumer = RecordingConsumer()
 
-        val running = launch { runner(listOf(event(1)), state).run(consumer) }
+        val running = launch { runner(listOf(event(1)), repository).run(consumer) }
         delay(100.milliseconds)
         consumer.calls shouldBe emptyList()
 
-        state.locked = false
+        repository.locked = false
         eventually(5.seconds) { consumer.calls shouldBe listOf(1L) }
         running.cancelAndJoin()
     }
 
     test("run starts again after an unexpected error") {
-        val state = FakeState().apply { failReads = 2 }
+        val repository = FakeEventConsumerRepository().apply { failReads = 2 }
         val consumer = RecordingConsumer()
 
-        val running = launch { runner(listOf(event(1)), state).run(consumer) }
+        val running = launch { runner(listOf(event(1)), repository).run(consumer) }
         eventually(5.seconds) { consumer.calls shouldBe listOf(1L) }
         running.cancelAndJoin()
     }
 
     test("run starts again after the lock was lost, without handling events in between") {
-        val state = FakeState().apply { lostLockChecks = 2 }
+        val repository = FakeEventConsumerRepository().apply { lostLockChecks = 2 }
         val consumer = RecordingConsumer()
 
-        val running = launch { runner(listOf(event(1)), state).run(consumer) }
+        val running = launch { runner(listOf(event(1)), repository).run(consumer) }
         eventually(5.seconds) { consumer.calls shouldBe listOf(1L) }
         running.cancelAndJoin()
     }

@@ -30,7 +30,7 @@ class EventConsumers(val all: List<EventConsumer>)
 class EventWorkerJob(
     eventConsumers: EventConsumers,
     private val events: EventRepository,
-    private val state: ConsumerStateRepository,
+    private val eventConsumerRepository: EventConsumerRepository,
     private val config: EventWorkerConfig,
     private val dataSource: HikariDataSource,
 ) : ScheduledJob {
@@ -53,7 +53,7 @@ class EventWorkerJob(
                         StartFrom.EARLIEST -> 0L
                         StartFrom.LATEST -> events.getLatestPosition().mapLeft { JobError.DatabaseError(it.message) }.bind()
                     }
-                    state.register(consumer.name, startPosition)
+                    eventConsumerRepository.register(consumer.name, startPosition)
                         .mapLeft { JobError.DatabaseError(it.message) }
                         .bind()
                 }
@@ -63,7 +63,7 @@ class EventWorkerJob(
         }
 
     private suspend fun runAll() {
-        val runner = EventConsumerRunner(events, state, config)
+        val runner = EventConsumerRunner(events, eventConsumerRepository, config)
         val executors = consumers.associateWith { consumer ->
             Executors.newSingleThreadExecutor { Thread(it, "event-consumer-${consumer.name}") }
         }

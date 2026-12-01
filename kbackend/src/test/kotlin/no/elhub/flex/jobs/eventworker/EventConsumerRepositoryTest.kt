@@ -11,10 +11,10 @@ import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.testutil.truncate
 import kotlin.time.Duration.Companion.seconds
 
-class ConsumerStateRepositoryTest : FunSpec({
+class EventConsumerRepositoryTest : FunSpec({
 
     val dataSource = PostgresTestContainer.dataSource()
-    val repository = ConsumerStateRepositoryImpl(dataSource)
+    val repository = EventConsumerRepositoryImpl(dataSource)
 
     suspend fun <T> asEventWorker(block: suspend FlexPrincipal.() -> T): T = FlexPrincipal.internalEventNotification.block()
 

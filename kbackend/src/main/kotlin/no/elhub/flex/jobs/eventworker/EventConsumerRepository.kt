@@ -18,7 +18,7 @@ import java.sql.SQLException
  * The positions of the event consumers, and the locks that make sure only one instance of each
  * consumer runs at a time. Consumers do not use this, the event worker does.
  */
-interface ConsumerStateRepository {
+interface EventConsumerRepository {
     /** Gives the consumer the position [startPosition] if it has none. */
     context(principal: FlexPrincipal)
     suspend fun register(name: String, startPosition: Long): Either<RepositoryError, Unit>
@@ -55,7 +55,7 @@ private const val LOCK_CHECK_TIMEOUT_SECONDS = 5
 private val logger = KotlinLogging.logger {}
 
 @Single(createdAtStart = true)
-class ConsumerStateRepositoryImpl(private val dataSource: HikariDataSource) : ConsumerStateRepository {
+class EventConsumerRepositoryImpl(private val dataSource: HikariDataSource) : EventConsumerRepository {
 
     context(principal: FlexPrincipal)
     override suspend fun register(name: String, startPosition: Long): Either<RepositoryError, Unit> =
