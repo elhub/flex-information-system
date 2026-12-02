@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import {
   DateField,
@@ -12,6 +11,7 @@ import {
   zServiceProvidingGroupProductApplication,
   zServiceProvidingGroupProductApplicationHistory,
 } from "../../generated-client/zod.gen";
+import { useHistoryFilter } from "../../hooks/useHistoryFilter";
 import { getFields } from "../../zod";
 import { ProductTypeArrayField } from "../../components/ProductTypeArrayField";
 import { FunctionField } from "react-admin";
@@ -22,7 +22,10 @@ export const ServiceProvidingGroupProductApplicationHistoryList = ({
 }: {
   applicationId?: number;
 }) => {
-  const { service_providing_group_product_application_id } = useParams();
+  const filter = useHistoryFilter(
+    ["service_providing_group_product_application_id"],
+    { service_providing_group_product_application_id: applicationId },
+  );
   const t = useTranslateField();
 
   const spgpaFields = getFields(zServiceProvidingGroupProductApplication.shape);
@@ -34,10 +37,8 @@ export const ServiceProvidingGroupProductApplicationHistoryList = ({
   return (
     <List
       resource="service_providing_group_product_application_history"
-      filter={{
-        service_providing_group_product_application_id:
-          applicationId ?? service_providing_group_product_application_id,
-      }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}

@@ -7,7 +7,6 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import { Permissions } from "../../auth/permissions";
-import { TechnicalResourceInputLocationState } from "./TechnicalResourceInput";
 import {
   TechnicalResource,
   deleteTechnicalResource,
@@ -37,25 +36,18 @@ const CreateButton = ({
   controllableUnitId,
 }: {
   controllableUnitId: Identifier;
-}) => {
-  const locationState: TechnicalResourceInputLocationState = {
-    technicalResource: {
-      controllable_unit_id: Number(controllableUnitId),
-    },
-  };
-  return (
-    <Button
-      as={RouterLink}
-      to={`/controllable_unit/${controllableUnitId}/technical_resource/create`}
-      state={locationState}
-      variant="primary"
-      icon={IconPlus}
-      size="small"
-    >
-      Create technical resource
-    </Button>
-  );
-};
+}) => (
+  <Button
+    as={RouterLink}
+    to="/technical_resource/create"
+    state={{ controllable_unit_id: Number(controllableUnitId) }}
+    variant="primary"
+    icon={IconPlus}
+    size="small"
+  >
+    Create technical resource
+  </Button>
+);
 
 const DeleteTechnicalResourceButton = ({
   record,

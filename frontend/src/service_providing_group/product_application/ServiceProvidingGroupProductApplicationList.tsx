@@ -26,10 +26,7 @@ const NAME_FILTER = "service_providing_group.name@ilike";
 const SERVICE_PROVIDER_FILTER =
   "service_providing_group.service_provider_id@in";
 
-const createPath = (spgId?: number) =>
-  spgId
-    ? `/service_providing_group/${spgId}/product_application/create`
-    : "/service_providing_group_product_application/create";
+const CREATE_PATH = "/service_providing_group_product_application/create";
 
 const Dash = () => <BodyText size="small">-</BodyText>;
 
@@ -246,7 +243,7 @@ export const ServiceProvidingGroupProductApplicationList = () => {
   ];
 
   const actions = canCreate ? (
-    <Button as={RouterLink} icon={IconPlus} to={createPath()} variant="primary">
+    <Button as={RouterLink} icon={IconPlus} to={CREATE_PATH} variant="primary">
       {translate("text.create")}
     </Button>
   ) : undefined;
@@ -279,8 +276,12 @@ export const ServiceProvidingGroupProductApplicationList = () => {
       rowLink={(row) =>
         row.__draft
           ? {
-              to: createPath(row.__draft.spgId),
-              state: { ...row.__draft.values, __draftId: row.__draft.draftId },
+              to: CREATE_PATH,
+              state: {
+                service_providing_group_id: row.__draft.spgId,
+                ...row.__draft.values,
+                __draftId: row.__draft.draftId,
+              },
             }
           : `/service_providing_group_product_application/${row.id}/show`
       }

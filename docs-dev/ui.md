@@ -29,19 +29,20 @@ Here are the possible pages for a resource:
 * a `HistoryList` page showing the [list](https://marmelab.com/react-admin/ListTutorial.html)
   of entries of the _history_ of this resource
 
-Resources can be [nested](https://marmelab.com/react-admin/Resource.html#nested-resources)
-in React Admin, meaning that the underlying URLs are composed of several
-resources. We use this feature to conceptually put relations under the database
-resources. The pages for the nested resource are then located in a subfolder
-of the resource folder.
+Resources are not nested in URLs. Every resource, including relations such as
+`controllable_unit_service_provider`, has its own flat URLs
+(`/{resource}`, `/{resource}/create`, `/{resource}/:id/show`,
+`/{resource}/:id/edit` and `/{resource}_history`). The parent of a relation is
+data on the record, or a query parameter such as
+`/party_membership_history?party_id=5` on history lists. When a create page is
+opened from a parent, the parent is passed as navigation state (not in the
+URL) to prefill the form. It is never a part of the path.
 
-For instance, consider the `controllable_unit_service_provider` relation
-linking controllable units to service providers.
-It makes more sense to display the various contracts linking a controllable
-unit to service providers as a sub-component on the page of this controllable
-unit, so we represent this relation as a `service_provider` nested resource
-of `controllable_unit` in React-Admin, making it easier to handle it as a
-sub-component.
+For instance, the `controllable_unit_service_provider` relation links
+controllable units to service providers. The contracts are displayed as a tab
+on the page of the controllable unit
+(`/controllable_unit/5/show?tab=service_provider`), but each contract is still
+its own resource.
 
 Resources are grouped by domain under the `resources` folder of the
 front-end (for instance, `resources/controllableUnitResources.tsx`), each

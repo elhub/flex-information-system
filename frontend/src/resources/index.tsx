@@ -24,12 +24,10 @@ export const createAllResources = (permissions: Permissions) => {
   resources.push(...apResources);
 
   // Entity resources
-  const entityResource = createEntityResources(permissions);
-  if (entityResource) resources.push(entityResource);
+  resources.push(...createEntityResources(permissions));
 
   // Party resources
-  const partyResource = createPartyResources(permissions);
-  if (partyResource) resources.push(partyResource);
+  resources.push(...createPartyResources(permissions));
 
   // Controllable Unit resources
   const cuResources = createControllableUnitResources(permissions);

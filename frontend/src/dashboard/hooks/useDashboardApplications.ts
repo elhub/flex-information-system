@@ -141,7 +141,7 @@ export const useDashboardApplications = () => {
       serviceProvider: r.service_providing_group?.service_provider?.name,
       systemOperator: r.procuring_system_operator?.name,
       status: r.status,
-      route: `/service_providing_group/${r.service_providing_group_id}/product_application/${r.id}/show`,
+      route: `/service_providing_group_product_application/${r.id}/show`,
       timestamp: r.requested_at ?? r.created_at,
       completeAt: r.complete_at,
       deadline: getSpgpaDeadline(r.requested_at, r.complete_at, r.created_at),
@@ -157,7 +157,7 @@ export const useDashboardApplications = () => {
         serviceProvider: r.service_providing_group?.service_provider?.name,
         systemOperator: r.impacted_system_operator?.name,
         status: r.status,
-        route: `/service_providing_group/${r.service_providing_group_id}/grid_prequalification/${r.id}/show`,
+        route: `/service_providing_group_grid_prequalification/${r.id}/show`,
         timestamp: r.recorded_at,
       };
     }) || [];

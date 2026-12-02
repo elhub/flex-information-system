@@ -1,5 +1,4 @@
 import { useRecordContext, useTranslate } from "ra-core";
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../components/EDS-ra/list";
 import {
   DateField,
@@ -12,6 +11,7 @@ import {
   zControllableUnit,
   zControllableUnitHistory,
 } from "../generated-client/zod.gen";
+import { useHistoryFilter } from "../hooks/useHistoryFilter";
 import { getFields } from "../zod";
 import { cuStatusVariantMap } from "./controllableUnitStatus";
 import { RegulationDirectionField } from "./RegulationDirectionField";
@@ -45,17 +45,17 @@ export const ControllableUnitHistoryList = ({
 }: {
   controllableUnitId?: number;
 }) => {
-  const { controllable_unit_id } = useParams();
-
+  const filter = useHistoryFilter(["controllable_unit_id"], {
+    controllable_unit_id: controllableUnitId,
+  });
   const fields = getFields(zControllableUnit.shape);
   const historyFields = getFields(zControllableUnitHistory.shape);
 
   return (
     <List
       resource="controllable_unit_history"
-      filter={{
-        controllable_unit_id: controllableUnitId ?? controllable_unit_id,
-      }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}

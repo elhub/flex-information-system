@@ -129,7 +129,7 @@ const RowActionsMenu = ({ record }: { record: EntityClientRow }) => {
                 {canUpdate && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`/entity/${record.entity_id}/client/${record.id}`}
+                    to={`/entity_client/${record.id}/edit`}
                   >
                     <div className="flex items-center gap-2">
                       <IconPencil />
@@ -176,8 +176,8 @@ const CreateEntityClientButton = ({ entityId }: { entityId: any }) => (
   <Button
     as={RouterLink}
     size="small"
-    to={`/entity/${entityId}/client/create`}
-    state={{ entity_id: entityId }}
+    to="/entity_client/create"
+    state={{ entity_id: Number(entityId) }}
     variant="primary"
     icon={IconPlus}
   >

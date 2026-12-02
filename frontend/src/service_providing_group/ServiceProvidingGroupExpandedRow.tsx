@@ -98,7 +98,7 @@ export const ServiceProvidingGroupExpandedRow = ({ record }: Props) => {
               <RowItem
                 key={prequal.id}
                 id={prequal.id}
-                to={`/service_providing_group/${spgId}/grid_prequalification/${prequal.id}/show`}
+                to={`/service_providing_group_grid_prequalification/${prequal.id}/show`}
                 name={prequal.impactedSystemOperatorName}
                 statusBadge={<SpgpqStatusBadge status={prequal.status} />}
               />
@@ -131,7 +131,7 @@ export const ServiceProvidingGroupExpandedRow = ({ record }: Props) => {
               <RowItem
                 key={pa.id}
                 id={pa.id}
-                to={`/service_providing_group/${spgId}/product_application/${pa.id}/show`}
+                to={`/service_providing_group_product_application/${pa.id}/show`}
                 name={pa.procuringSystemOperatorName}
                 statusBadge={<SpgpaStatusBadge status={pa.status} />}
               />

@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import {
   DateField,
@@ -7,16 +6,18 @@ import {
   ReferenceField,
   TextField,
 } from "../../components/EDS-ra/fields";
-import { TextInput } from "../../components/EDS-ra/inputs";
 import {
   zServiceProvidingGroupProductSuspension,
   zServiceProvidingGroupProductSuspensionHistory,
 } from "../../generated-client/zod.gen";
+import { useHistoryFilter } from "../../hooks/useHistoryFilter";
 import { getFields } from "../../zod";
 
 export const ServiceProvidingGroupProductSuspensionHistoryList = () => {
-  const { service_providing_group_id } = useParams();
-
+  const filter = useHistoryFilter([
+    "service_providing_group_id",
+    "service_providing_group_product_suspension_id",
+  ]);
   const fields = getFields(zServiceProvidingGroupProductSuspension.shape);
   const historyFields = getFields(
     zServiceProvidingGroupProductSuspensionHistory.shape,
@@ -25,17 +26,11 @@ export const ServiceProvidingGroupProductSuspensionHistoryList = () => {
   return (
     <List
       resource="service_providing_group_product_suspension_history"
-      filter={{ service_providing_group_id }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}
-      filters={[
-        <TextInput
-          key="service_providing_group_product_suspension_id"
-          type="number"
-          {...historyFields.service_providing_group_product_suspension_id}
-        />,
-      ]}
     >
       <Datagrid rowClick={false}>
         <TextField {...fields.id} />

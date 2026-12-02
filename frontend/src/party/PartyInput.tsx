@@ -1,10 +1,7 @@
 import { Form, useRecordContext } from "ra-core";
 import { useFormContext } from "react-hook-form";
 import { useEffect } from "react";
-import {
-  zPartyCreateRequest,
-  zPartyUpdateRequest,
-} from "../generated-client/zod.gen";
+import { zPartyCreateRequest } from "../generated-client/zod.gen";
 import { getFields, unTypedZodResolver } from "../zod";
 import { useCreateOrUpdate } from "../auth";
 import { FormContainer, Heading, VerticalSpace } from "../components/ui";
@@ -14,8 +11,6 @@ import {
   AutocompleteReferenceInput,
   FormToolbar,
 } from "../components/EDS-ra/inputs";
-import { Party } from "../generated-client/types.gen";
-import useLocationState from "../hooks/useLocationState";
 
 // component updating the role field automatically based on the type field
 const PartyTypeInput = (props: { source: string; required: boolean }) => {
@@ -76,23 +71,10 @@ const PartyBusinessIDTypeInput = (props: {
   );
 };
 
-export type PartyInputLocationState = {
-  party?: Partial<Party>;
-};
-
 // common layout to create and edit pages
 export const PartyInput = () => {
-  const actualRecord = useRecordContext();
-  const locationState = useLocationState<PartyInputLocationState>();
+  const record = useRecordContext();
   const createOrUpdate = useCreateOrUpdate();
-  const overrideRecord = zPartyUpdateRequest
-    .partial()
-    .parse(locationState?.party ?? {});
-
-  const record = {
-    ...actualRecord,
-    ...overrideRecord,
-  };
 
   const fields = getFields(zPartyCreateRequest.shape);
 

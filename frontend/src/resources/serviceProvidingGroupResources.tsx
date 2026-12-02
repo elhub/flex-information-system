@@ -1,7 +1,11 @@
-import { Resource, ResourceContextProvider } from "react-admin";
+import { Resource } from "react-admin";
 import { Route } from "react-router-dom";
 import { JSX } from "react";
-import { EditRedirectPreviousPage, CreateRedirectPreviousPage } from "./shared";
+import {
+  EditRedirectPreviousPage,
+  CreateRedirectPreviousPage,
+  createHistoryResource,
+} from "./shared";
 import { Permissions } from "../auth/permissions";
 import { ServiceProvidingGroupList } from "../service_providing_group/ServiceProvidingGroupList";
 import { ServiceProvidingGroupShow } from "../service_providing_group/show/ServiceProvidingGroupShow";
@@ -63,196 +67,6 @@ export const createServiceProvidingGroupResources = (
         <Route
           path=":id/activate"
           element={<ServiceProvidingGroupActivate />}
-        />
-        {/* Membership routes */}
-        <Route
-          path=":service_providing_group_id/membership/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership">
-              <ServiceProvidingGroupMembershipShow />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/membership/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupMembershipInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/membership/:id"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership">
-              <EditRedirectPreviousPage>
-                <ServiceProvidingGroupMembershipInput />
-              </EditRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/membership_history"
-          element={<ServiceProvidingGroupMembershipHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_id/membership_history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership_history">
-              <ServiceProvidingGroupMembershipShow />
-            </ResourceContextProvider>
-          }
-        />
-        {/* Grid Prequalification routes */}
-        <Route
-          path=":service_providing_group_id/grid_prequalification/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_prequalification">
-              <ServiceProvidingGroupGridPrequalificationShow />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/grid_prequalification/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_prequalification">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupGridPrequalificationInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/grid_prequalification/:id"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_prequalification">
-              <EditRedirectPreviousPage>
-                <ServiceProvidingGroupGridPrequalificationInput />
-              </EditRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        {/* Product Application routes */}
-        <Route
-          path=":service_providing_group_id/product_application/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_application">
-              <ServiceProvidingGroupProductApplicationShow />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/product_application/:id/print"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_application">
-              <ServiceProvidingGroupProductApplicationPrint />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/product_application/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_application">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupProductApplicationInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/product_application/:id"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_application">
-              <EditRedirectPreviousPage>
-                <ServiceProvidingGroupProductApplicationInput />
-              </EditRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        {/* service providing group grid suspension */}
-        <Route
-          path=":service_providing_group_id/grid_suspension/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension">
-              <ServiceProvidingGroupGridSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/grid_suspension/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupGridSuspensionInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        {/* service providing group grid suspension relation history */}
-        <Route
-          path=":service_providing_group_id/grid_suspension_history"
-          element={<ServiceProvidingGroupGridSuspensionHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_id/grid_suspension_history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension_history">
-              <ServiceProvidingGroupGridSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/grid_suspension/:id"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension">
-              <EditRedirectPreviousPage>
-                <ServiceProvidingGroupGridSuspensionInput />
-              </EditRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        {/* Product Suspension routes */}
-        <Route
-          path=":service_providing_group_id/product_suspension/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension">
-              <ServiceProvidingGroupProductSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/product_suspension/create"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension">
-              <CreateRedirectPreviousPage>
-                <ServiceProvidingGroupProductSuspensionInput />
-              </CreateRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/product_suspension/:id"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension">
-              <EditRedirectPreviousPage>
-                <ServiceProvidingGroupProductSuspensionInput />
-              </EditRedirectPreviousPage>
-            </ResourceContextProvider>
-          }
-        />
-        <Route
-          path=":service_providing_group_id/product_suspension_history"
-          element={<ServiceProvidingGroupProductSuspensionHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_id/product_suspension_history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension_history">
-              <ServiceProvidingGroupProductSuspensionShow />
-            </ResourceContextProvider>
-          }
         />
       </Resource>,
     );
@@ -338,20 +152,7 @@ export const createServiceProvidingGroupResources = (
             (null as any)
           )
         }
-      >
-        <Route
-          path=":service_providing_group_membership_id/history"
-          element={<ServiceProvidingGroupMembershipHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_membership_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_membership_history">
-              <ServiceProvidingGroupMembershipShow />
-            </ResourceContextProvider>
-          }
-        />
-      </Resource>,
+      />,
     );
   }
 
@@ -395,10 +196,6 @@ export const createServiceProvidingGroupResources = (
         }
       >
         <Route
-          path=":service_providing_group_product_application_id/history"
-          element={<ServiceProvidingGroupProductApplicationHistoryList />}
-        />
-        <Route
           path=":id/print"
           element={<ServiceProvidingGroupProductApplicationPrint />}
         />
@@ -414,6 +211,10 @@ export const createServiceProvidingGroupResources = (
     "service_providing_group_grid_suspension",
     "create",
   );
+  const canUpdateSPGGS = permissions.allow(
+    "service_providing_group_grid_suspension",
+    "update",
+  );
 
   if (canReadSPGGS) {
     resources.push(
@@ -421,6 +222,15 @@ export const createServiceProvidingGroupResources = (
         key="service_providing_group_grid_suspension"
         name="service_providing_group_grid_suspension"
         show={ServiceProvidingGroupGridSuspensionShow}
+        edit={
+          canUpdateSPGGS ? (
+            <EditRedirectPreviousPage>
+              <ServiceProvidingGroupGridSuspensionInput />
+            </EditRedirectPreviousPage>
+          ) : (
+            (null as any)
+          )
+        }
         create={
           canCreateSPGGS ? (
             <CreateRedirectPreviousPage>
@@ -430,21 +240,7 @@ export const createServiceProvidingGroupResources = (
             (null as any)
           )
         }
-      >
-        {/* service providing group grid suspension history */}
-        <Route
-          path=":service_providing_group_grid_suspension_id/history"
-          element={<ServiceProvidingGroupGridSuspensionHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_grid_suspension_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_grid_suspension_history">
-              <ServiceProvidingGroupGridSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
-      </Resource>,
+      />,
     );
   }
 
@@ -456,6 +252,10 @@ export const createServiceProvidingGroupResources = (
     "service_providing_group_product_suspension",
     "create",
   );
+  const canUpdateSPGPS = permissions.allow(
+    "service_providing_group_product_suspension",
+    "update",
+  );
 
   if (canReadSPGPS) {
     resources.push(
@@ -463,6 +263,15 @@ export const createServiceProvidingGroupResources = (
         key="service_providing_group_product_suspension"
         name="service_providing_group_product_suspension"
         show={ServiceProvidingGroupProductSuspensionShow}
+        edit={
+          canUpdateSPGPS ? (
+            <EditRedirectPreviousPage>
+              <ServiceProvidingGroupProductSuspensionInput />
+            </EditRedirectPreviousPage>
+          ) : (
+            (null as any)
+          )
+        }
         create={
           canCreateSPGPS ? (
             <CreateRedirectPreviousPage>
@@ -472,23 +281,41 @@ export const createServiceProvidingGroupResources = (
             (null as any)
           )
         }
-      >
-        {/* service providing group product suspension history */}
-        <Route
-          path=":service_providing_group_product_suspension_id/history"
-          element={<ServiceProvidingGroupProductSuspensionHistoryList />}
-        />
-        <Route
-          path=":service_providing_group_product_suspension_id/history/:id/show"
-          element={
-            <ResourceContextProvider value="service_providing_group_product_suspension_history">
-              <ServiceProvidingGroupProductSuspensionShow />
-            </ResourceContextProvider>
-          }
-        />
-      </Resource>,
+      />,
     );
   }
+
+  resources.push(
+    ...createHistoryResource(
+      permissions,
+      "service_providing_group_membership",
+      {
+        list: ServiceProvidingGroupMembershipHistoryList,
+        show: ServiceProvidingGroupMembershipShow,
+      },
+    ),
+    ...createHistoryResource(
+      permissions,
+      "service_providing_group_grid_suspension",
+      {
+        list: ServiceProvidingGroupGridSuspensionHistoryList,
+        show: ServiceProvidingGroupGridSuspensionShow,
+      },
+    ),
+    ...createHistoryResource(
+      permissions,
+      "service_providing_group_product_suspension",
+      {
+        list: ServiceProvidingGroupProductSuspensionHistoryList,
+        show: ServiceProvidingGroupProductSuspensionShow,
+      },
+    ),
+    ...createHistoryResource(
+      permissions,
+      "service_providing_group_product_application",
+      { list: ServiceProvidingGroupProductApplicationHistoryList },
+    ),
+  );
 
   return resources;
 };

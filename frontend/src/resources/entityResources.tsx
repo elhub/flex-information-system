@@ -1,5 +1,5 @@
-import { Resource, Create, ResourceContextProvider } from "react-admin";
-import { Route } from "react-router-dom";
+import { Resource, Create } from "react-admin";
+import { JSX } from "react";
 import { EditRedirectPreviousPage } from "./shared";
 import { Permissions } from "../auth/permissions";
 import { EntityList } from "../entity/EntityList";
@@ -12,11 +12,13 @@ export const createEntityResources = (permissions: Permissions) => {
   const canRead = permissions.allow("entity", "read");
   const canCreate = permissions.allow("entity", "create");
   const canUpdate = permissions.allow("entity", "update");
+  const resources: JSX.Element[] = [];
 
-  if (!canRead) return null;
+  if (!canRead) return resources;
 
-  return (
+  resources.push(
     <Resource
+      key="entity"
       name="entity"
       list={EntityList}
       show={EntityShow}
@@ -39,13 +41,23 @@ export const createEntityResources = (permissions: Permissions) => {
         )
       }
       recordRepresentation="name"
-    >
-      {/* client subresource */}
-      {/* list is part of ENT show page */}
-      <Route
-        path=":entity_id/client/create"
-        element={
-          <ResourceContextProvider value="entity_client">
+    />,
+  );
+
+  if (permissions.allow("entity_client", "read")) {
+    resources.push(
+      <Resource
+        key="entity_client"
+        name="entity_client"
+        edit={
+          permissions.allow("entity_client", "update") ? (
+            <EditRedirectPreviousPage>
+              <EntityClientInput />
+            </EditRedirectPreviousPage>
+          ) : undefined
+        }
+        create={
+          permissions.allow("entity_client", "create") ? (
             <Create
               redirect={(_: any, _id: any, record: any) =>
                 `entity/${record.entity_id}/show?tab=client`
@@ -53,19 +65,11 @@ export const createEntityResources = (permissions: Permissions) => {
             >
               <EntityClientInput />
             </Create>
-          </ResourceContextProvider>
+          ) : undefined
         }
-      />
-      <Route
-        path=":entity_id/client/:id"
-        element={
-          <ResourceContextProvider value="entity_client">
-            <EditRedirectPreviousPage>
-              <EntityClientInput />
-            </EditRedirectPreviousPage>
-          </ResourceContextProvider>
-        }
-      />
-    </Resource>
-  );
+      />,
+    );
+  }
+
+  return resources;
 };

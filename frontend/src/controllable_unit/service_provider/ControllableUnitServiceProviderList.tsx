@@ -5,14 +5,14 @@ import {
   usePermissions,
   useTranslate,
 } from "ra-core";
-import { Link as RouterLink, useParams } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import { FunctionField } from "react-admin";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import { DateField, TextField } from "../../components/EDS-ra/fields";
-import { NestedResourceHistoryButton } from "../../components/EDS-ra/buttons";
 import { useConfirmAction } from "../../components/ConfirmAction";
 import { Button, Dropdown, Link, Loader } from "../../components/ui";
 import {
+  IconClockReset,
   IconDots,
   IconPencil,
   IconPlus,
@@ -20,7 +20,6 @@ import {
   IconTrash,
 } from "@elhub/ds-icons";
 import { Permissions } from "../../auth/permissions";
-import { ControllableUnitServiceProviderLocationState } from "./ControllableUnitServiceProviderInput";
 import { ControllableUnit } from "../../generated-client";
 import { zControllableUnitServiceProvider } from "../../generated-client/zod.gen";
 import { getFields } from "../../zod";
@@ -54,10 +53,6 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
     content: translate("text.delete_confirm"),
     onConfirmMutation: { mutationFn: async () => deleteMutation() },
   });
-  const base = `/controllable_unit/${record.controllable_unit_id}`;
-  const historyFilter = encodeURIComponent(
-    `{ "controllable_unit_service_provider_id": ${record.id} }`,
-  );
   const eventsLink = eventListLink(
     "subject",
     `/controllable_unit_service_provider/${record.id}`,
@@ -88,7 +83,7 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
                 {canUpdate && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`${base}/service_provider/${record.id}`}
+                    to={`/controllable_unit_service_provider/${record.id}/edit`}
                   >
                     <div className="flex items-center gap-2">
                       <IconPencil />
@@ -119,7 +114,7 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
                 {canReadHistory && (
                   <Dropdown.Menu.GroupedList.Item
                     as={RouterLink}
-                    to={`${base}/service_provider_history?filter=${historyFilter}`}
+                    to={`/controllable_unit_service_provider_history?controllable_unit_service_provider_id=${record.id}`}
                   >
                     <div className="flex items-center gap-2">
                       {translate("text.tab.history")}
@@ -146,33 +141,23 @@ const RowActionsMenu = ({ record }: { record: CuspRow }) => {
   );
 };
 
-const CreateButton = ({ id }: { id: number | undefined }) => {
-  const locationState: ControllableUnitServiceProviderLocationState = {
-    cusp: { controllable_unit_id: id },
-  };
-  return (
-    <Button
-      as={RouterLink}
-      icon={IconPlus}
-      to={`/controllable_unit/${id}/service_provider/create`}
-      state={id ? locationState : undefined}
-      variant="invisible"
-    >
-      Create
-    </Button>
-  );
-};
+const CreateButton = ({ id }: { id: number | undefined }) => (
+  <Button
+    as={RouterLink}
+    icon={IconPlus}
+    to="/controllable_unit_service_provider/create"
+    state={id ? { controllable_unit_id: id } : undefined}
+    variant="invisible"
+  >
+    Create
+  </Button>
+);
 
-const CULookupButton = ({
-  business_id,
-}: {
-  business_id: string | undefined;
-}) => (
+const CULookupButton = () => (
   <Button
     as={RouterLink}
     icon={IconSearch}
     to="/controllable_unit/lookup"
-    state={business_id ? { controllable_unit: business_id } : undefined}
     variant="invisible"
   >
     Lookup this controllable unit
@@ -184,15 +169,10 @@ export const ControllableUnitServiceProviderList = ({
 }: {
   controllableUnitId?: number;
 }) => {
-  const { controllable_unit_id } = useParams<{
-    controllable_unit_id: string;
-  }>();
-  const effectiveControllableUnitId =
-    controllableUnitId ?? Number(controllable_unit_id);
   const { data: cu, isLoading } = useGetOne<ControllableUnit & { id: number }>(
     "controllable_unit",
-    { id: effectiveControllableUnitId },
-    { enabled: Number.isFinite(effectiveControllableUnitId) },
+    { id: controllableUnitId! },
+    { enabled: controllableUnitId !== undefined },
   );
   const { permissions } = usePermissions<Permissions>();
 
@@ -205,6 +185,10 @@ export const ControllableUnitServiceProviderList = ({
     "create",
   );
   const canLookup = permissions?.allow("controllable_unit", "lookup");
+  const canReadHistory = permissions?.allow(
+    "controllable_unit_service_provider_history",
+    "read",
+  );
 
   if (isLoading) return <Loader />;
   if (!canRead) return null;
@@ -212,11 +196,21 @@ export const ControllableUnitServiceProviderList = ({
   const fields = getFields(zControllableUnitServiceProvider.shape);
 
   const actions = [
-    ...(cu?.id && canLookup
-      ? [<CULookupButton key="lookup" business_id={cu.business_id} />]
-      : []),
+    ...(cu?.id && canLookup ? [<CULookupButton key="lookup" />] : []),
     ...(canCreate ? [<CreateButton key="create" id={cu?.id} />] : []),
-    <NestedResourceHistoryButton key="history" child="service_provider" />,
+    ...(canReadHistory
+      ? [
+          <Button
+            key="history"
+            as={RouterLink}
+            to={`/controllable_unit_service_provider_history${cu ? `?controllable_unit_id=${cu.id}` : ""}`}
+            icon={IconClockReset}
+            variant="invisible"
+          >
+            View History
+          </Button>,
+        ]
+      : []),
   ];
 
   return (

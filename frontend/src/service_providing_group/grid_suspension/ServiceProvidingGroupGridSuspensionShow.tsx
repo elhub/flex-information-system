@@ -24,7 +24,7 @@ const EditButton = () => {
   return (
     <Button
       as={Link}
-      to={`/service_providing_group/${record.service_providing_group_id}/grid_suspension/${record.id}`}
+      to={`/service_providing_group_grid_suspension/${record.id}/edit`}
       variant="invisible"
       size="medium"
       icon={IconPencil}
@@ -40,16 +40,10 @@ const HistoryButton = () => {
 
   if (!record) return null;
 
-  const filter =
-    `?filter=` +
-    encodeURIComponent(
-      `{ "service_providing_group_grid_suspension_id": ${record.id} }`,
-    );
-
   return (
     <Button
       as={Link}
-      to={`/service_providing_group/${record.service_providing_group_id}/grid_suspension_history${filter}`}
+      to={`/service_providing_group_grid_suspension_history?service_providing_group_grid_suspension_id=${record.id}`}
       variant="invisible"
       size="medium"
       icon={IconClockReset}

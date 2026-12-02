@@ -77,6 +77,7 @@ const AdditionalInformationNotice = () => {
 export const ServiceProvidingGroupProductApplicationInput = () => {
   const translate = useTranslate();
   const navigate = useNavigate();
+  // The state also carries the saved form values when restoring a draft
   const { state: overrideRecord } = useLocation();
   const actualRecord = useRecordContext();
 
@@ -84,9 +85,8 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
   // This must be extracted before Zod parses the state, as Zod strips unknown keys.
   const restoredDraftId = overrideRecord?.__draftId as string | undefined;
 
-  const parsedOverrideRecord = spgpaFormSchema
-    .partial()
-    .parse(overrideRecord ?? {});
+  const parsedOverrideRecord =
+    spgpaFormSchema.partial().safeParse(overrideRecord).data ?? {};
 
   const record = { ...actualRecord, ...parsedOverrideRecord };
   const createOrUpdate = useCreateOrUpdate();
