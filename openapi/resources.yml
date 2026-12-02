@@ -1027,6 +1027,36 @@ resources:
           en: Created at
           nb: Opprettet
           nn: Oppretta
+      business_id:
+        description: >-
+          The business identifier of the service providing group. Format depends on `business_id_type`.
+        format: text
+        type: string
+        nullable: true
+        example: "NOKG90901"
+        x-filter: true
+        x-intl:
+          en: Business ID
+          nb: Forretnings-ID
+          nn: Forretnings-ID
+      business_id_type:
+        description: >-
+          The type of the business identifier.
+        format: text
+        type: string
+        nullable: true
+        example: nno_ro
+        x-filter: true
+        x-intl:
+          en: Business ID type
+          nb: Forretnings-ID-type
+          nn: Forretnings-ID-type
+        enum:
+          - id: nno_ro
+            x-intl:
+              en: National Norwegian code for resource objects
+              nb: Nasjonal norsk kode for stasjonsgrupper
+              nn: Nasjonal norsk kode for stasjonsgruppar
 
   - id: service_providing_group_membership
     acronym: SPGM
