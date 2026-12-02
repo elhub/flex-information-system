@@ -17,7 +17,6 @@ import no.elhub.flex.shared.util.toKotlinInstant
 import no.elhub.flex.shared.util.toSqlTimestamp
 import org.koin.core.annotation.Single
 import java.sql.ResultSet
-import java.util.UUID
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
@@ -35,7 +34,7 @@ interface SessionRepository {
 
     /** Inserts [token] in the session. */
     context(principal: FlexPrincipal)
-    suspend fun insertToken(sessionId: UUID, token: SessionToken, expiresAt: Instant): Either<RepositoryError, Unit>
+    suspend fun insertToken(sessionId: Long, token: SessionToken, expiresAt: Instant): Either<RepositoryError, Unit>
 
     /**
      * Finds information about the unexpired [token], whether it has been used or not.
@@ -59,7 +58,7 @@ interface SessionRepository {
      * Returns [NotFoundError] when the session does not exist.
      */
     context(principal: FlexPrincipal)
-    suspend fun lockSession(sessionId: UUID): Either<RepositoryError, Session>
+    suspend fun lockSession(sessionId: Long): Either<RepositoryError, Session>
 
     /**
      * Marks the unexpired and unused [token] as used. Returns `false` when there was no such token,
@@ -74,7 +73,7 @@ interface SessionRepository {
      * Returns [NotFoundError] when the session does not exist.
      */
     context(principal: FlexPrincipal)
-    suspend fun deleteSession(sessionId: UUID): Either<RepositoryError, Session>
+    suspend fun deleteSession(sessionId: Long): Either<RepositoryError, Session>
 
     /**
      * Deletes the session of the unexpired [token], used or not, and with it all its tokens.
@@ -140,7 +139,7 @@ class SessionRepositoryImpl : SessionRepository {
         }
 
     context(principal: FlexPrincipal)
-    override suspend fun insertToken(sessionId: UUID, token: SessionToken, expiresAt: Instant): Either<RepositoryError, Unit> =
+    override suspend fun insertToken(sessionId: Long, token: SessionToken, expiresAt: Instant): Either<RepositoryError, Unit> =
         flexTransaction { conn ->
             either {
                 runCatching {
@@ -163,7 +162,7 @@ class SessionRepositoryImpl : SessionRepository {
                 val row = runCatching {
                     conn.prepareNamed(SessionSql.FIND_TOKEN, mapOf("hash" to token.hash())).querySingle { rs ->
                         StoredTokenInfo(
-                            sessionId = rs.getObject("session_id", UUID::class.java),
+                            sessionId = rs.getLong("session_id"),
                             // null when the token has not been used
                             usedAgo = rs.getBigDecimal("used_ago_seconds")?.toDouble()?.seconds,
                         )
@@ -193,7 +192,7 @@ class SessionRepositoryImpl : SessionRepository {
         }
 
     context(principal: FlexPrincipal)
-    override suspend fun lockSession(sessionId: UUID): Either<RepositoryError, Session> =
+    override suspend fun lockSession(sessionId: Long): Either<RepositoryError, Session> =
         flexTransaction { conn ->
             either {
                 // FOR KEY SHARE blocks anyone from updating or deleting the row
@@ -226,7 +225,7 @@ class SessionRepositoryImpl : SessionRepository {
         }
 
     context(principal: FlexPrincipal)
-    override suspend fun deleteSession(sessionId: UUID): Either<RepositoryError, Session> =
+    override suspend fun deleteSession(sessionId: Long): Either<RepositoryError, Session> =
         flexTransaction { conn ->
             either {
                 val row = runCatching {
@@ -259,7 +258,7 @@ class SessionRepositoryImpl : SessionRepository {
 
 private fun ResultSet.toSession() =
     Session(
-        id = getObject("id", UUID::class.java),
+        id = getLong("id"),
         entityId = getLong("entity_id"),
         expiresAt = getTimestamp("expires_at").toKotlinInstant(),
     )

@@ -16,10 +16,11 @@ SELECT function_privs_are('auth', 'session_maintenance', ARRAY[]::text[], 'flex_
 SET LOCAL ROLE flex_internal_auth;
 SELECT lives_ok(
     $$INSERT INTO auth.session (id, entity_id, expires_at)
-      VALUES ('00000000-0000-0000-0000-000000000002', 1, now() + interval '1 hour');
+OVERRIDING SYSTEM VALUE
+      VALUES (1002, 1, now() + interval '1 hour');
       INSERT INTO auth.token (token_hash, session_id, expires_at)
-      VALUES (sha256('x'), '00000000-0000-0000-0000-000000000002', now() + interval '1 hour');
-      DELETE FROM auth.session WHERE id = '00000000-0000-0000-0000-000000000002'$$,
+      VALUES (sha256('x'), 1002, now() + interval '1 hour');
+      DELETE FROM auth.session WHERE id = 1002$$,
     'flex_internal_auth can create and delete sessions and tokens'
 );
 

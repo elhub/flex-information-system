@@ -1,7 +1,6 @@
 package no.elhub.flex.auth.model
 
 import no.elhub.flex.auth.session.SessionToken
-import java.util.UUID
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -13,7 +12,7 @@ import kotlin.time.Instant
  * @property expiresAt the absolute end of the session, which refreshing never extends
  */
 data class Session(
-    val id: UUID,
+    val id: Long,
     val entityId: Long,
     val expiresAt: Instant,
 )
@@ -26,7 +25,7 @@ data class Session(
  *   Measured by the database, so that only its clock is involved.
  */
 data class StoredTokenInfo(
-    val sessionId: UUID,
+    val sessionId: Long,
     val usedAgo: Duration?,
 )
 

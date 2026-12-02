@@ -90,7 +90,7 @@ the content of the `session` table:
 
 | Column       | Description                                  |
 |--------------|----------------------------------------------|
-| `id`         | Random UUID (primary key).                   |
+| `id`         | Primary key, generated.                      |
 | `entity_id`  | The entity that logged in.                   |
 | `expires_at` | Absolute end of the session. Never extended. |
 

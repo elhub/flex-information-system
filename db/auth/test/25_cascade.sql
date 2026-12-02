@@ -5,25 +5,26 @@ SELECT plan(5);
 
 -- one session with several tokens, in two partitions
 INSERT INTO auth.session (id, entity_id, expires_at)
-VALUES ('00000000-0000-0000-0000-000000000030', 1, now() + interval '1 hour'),
-       ('00000000-0000-0000-0000-000000000031', 2, now() + interval '1 hour');
+OVERRIDING SYSTEM VALUE
+VALUES (1048, 1, now() + interval '1 hour'),
+       (1049, 2, now() + interval '1 hour');
 INSERT INTO auth.token (token_hash, session_id, expires_at, used_at)
-SELECT sha256(('a' || g)::bytea), '00000000-0000-0000-0000-000000000030', now() + interval '1 hour', now()
+SELECT sha256(('a' || g)::bytea), 1048, now() + interval '1 hour', now()
 FROM generate_series(1, 360) AS g;
 INSERT INTO auth.token (token_hash, session_id, expires_at)
-VALUES (sha256('last'), '00000000-0000-0000-0000-000000000030', now() + interval '1 hour'),
-       (sha256('other'), '00000000-0000-0000-0000-000000000031', now() + interval '1 hour');
+VALUES (sha256('last'), 1048, now() + interval '1 hour'),
+       (sha256('other'), 1049, now() + interval '1 hour');
 
 SELECT is(
-    (SELECT count(*)::int FROM auth.token WHERE session_id = '00000000-0000-0000-0000-000000000030'),
+    (SELECT count(*)::int FROM auth.token WHERE session_id = 1048),
     361,
     'the session has its 361 tokens'
 );
 
-DELETE FROM auth.session WHERE id = '00000000-0000-0000-0000-000000000030';
+DELETE FROM auth.session WHERE id = 1048;
 
 SELECT is(
-    (SELECT count(*)::int FROM auth.token WHERE session_id = '00000000-0000-0000-0000-000000000030'),
+    (SELECT count(*)::int FROM auth.token WHERE session_id = 1048),
     0,
     'deleting a session deletes all its tokens, old and new'
 );

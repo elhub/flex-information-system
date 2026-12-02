@@ -15,9 +15,10 @@ SELECT is(
 
 SELECT throws_ok(
     $$INSERT INTO auth.session (id, entity_id, expires_at)
-      VALUES ('00000000-0000-0000-0000-000000000001', 1, now() + interval '1 hour');
+OVERRIDING SYSTEM VALUE
+      VALUES (1001, 1, now() + interval '1 hour');
       INSERT INTO auth.token (token_hash, session_id, expires_at)
-      VALUES ('\x00', '00000000-0000-0000-0000-000000000001', now() + interval '1 hour')$$,
+      VALUES ('\x00', 1001, now() + interval '1 hour')$$,
     '23514',
     NULL,
     'a token hash must be 32 bytes'

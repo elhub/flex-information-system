@@ -4,9 +4,10 @@ BEGIN;
 SELECT plan(3);
 
 INSERT INTO auth.session (id, entity_id, expires_at)
-VALUES ('00000000-0000-0000-0000-000000000020', 1, '2090-01-01 10:00+00');
+OVERRIDING SYSTEM VALUE
+VALUES (1032, 1, '2090-01-01 10:00+00');
 INSERT INTO auth.token (token_hash, session_id, expires_at)
-VALUES (sha256('far'), '00000000-0000-0000-0000-000000000020', '2090-01-01 10:00+00');
+VALUES (sha256('far'), 1032, '2090-01-01 10:00+00');
 
 SELECT is(
     (SELECT tableoid::regclass::text FROM auth.token WHERE token_hash = sha256('far')),
@@ -22,7 +23,7 @@ SELECT throws_ok(
     'a partition cannot be created over tokens sitting in the default partition'
 );
 
-DELETE FROM auth.session WHERE id = '00000000-0000-0000-0000-000000000020';
+DELETE FROM auth.session WHERE id = 1032;
 SELECT is(
     (SELECT count(*)::int FROM auth.token_default),
     0,

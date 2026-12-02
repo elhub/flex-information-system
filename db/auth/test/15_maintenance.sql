@@ -7,32 +7,34 @@ SELECT plan(8);
 CREATE UNLOGGED TABLE auth.token_p20250101 PARTITION OF auth.token
 FOR VALUES FROM ('2025-01-01 00:00:00+00') TO ('2025-01-02 00:00:00+00');
 INSERT INTO auth.session (id, entity_id, expires_at)
-VALUES ('00000000-0000-0000-0000-000000000010', 1, '2025-01-01 10:00+00');
+OVERRIDING SYSTEM VALUE
+VALUES (1016, 1, '2025-01-01 10:00+00');
 INSERT INTO auth.token (token_hash, session_id, expires_at)
-VALUES (sha256('old'), '00000000-0000-0000-0000-000000000010', '2025-01-01 10:00+00');
+VALUES (sha256('old'), 1016, '2025-01-01 10:00+00');
 
 -- a current session that must survive
 INSERT INTO auth.session (id, entity_id, expires_at)
-VALUES ('00000000-0000-0000-0000-000000000011', 1, now() + interval '1 hour');
+OVERRIDING SYSTEM VALUE
+VALUES (1017, 1, now() + interval '1 hour');
 INSERT INTO auth.token (token_hash, session_id, expires_at)
-VALUES (sha256('new'), '00000000-0000-0000-0000-000000000011', now() + interval '1 hour');
+VALUES (sha256('new'), 1017, now() + interval '1 hour');
 
 SELECT lives_ok('SELECT auth.session_maintenance()', 'maintenance runs');
 SELECT lives_ok('SELECT auth.session_maintenance()', 'maintenance can run twice');
 
 SELECT hasnt_table('auth', 'token_p20250101', 'the old partition, with its token, is dropped');
 SELECT is(
-    (SELECT count(*)::int FROM auth.session WHERE id = '00000000-0000-0000-0000-000000000010'),
+    (SELECT count(*)::int FROM auth.session WHERE id = 1016),
     0,
     'the old session is deleted'
 );
 SELECT is(
-    (SELECT count(*)::int FROM auth.session WHERE id = '00000000-0000-0000-0000-000000000011'),
+    (SELECT count(*)::int FROM auth.session WHERE id = 1017),
     1,
     'the current session is kept'
 );
 SELECT is(
-    (SELECT count(*)::int FROM auth.token WHERE session_id = '00000000-0000-0000-0000-000000000011'),
+    (SELECT count(*)::int FROM auth.token WHERE session_id = 1017),
     1,
     'the current token is kept'
 );

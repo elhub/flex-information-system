@@ -20,7 +20,6 @@ import no.elhub.flex.shared.db.query
 import no.elhub.flex.testutil.Triggers
 import no.elhub.flex.testutil.seed
 import no.elhub.flex.testutil.truncate
-import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
@@ -76,7 +75,7 @@ class SessionRepositoryTest : FunSpec({
         }
 
         test("returns a database error for a session that does not exist") {
-            with(principal) { repo.insertToken(UUID.randomUUID(), SessionToken.generate(), Clock.System.now() + 1.hours) }
+            with(principal) { repo.insertToken(Long.MAX_VALUE, SessionToken.generate(), Clock.System.now() + 1.hours) }
                 .shouldBeLeft().shouldBeInstanceOf<DatabaseError>()
         }
     }
@@ -129,7 +128,7 @@ class SessionRepositoryTest : FunSpec({
         }
 
         test("returns NotFoundError for a session that does not exist") {
-            with(principal) { repo.lockSession(UUID.randomUUID()) }.shouldBeLeft().shouldBeInstanceOf<NotFoundError>()
+            with(principal) { repo.lockSession(Long.MAX_VALUE) }.shouldBeLeft().shouldBeInstanceOf<NotFoundError>()
         }
     }
 
@@ -158,7 +157,7 @@ class SessionRepositoryTest : FunSpec({
         }
 
         test("returns NotFoundError for a session that does not exist") {
-            with(principal) { repo.deleteSession(UUID.randomUUID()) }.shouldBeLeft().shouldBeInstanceOf<NotFoundError>()
+            with(principal) { repo.deleteSession(Long.MAX_VALUE) }.shouldBeLeft().shouldBeInstanceOf<NotFoundError>()
         }
     }
 

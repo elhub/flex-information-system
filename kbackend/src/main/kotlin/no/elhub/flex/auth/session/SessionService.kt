@@ -13,7 +13,6 @@ import no.elhub.flex.shared.db.NotFoundError
 import no.elhub.flex.shared.db.RepositoryError
 import no.elhub.flex.shared.db.orNullIfNotFound
 import org.koin.core.annotation.Single
-import java.util.UUID
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -106,7 +105,7 @@ class SessionServiceImpl(
      * refresh cannot deadlock. A session that is gone gives [RefreshResult.Unknown].
      */
     context(principal: FlexPrincipal)
-    private suspend fun Raise<RepositoryError>.exchange(sessionId: UUID, current: SessionToken): RefreshResult {
+    private suspend fun Raise<RepositoryError>.exchange(sessionId: Long, current: SessionToken): RefreshResult {
         val session = repository.lockSession(sessionId).orNullIfNotFound().bind() ?: return RefreshResult.Unknown
 
         // another refresh claimed the token between the lookup and the call to [exchange], in [refresh] above

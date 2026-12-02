@@ -4,7 +4,7 @@
 -- created at login, deleted at logout or on reuse or after expiration
 -- deleting a session deletes its tokens
 CREATE UNLOGGED TABLE IF NOT EXISTS auth.session (
-    id uuid PRIMARY KEY DEFAULT public.uuid_generate_v4(),
+    id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     entity_id bigint NOT NULL REFERENCES flex.entity (id) ON DELETE CASCADE,
     expires_at timestamptz NOT NULL
 );
@@ -13,7 +13,7 @@ CREATE UNLOGGED TABLE IF NOT EXISTS auth.session (
 -- created at login or on refresh, cleared partition by partition or on logout
 CREATE UNLOGGED TABLE IF NOT EXISTS auth.token (
     token_hash bytea NOT NULL,
-    session_id uuid NOT NULL REFERENCES auth.session (id) ON DELETE CASCADE,
+    session_id bigint NOT NULL REFERENCES auth.session (id) ON DELETE CASCADE,
     expires_at timestamptz NOT NULL,
     used_at timestamptz NULL,
 
