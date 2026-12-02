@@ -6,18 +6,9 @@ This changelog tracks all changes that are visible in our API.
 
 ## 2026-12-01
 
-* **Shortened the lifetime of access tokens from the token endpoint.**
-  For security reasons, access tokens obtained through the token endpoint now only last 10 minutes
-  instead of 1 hour.
-* **Added session tokens.**
-  The `__Host-flex_session` cookie now carries an opaque session token and not a JWT, and the
-  access token is in the new `__Host-flex_access` cookie.
-* **Required the session cookie on the assume endpoint.**
 * **Added a refresh endpoint to the auth API.**
-  It issues a new access token with the same claims and rotates the session token. Everything is
-  stored in cookies. Users can now keep using the portal without having to log out and in again. API
-  clients should keep using the token endpoint.
-* **Expired access tokens now give a `HTTP 401` error on the token, assume, and session endpoints.**
+  API clients should keep using the token endpoint.
+* **Expired access tokens now give a `HTTP 401` error on the token and session endpoints.**
   This allows the portal to distinguish real failures from cases where a token refresh must be done.
 
 ## 2026-11-14
