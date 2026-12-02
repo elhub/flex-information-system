@@ -4,7 +4,7 @@ BEGIN;
 SELECT plan(8);
 
 -- an old session with an old partition holding its token
-CREATE UNLOGGED TABLE auth.token_p20250101 PARTITION OF auth.token
+CREATE TABLE auth.token_p20250101 PARTITION OF auth.token
 FOR VALUES FROM ('2025-01-01 00:00:00+00') TO ('2025-01-02 00:00:00+00');
 INSERT INTO auth.session (id, entity_id, expires_at)
 OVERRIDING SYSTEM VALUE
@@ -41,8 +41,8 @@ SELECT is(
 
 SELECT is(
     (SELECT count(*)::int FROM pg_inherits WHERE inhparent = 'auth.token'::regclass),
-    10,
-    'there are 9 daily partitions and the default one'
+    9,
+    'there are 8 daily partitions and the default one'
 );
 
 DO $$ BEGIN

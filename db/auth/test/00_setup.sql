@@ -38,6 +38,10 @@ CREATE SCHEMA IF NOT EXISTS cron;
 CREATE OR REPLACE FUNCTION cron.schedule(text, text, text)
 RETURNS bigint LANGUAGE sql AS $$ SELECT 1::bigint $$;
 
+-- pg_partman creates the partitions of the token table
+CREATE SCHEMA IF NOT EXISTS partman;
+CREATE EXTENSION IF NOT EXISTS pg_partman SCHEMA partman;
+
 -- two entities to log in with
 INSERT INTO flex.entity DEFAULT VALUES;
 INSERT INTO flex.entity DEFAULT VALUES;

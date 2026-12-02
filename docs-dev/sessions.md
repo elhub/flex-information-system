@@ -79,10 +79,8 @@ has expired, since it is signed.
 
 Access tokens contain information that can be used directly, whereas opaque
 tokens contain no claims, so the server must look up what a session token means.
-This is done in two database tables, `session` and `token`. Both are `UNLOGGED`
-and kept out of the audit mechanisms. Indeed, they only contain hashes, so there
-is nothing worth restoring in case of crash for instance. Users will just log in
-again when the system is restored.
+This is done in two database tables, `session` and `token`. They are kept out of
+the audit mechanisms, since they only contain hashes.
 
 A session is created at login. It represents _who_ is logged in and therefore
 what they may do, independently of which tokens are currently valid. Here is
@@ -120,12 +118,24 @@ dropping old partitions. For optimisation reasons, every query on the `token`
 table has a time filter on `expires_at`, so that the database can select the
 right partitions from the beginning.
 
-We set up a periodic job running inside the database with
-[`pg_cron`](https://github.com/citusdata/pg_cron), like we already do for
-some functionality (see for instance the notice sync in [Notices](./notice.md)).
-The job creates token partitions in advance and drops the old ones. It then
+The partitions are managed by the
+[`pg_partman`](https://github.com/pgpartman/pg_partman) extension, which is not
+part of standard PostgreSQL but available in our database images and in the
+managed PostgreSQL service. It creates the partition of the day and those of the
+7 next days, and a default partition which should always be empty (a token in
+it is a sign that no partition had been created for it). It drops partitions
+whose last day is more than a day in the past, which is safe since a session
+never lasts more than a day.
+
+The extension does nothing by itself, so we set up a periodic job running inside
+the database with [`pg_cron`](https://github.com/citusdata/pg_cron), like we
+already do for some functionality (see for instance the notice sync in
+[Notices](./notice.md)). The job (`auth.session_maintenance()`, once a day) asks
+`pg_partman` to create the partitions in advance and drop the old ones. It then
 deletes the sessions that expired long enough ago for all their tokens to be
-gone.
+gone. `pg_partman` extends the partitions after the latest one: if the job stops
+for more than a week, tokens end up in the default partition, which can be
+checked with `partman.check_default()`.
 
 #### Concurrent refreshes
 

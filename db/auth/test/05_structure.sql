@@ -6,11 +6,11 @@ SELECT plan(4);
 SELECT has_table('auth', 'session', 'auth.session exists');
 SELECT has_table('auth', 'token', 'auth.token exists');
 
--- today + 7 next days + yesterday + default
+-- today + 7 next days + default
 SELECT is(
     (SELECT count(*)::int FROM pg_inherits WHERE inhparent = 'auth.token'::regclass),
-    10,
-    'the initial maintenance created 9 daily partitions and the default one'
+    9,
+    'pg_partman created the partition of today, the 7 next days, and the default one'
 );
 
 SELECT throws_ok(

@@ -16,7 +16,7 @@ SELECT is(
 );
 
 SELECT throws_ok(
-    $$CREATE UNLOGGED TABLE auth.token_p20900101 PARTITION OF auth.token
+    $$CREATE TABLE auth.token_p20900101 PARTITION OF auth.token
       FOR VALUES FROM ('2090-01-01 00:00:00+00') TO ('2090-01-02 00:00:00+00')$$,
     '23514',
     NULL,

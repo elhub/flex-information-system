@@ -3,7 +3,7 @@
 -- changeset flex:auth-session-table runOnChange:false endDelimiter:--
 -- created at login, deleted at logout or on reuse or after expiration
 -- deleting a session deletes its tokens
-CREATE UNLOGGED TABLE IF NOT EXISTS auth.session (
+CREATE TABLE IF NOT EXISTS auth.session (
     id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     entity_id bigint NOT NULL REFERENCES flex.entity (id) ON DELETE CASCADE,
     expires_at timestamptz NOT NULL
@@ -11,7 +11,7 @@ CREATE UNLOGGED TABLE IF NOT EXISTS auth.session (
 
 -- changeset flex:auth-token-table runOnChange:false endDelimiter:--
 -- created at login or on refresh, cleared partition by partition or on logout
-CREATE UNLOGGED TABLE IF NOT EXISTS auth.token (
+CREATE TABLE IF NOT EXISTS auth.token (
     token_hash bytea NOT NULL,
     session_id bigint NOT NULL REFERENCES auth.session (id) ON DELETE CASCADE,
     expires_at timestamptz NOT NULL,
@@ -24,10 +24,33 @@ CREATE UNLOGGED TABLE IF NOT EXISTS auth.token (
 -- changeset flex:auth-token-session-id-index runOnChange:false endDelimiter:--
 CREATE INDEX IF NOT EXISTS token_session_id_idx ON auth.token (session_id);
 
--- changeset flex:auth-token-default-partition runOnChange:false endDelimiter:--
--- safety net, should always be empty
-CREATE UNLOGGED TABLE IF NOT EXISTS auth.token_default
-PARTITION OF auth.token DEFAULT;
+-- changeset flex:auth-token-partitions runOnChange:false endDelimiter:--
+-- make sure the daily partitions of the token table are created 7 days ahead
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM partman.part_config WHERE parent_table = 'auth.token'
+    ) THEN
+        PERFORM partman.create_parent(
+            p_parent_table := 'auth.token',
+            p_control := 'expires_at',
+            p_interval := '1 day',
+            p_premake := 7,
+            p_start_partition := to_char(now(), 'YYYY-MM-DD'),
+            p_jobmon := false
+        );
+    END IF;
+END
+$$;
+
+-- changeset flex:auth-token-partitions-config runOnChange:true endDelimiter:;
+-- partitions are dropped when more than a day in the past
+UPDATE partman.part_config
+SET
+    premake = 7,
+    retention = '1 day',
+    retention_keep_table = false
+WHERE parent_table = 'auth.token';
 
 -- changeset flex:auth-session-table-grant runOnChange:true endDelimiter:;
 REVOKE ALL ON auth.session FROM public;
@@ -43,48 +66,14 @@ CREATE OR REPLACE FUNCTION auth.session_maintenance()
 RETURNS void
 LANGUAGE plpgsql
 AS $$
-DECLARE
-    d date;
-    partition_name text;
-    lower_bound timestamptz;
 BEGIN
-    -- create daily token partitions for the next 7 days
-    FOR d IN
-        SELECT generate_series(
-            (current_timestamp AT TIME ZONE 'UTC')::date - 1,
-            (current_timestamp AT TIME ZONE 'UTC')::date + 7,
-            interval '1 day'
-        )::date
-    LOOP
-        partition_name := 'token_p' || to_char(d, 'YYYYMMDD');
-        EXECUTE format(
-            'CREATE UNLOGGED TABLE IF NOT EXISTS auth.%I '
-            'PARTITION OF auth.token '
-            'FOR VALUES FROM (%L) TO (%L)',
-            partition_name,
-            (d::text || ' 00:00:00+00')::timestamptz,
-            ((d + 1)::text || ' 00:00:00+00')::timestamptz
-        );
-    END LOOP;
+    -- partition creation/deletion handled by pg_partman
+    PERFORM partman.run_maintenance(
+        p_parent_table := 'auth.token',
+        p_jobmon := false
+    );
 
-    -- drops all partitions at least 2 days in the past
-    FOR partition_name IN
-        SELECT c.relname
-        FROM pg_inherits AS i
-        INNER JOIN pg_class AS c ON i.inhrelid = c.oid
-        WHERE
-            i.inhparent = 'auth.token'::regclass
-            AND c.relname ~ '^token_p[0-9]{8}$'
-    LOOP
-        lower_bound := (
-            substring(partition_name FROM 8 FOR 8) || ' 00:00:00+00'
-        )::timestamptz;
-        IF lower_bound + interval '2 days' < current_timestamp THEN
-            EXECUTE format('DROP TABLE auth.%I', partition_name);
-        END IF;
-    END LOOP;
-
-    -- delete old sessions (tokens already dropped right above)
+    -- delete old sessions (tokens already gone with the dropped partitions)
     DELETE FROM auth.session
     WHERE expires_at < current_timestamp - interval '2 days';
 END;
@@ -93,9 +82,6 @@ $$;
 -- changeset flex:auth-session-maintenance-grant runOnChange:true endDelimiter:;
 REVOKE EXECUTE ON FUNCTION auth.session_maintenance() FROM public;
 GRANT EXECUTE ON FUNCTION auth.session_maintenance() TO flex_internal_auth;
-
--- changeset flex:auth-session-maintenance-initial runOnChange:true endDelimiter:;
-SELECT auth.session_maintenance();
 
 -- changeset flex:auth-session-maintenance-job runOnChange:true endDelimiter:;
 SELECT cron.schedule(
