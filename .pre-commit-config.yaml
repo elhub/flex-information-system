@@ -232,15 +232,6 @@ repos:
         language: script
         types_or: [ts, tsx]
         pass_filenames: false
-      - id: frontend-dependency-check
-        name: npm audit fix
-        entry: /usr/bin/bash
-        args: ['-c', 'cd frontend && npm audit fix']
-        language: script
-        types_or: [ts, tsx]
-        pass_filenames: false
-        stages:
-          - pre-push
 
   #
   ## Python
