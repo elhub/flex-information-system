@@ -1,4 +1,5 @@
-import { useGetIdentity, useTranslate } from "ra-core";
+import { useGetIdentity, usePermissions, useTranslate } from "ra-core";
+import { Permissions } from "../../auth/permissions";
 import { Divider, Heading } from "../../components/ui";
 import { zServiceProvidingGroupCreateRequest } from "../../generated-client/zod.gen";
 import { getFields } from "../../zod";
@@ -17,6 +18,17 @@ export const ServiceProvidingGroupFields = ({ isEdit }: Props) => {
   const translate = useTranslate();
   const { data: identity } = useGetIdentity();
   const isServiceProvider = identity?.role === "flex_service_provider";
+  const { permissions } = usePermissions<Permissions>();
+  const operation = isEdit ? "update" : "create";
+  // the create page is not wrapped in a CreateContext, so gate explicitly
+  const canWriteBusinessId = !!permissions?.allow(
+    "service_providing_group.business_id",
+    operation,
+  );
+  const canWriteBusinessIdType = !!permissions?.allow(
+    "service_providing_group.business_id_type",
+    operation,
+  );
   const fields = getFields(zServiceProvidingGroupCreateRequest.shape);
 
   return (
@@ -41,6 +53,17 @@ export const ServiceProvidingGroupFields = ({ isEdit }: Props) => {
           {...fields.status}
           enumKey="service_providing_group.status"
           required
+          tooltip={false}
+          description
+        />
+      )}
+      {canWriteBusinessId && (
+        <TextInput {...fields.business_id} description tooltip={false} />
+      )}
+      {canWriteBusinessIdType && (
+        <EnumInput
+          {...fields.business_id_type}
+          enumKey="service_providing_group.business_id_type"
           tooltip={false}
           description
         />

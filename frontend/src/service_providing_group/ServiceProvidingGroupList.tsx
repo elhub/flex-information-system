@@ -60,6 +60,13 @@ export const ServiceProvidingGroupList = () => {
       ),
     },
     {
+      header: translate("field.service_providing_group.business_id"),
+      sortField: "business_id",
+      render: (spg) => (
+        <BodyText size="small">{spg.business_id ?? "-"}</BodyText>
+      ),
+    },
+    {
       header: translate("field.service_providing_group.service_provider_id"),
       render: (spg) => (
         <BodyText size="small">{spg.service_provider?.name ?? "-"}</BodyText>
