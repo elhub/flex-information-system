@@ -3,7 +3,7 @@
 
 -- changeset flex:business-id-type-create endDelimiter:--
 CREATE TABLE IF NOT EXISTS flex.business_id_type (
-    name text PRIMARY KEY,
+    name text PRIMARY KEY, -- noqa: RF04
     description text NULL,
     CONSTRAINT check_business_id_type_name_length CHECK (
         (char_length(name) <= 32)
@@ -59,6 +59,9 @@ BEGIN
         RETURN (
             gs1.validate_check_digit(business_id)
         );
+    ELSIF business_id_type = 'nno_ro' THEN
+        -- NNO RO: "NO" followed by 2 uppercase letters and 5 digits
+        RETURN (business_id ~ '^NO[A-Z]{2}[0-9]{5}$');
     ELSIF business_id_type = 'email' THEN
         -- Email validation: check if business_id is a valid email address
         RETURN (
