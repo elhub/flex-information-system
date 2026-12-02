@@ -53,10 +53,11 @@ class SessionTokenTest : FunSpec({
         SessionToken.generate().hash().toList() shouldNotBe SessionToken.generate().hash().toList()
     }
 
-    test("the token is not printed") {
+    test("only the last 5 characters of the token are printed") {
         val token = SessionToken.generate()
 
-        "$token" shouldBe "SessionToken(***)"
+        "$token" shouldBe "SessionToken(...${token.value.takeLast(5)})"
         "$token" shouldNotContain token.value
+        "$token" shouldNotContain token.value.take(10)
     }
 })

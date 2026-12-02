@@ -16,8 +16,8 @@ value class SessionToken private constructor(val value: String) {
     fun hash(): ByteArray = MessageDigest.getInstance("SHA-256")
         .digest(value.toByteArray(Charsets.UTF_8))
 
-    /** Never prints the token, to keep it out of logs. */
-    override fun toString(): String = "SessionToken(***)"
+    /** Keep full tokens out of the logs, but still allow tracking them by their last characters. */
+    override fun toString(): String = "SessionToken(...${value.takeLast(5)})"
 
     companion object {
         private const val TOKEN_BYTES = 32
