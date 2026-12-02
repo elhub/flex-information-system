@@ -109,3 +109,36 @@ ALTER COLUMN created_at SET DEFAULT CURRENT_TIMESTAMP;
 
 ALTER TABLE flex.service_providing_group
 ALTER COLUMN created_at SET NOT NULL;
+
+-- changeset flex:service-providing-group-add-business-id runOnChange:false endDelimiter:;
+--preconditions onFail:MARK_RAN
+--precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'flex' AND table_name = 'service_providing_group' AND column_name = 'business_id'
+ALTER TABLE flex.service_providing_group
+ADD COLUMN business_id text;
+
+ALTER TABLE flex.service_providing_group
+ADD COLUMN business_id_type text REFERENCES flex.business_id_type (name);
+
+ALTER TABLE flex.service_providing_group_history
+ADD COLUMN business_id text;
+
+ALTER TABLE flex.service_providing_group_history
+ADD COLUMN business_id_type text;
+
+-- changeset flex:service-providing-group-check-business-id runOnChange:false endDelimiter:;
+--preconditions onFail:MARK_RAN
+--precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM pg_catalog.pg_constraint WHERE conname = 'check_service_providing_group_business_id'
+ALTER TABLE flex.service_providing_group
+ADD CONSTRAINT check_service_providing_group_business_id CHECK (
+    business_id IS NULL
+    OR VALIDATE_BUSINESS_ID(business_id, business_id_type)
+);
+
+-- changeset flex:service-providing-group-check-business-id-type runOnChange:false endDelimiter:;
+--preconditions onFail:MARK_RAN
+--precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM pg_catalog.pg_constraint WHERE conname = 'check_service_providing_group_business_id_type'
+ALTER TABLE flex.service_providing_group
+ADD CONSTRAINT check_service_providing_group_business_id_type CHECK (
+    business_id_type IS NULL
+    OR business_id_type IN ('nno_ro')
+);

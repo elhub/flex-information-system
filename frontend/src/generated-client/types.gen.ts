@@ -556,6 +556,11 @@ export type ServiceProvidingGroupStatus =
   "new" | "active" | "inactive" | "terminated";
 
 /**
+ * The type of the business identifier.
+ */
+export type ServiceProvidingGroupBusinessIdType = "nno_ro";
+
+/**
  * The status of the grid prequalification for this service providing group.
  */
 export type ServiceProvidingGroupGridPrequalificationStatus =
@@ -1279,6 +1284,11 @@ export type ServiceProvidingGroupUpdateRequest = {
    * Free text field for extra information about the service providing group if needed.
    */
   additional_information?: string;
+  /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  business_id?: string;
+  business_id_type?: ServiceProvidingGroupBusinessIdType | null;
 };
 
 /**
@@ -1299,6 +1309,11 @@ export type ServiceProvidingGroupCreateRequest = {
    * Free text field for extra information about the service providing group if needed.
    */
   additional_information?: string;
+  /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  business_id?: string;
+  business_id_type?: ServiceProvidingGroupBusinessIdType | null;
 };
 
 /**
@@ -1327,6 +1342,11 @@ export type ServiceProvidingGroup = {
    * When the service providing group was first created.
    */
   readonly created_at: string;
+  /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  business_id?: string;
+  business_id_type?: ServiceProvidingGroupBusinessIdType | null;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -3774,6 +3794,11 @@ export type ServiceProvidingGroupHistory = {
    */
   readonly created_at: string;
   /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  business_id?: string;
+  business_id_type?: ServiceProvidingGroupBusinessIdType | null;
+  /**
    * When the resource was recorded (created or updated) in the system.
    */
   readonly recorded_at: string;
@@ -5133,6 +5158,11 @@ export type ServiceProvidingGroupWritable = {
    */
   additional_information?: string;
   /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  business_id?: string;
+  business_id_type?: ServiceProvidingGroupBusinessIdType | null;
+  /**
    * Embedded service_providing_group_power_per_substation
    */
   power_per_substation?: ServiceProvidingGroupPowerPerSubstationWritable | null;
@@ -6188,6 +6218,11 @@ export type ServiceProvidingGroupHistoryWritable = {
    * Free text field for extra information about the service providing group if needed.
    */
   additional_information?: string;
+  /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  business_id?: string;
+  business_id_type?: ServiceProvidingGroupBusinessIdType | null;
   /**
    * Reference to the resource that was updated.
    */
@@ -9106,6 +9141,11 @@ export type ListServiceProvidingGroupData = {
      */
     service_provider_id?: string;
     /**
+     * The business identifier of the service providing group. Format depends on `business_id_type`.
+     */
+    business_id?: string;
+    business_id_type?: string;
+    /**
      * Filtering Columns
      */
     select?: string;
@@ -9361,6 +9401,11 @@ export type ListServiceProvidingGroupHistoryData = {
      * Reference to the `party` (service provider) managing the group.
      */
     service_provider_id?: string;
+    /**
+     * The business identifier of the service providing group. Format depends on `business_id_type`.
+     */
+    business_id?: string;
+    business_id_type?: string;
     /**
      * Filter based on record time. Alternative to using recorded_at and replaced_at filters together.
      */
