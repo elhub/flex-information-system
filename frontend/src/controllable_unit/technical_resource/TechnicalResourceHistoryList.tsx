@@ -5,7 +5,6 @@ import {
   ReferenceField,
   TextField,
 } from "../../components/EDS-ra/fields";
-import { TextInput } from "../../components/EDS-ra/inputs";
 import {
   zTechnicalResource,
   zTechnicalResourceHistory,
@@ -29,13 +28,6 @@ export const TechnicalResourceHistoryList = () => {
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}
-      filters={[
-        <TextInput
-          key="technical_resource_id"
-          type="number"
-          {...historyFields.technical_resource_id}
-        />,
-      ]}
     >
       <Datagrid rowClick={false}>
         <TextField {...fields.id} />

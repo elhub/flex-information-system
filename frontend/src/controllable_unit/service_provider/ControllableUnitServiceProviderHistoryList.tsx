@@ -5,7 +5,6 @@ import {
   ReferenceField,
   TextField,
 } from "../../components/EDS-ra/fields";
-import { TextInput } from "../../components/EDS-ra/inputs";
 import {
   zControllableUnitServiceProvider,
   zControllableUnitServiceProviderHistory,
@@ -31,13 +30,6 @@ export const ControllableUnitServiceProviderHistoryList = () => {
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}
-      filters={[
-        <TextInput
-          key="controllable_unit_service_provider_id"
-          type="number"
-          {...historyFields.controllable_unit_service_provider_id}
-        />,
-      ]}
     >
       <Datagrid rowClick={false}>
         <TextField {...fields.id} />

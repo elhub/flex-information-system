@@ -6,7 +6,6 @@ import {
   ScopesField,
   TextField,
 } from "../../components/EDS-ra/fields";
-import { TextInput } from "../../components/EDS-ra/inputs";
 import {
   zPartyMembership,
   zPartyMembershipHistory,
@@ -27,13 +26,6 @@ export const PartyMembershipHistoryList = () => {
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}
-      filters={[
-        <TextInput
-          key="party_membership_id"
-          type="number"
-          {...historyFields.party_membership_id}
-        />,
-      ]}
     >
       <Datagrid rowClick={false}>
         <TextField {...fields.id} />
