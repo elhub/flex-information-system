@@ -526,7 +526,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     "event_type.service_providing_group_product_application.update":
       "Changes to SPG product application",
     "event_type.service_providing_group_product_application_attachment.create":
-      "New SPG product application attachment",
+      "Attachment added to SPG product application",
     "event_type.service_providing_group_product_application_attachment.delete":
       "Attachment removed from SPG product application",
     "event_type.service_providing_group_product_suspension.create":
@@ -1084,7 +1084,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     "event_type.service_providing_group_product_application.update":
       "Endringer i SPG-produktsøknad",
     "event_type.service_providing_group_product_application_attachment.create":
-      "Nytt vedlegg til SPG-produktsøknad",
+      "Vedlegg lagt til på SPG-produktsøknad",
     "event_type.service_providing_group_product_application_attachment.delete":
       "Vedlegg fjernet fra SPG-produktsøknad",
     "event_type.service_providing_group_product_suspension.create":
