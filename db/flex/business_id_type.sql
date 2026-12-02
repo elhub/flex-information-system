@@ -1,7 +1,7 @@
 --liquibase formatted sql
 -- Manually managed file
 
--- changeset flex:business-id-type-create endDelimiter:--
+-- changeset flex:business-id-type-create endDelimiter:-- runOnChange:true
 CREATE TABLE IF NOT EXISTS flex.business_id_type (
     name text PRIMARY KEY, -- noqa: RF04
     description text NULL,
