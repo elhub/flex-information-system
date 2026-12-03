@@ -77,6 +77,7 @@ USING (impacted_system_operator_id = (SELECT current_party()));
 CREATE OR REPLACE FUNCTION current_party_impacted_in_spg(spg_id bigint)
 RETURNS boolean
 SECURITY DEFINER
+STABLE
 LANGUAGE sql
 AS $$
 -- SELECT is OK for an SO impacted by a SPGGP in the same SPG
@@ -101,6 +102,7 @@ USING (current_party_impacted_in_spg(service_providing_group_id));
 CREATE OR REPLACE FUNCTION current_party_is_pso_in_spg(spg_id bigint)
 RETURNS boolean
 SECURITY DEFINER
+STABLE
 LANGUAGE sql
 AS $$
 SELECT EXISTS (
