@@ -10,7 +10,7 @@ CREATE OR REPLACE VIEW service_providing_group_grid_prequalification_substation_
 -- One row per grid prequalification (SPGGP) and substation, with
 --   * the CUs and power the SPGGP has now ("own"), and
 --   * the power of all CUs that have been approved for the same SO in the
---     same substation ("total approved").
+--     same substation ("total approved", at the time of approval).
 WITH (security_invoker = true) AS (
     SELECT
         gp.id AS service_providing_group_grid_prequalification_id,
@@ -97,15 +97,16 @@ WITH (security_invoker = true) AS (
                         AND mh.valid_time_range @> a.at
         ),
 
-        -- The CU as known at prequalified_at, limited to the CUs the SO is CSO of
-        -- (or all CUs if the SO is PSO).
+        -- The CU as known at prequalified_at, including its power at that time.
         snapshot_cu AS (
             SELECT
                 sm.spg_id,
                 sm.so_id,
                 sm.cu_id,
                 sm.is_pso,
-                c.accounting_point_id
+                sm.at,
+                c.accounting_point_id,
+                c.maximum_active_power AS power
             FROM snapshot_member AS sm
                 INNER JOIN flex.controllable_unit AS c
                     ON sm.cu_id = c.id AND c.record_time_range @> sm.at
@@ -115,7 +116,9 @@ WITH (security_invoker = true) AS (
                 sm.so_id,
                 sm.cu_id,
                 sm.is_pso,
-                ch.accounting_point_id
+                sm.at,
+                ch.accounting_point_id,
+                ch.maximum_active_power AS power
             FROM snapshot_member AS sm
                 INNER JOIN flex.controllable_unit_history AS ch
                     ON sm.cu_id = ch.id AND ch.record_time_range @> sm.at
@@ -124,12 +127,15 @@ WITH (security_invoker = true) AS (
         -- Compute the historical snapshot per approval before joining current memberships.
         -- This is the set based equivalent of calling flex.spg_cu_snapshot for each
         -- approval, which is very slow because RLS is evaluated in every call.
-        -- Keep the two in sync.
+        -- Keep the two in sync. Limited to the CUs the SO is CSO of (or all CUs
+        -- if the SO is PSO).
         approval_snapshot AS MATERIALIZED (
             SELECT DISTINCT
                 sc.spg_id,
                 sc.so_id,
-                sc.cu_id
+                sc.cu_id,
+                sc.at,
+                sc.power
             FROM snapshot_cu AS sc
             WHERE sc.is_pso
                 OR EXISTS (
@@ -142,25 +148,32 @@ WITH (security_invoker = true) AS (
         ),
 
         -- Check membership in the same SPG before counting a CU only once per SO.
+        -- A CU should only be in one group, but if it is approved more than once
+        -- the power at the most recent approval is used.
         approved_cu AS (
-            SELECT DISTINCT s.so_id, s.cu_id
+            SELECT DISTINCT ON (s.so_id, s.cu_id)
+                s.so_id,
+                s.cu_id,
+                s.power
             FROM approval_snapshot AS s
                 INNER JOIN flex.service_providing_group_membership AS m
                     ON m.service_providing_group_id = s.spg_id
                         AND m.controllable_unit_id = s.cu_id
                         AND m.valid_time_range @> current_timestamp
+            ORDER BY s.so_id, s.cu_id, s.at DESC, s.spg_id
         ),
 
-        -- The total per SO and substation. The DISTINCT above means a CU in several
-        -- approved SPGs is counted once. Only the CUs the SO is CSO of are counted,
-        -- so no SO can see the power of another SO's CUs.
+        -- The total per SO and substation, using the power at approval. The
+        -- DISTINCT ON above means a CU is counted once. Only the CUs the SO is
+        -- CSO of are counted, so no SO can see the power of another SO's CUs.
+        -- The substation and the CSO are the current ones.
         -- MATERIALIZED: otherwise the planner (which expects a single row) runs
         -- the whole aggregation again for every row in current_power_by_station
         total_approved AS MATERIALIZED (
             SELECT
                 approved_cu.so_id,
                 apgl.name AS substation_name,
-                SUM(cu.maximum_active_power) AS power
+                SUM(approved_cu.power) AS power
             FROM approved_cu
                 INNER JOIN flex.controllable_unit AS cu ON cu.id = approved_cu.cu_id
                 INNER JOIN flex.accounting_point_system_operator AS ap_so

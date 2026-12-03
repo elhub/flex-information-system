@@ -6,7 +6,8 @@ substation across all approved grid prequalifications of the same impacted
 system operator.
 
 The total approved flexible power of a substation is the sum of the maximum
-active power of the controllable units that:
+active power, as it was at the time of the approval, of the controllable units
+that:
 
 * are current members of a service providing group with a grid prequalification
   for the impacted system operator in status `approved` or
@@ -24,7 +25,9 @@ active power of the controllable units that:
 * are located at the substation.
 
 Each controllable unit is counted once, even if it is a member of several
-approved service providing groups. Controllable units without a substation are
+approved service providing groups. Its power is then the one at the most recent
+approval. A change of the maximum active power after the approval does not
+change the approved power. Controllable units without a substation are
 not included.
 
 ## Relevant links
@@ -40,7 +43,7 @@ not included.
 | <a name="field-substation_name" href="#field-substation_name">substation_name</a>                                                                                                    | Name of the substation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | <br/>Read only       |                                                                                                               |
 | <a name="field-controllable_unit_count" href="#field-controllable_unit_count">controllable_unit_count</a>                                                                            | Number of controllable units currently in the service providing group at the substation.                                                                                                                                                                                                                                                                                                                                                                                                                  | <br/>Read only       |                                                                                                               |
 | <a name="field-maximum_active_power" href="#field-maximum_active_power">maximum_active_power</a>                                                                                     | Sum of the maximum active power of the controllable units currently in the service providing group at the substation, in kW.                                                                                                                                                                                                                                                                                                                                                                              | <br/>Read only       |                                                                                                               |
-| <a name="field-total_approved_maximum_active_power" href="#field-total_approved_maximum_active_power">total_approved_maximum_active_power</a>                                        | Total approved flexible power at the substation, in kW. It is the sum of the maximum active power of the controllable units of all service providing groups with an approved or conditionally approved grid prequalification for the same impacted system operator, each controllable unit counted once. Controllable units added to a group after its approval are not included until the changes are approved. Controllable units without a substation are not included. Zero when nothing is approved. | <br/>Read only       |                                                                                                               |
+| <a name="field-total_approved_maximum_active_power" href="#field-total_approved_maximum_active_power">total_approved_maximum_active_power</a>                                        | Total approved flexible power at the substation, in kW. It is the sum of the maximum active power, at the time of the approval, of the controllable units of all service providing groups with an approved or conditionally approved grid prequalification for the same impacted system operator, each controllable unit counted once. Controllable units added to a group after its approval are not included until the changes are approved. Controllable units without a substation are not included. Zero when nothing is approved. | <br/>Read only       |                                                                                                               |
 
 ## Validation Rules
 
