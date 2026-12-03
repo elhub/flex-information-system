@@ -173,7 +173,7 @@ export const tooltips = {
   "service_providing_group_grid_prequalification_substation_power.maximum_active_power":
     "Sum of the maximum active power of the controllable units currently in the service providing group at the substation, in kW.",
   "service_providing_group_grid_prequalification_substation_power.total_approved_maximum_active_power":
-    "Total approved flexible power at the substation, in kW. It is the sum of the maximum active power of the controllable units of all service providing groups with an approved or conditionally approved grid prequalification for the same impacted system operator, each controllable unit counted once. Controllable units added to a group after its approval are not included until the changes are approved. Controllable units without a substation are not included. Zero when nothing is approved.",
+    "Total approved flexible power at the substation, in kW. It is the sum of the maximum active power, as it was at the time of the approval, of the controllable units of all service providing groups with an approved or conditionally approved grid prequalification for the same impacted system operator, each controllable unit counted once. If a controllable unit has been approved more than once, the power at the most recent approval is used. A later change of the maximum active power does not change the approved power. Controllable units added to a group after its approval are not included until the changes are approved. Controllable units without a substation are not included. Zero when nothing is approved.",
   "service_providing_group_summary.id":
     "Unique surrogate key (service providing group ID).",
   "service_providing_group_summary.service_providing_group_id":
