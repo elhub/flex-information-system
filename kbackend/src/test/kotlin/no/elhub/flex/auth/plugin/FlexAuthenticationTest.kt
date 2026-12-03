@@ -11,12 +11,13 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.auth.principal
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.testing.TestApplication
-import no.elhub.flex.auth.plugin.accessToken
 import no.elhub.flex.auth.plugin.authenticatedRouting
 import no.elhub.flex.auth.plugin.configureAuthentication
+import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.config.configureSerialization
 import java.util.Date
@@ -40,10 +41,10 @@ class FlexAuthenticationTest : FunSpec({
             app.stop()
         }
 
-        test("accepts the session cookie when there is no Authorization header") {
+        test("accepts the access cookie when there is no Authorization header") {
             val app = testApp()
 
-            val response = app.client.get("/whoami") { header(HttpHeaders.Cookie, "__Host-flex_session=${jwt()}") }
+            val response = app.client.get("/whoami") { header(HttpHeaders.Cookie, "__Host-flex_access=${jwt()}") }
 
             response.status shouldBe HttpStatusCode.OK
             app.stop()
@@ -54,7 +55,7 @@ class FlexAuthenticationTest : FunSpec({
 
             val withCookie = app.client.get("/whoami") {
                 header(HttpHeaders.Authorization, "")
-                header(HttpHeaders.Cookie, "__Host-flex_session=${jwt()}")
+                header(HttpHeaders.Cookie, "__Host-flex_access=${jwt()}")
             }
             val withoutCookie = app.client.get("/whoami") { header(HttpHeaders.Authorization, "") }
 
@@ -68,7 +69,7 @@ class FlexAuthenticationTest : FunSpec({
 
             val response = app.client.get("/whoami") {
                 header(HttpHeaders.Authorization, "Bearer not.a.jwt")
-                header(HttpHeaders.Cookie, "__Host-flex_session=${jwt()}")
+                header(HttpHeaders.Cookie, "__Host-flex_access=${jwt()}")
             }
 
             response.status shouldBe HttpStatusCode.Unauthorized
@@ -118,7 +119,6 @@ class FlexAuthenticationTest : FunSpec({
             mapOf(
                 "not a jwt" to "not.a.jwt",
                 "signed with another secret" to jwt(secret = "another-secret-that-is-long-enough-for-hs256"),
-                "expired" to jwt(expiresInSeconds = -60),
                 "scope with an unparsable part" to jwt(scope = "read:auth read"),
                 "empty scope" to jwt(scope = ""),
                 "missing scope claim" to jwt(scope = null),
@@ -136,13 +136,66 @@ class FlexAuthenticationTest : FunSpec({
             app.stop()
         }
 
-        test("the same invalid token in the session cookie") {
+        test("the same invalid token in the access cookie") {
             val app = testApp()
 
-            val response = app.client.get("/whoami") { header(HttpHeaders.Cookie, "__Host-flex_session=not.a.jwt") }
+            val response = app.client.get("/whoami") { header(HttpHeaders.Cookie, "__Host-flex_access=not.a.jwt") }
 
             response.status shouldBe HttpStatusCode.Unauthorized
             response.headers[HttpHeaders.WWWAuthenticate] shouldBe INVALID_TOKEN_CHALLENGE
+            app.stop()
+        }
+    }
+
+    context("expired tokens") {
+
+        val expiredChallenge = """Bearer error="invalid_token", error_description="token expired""""
+
+        test("an expired token in the Authorization header is rejected with 401 invalid_token") {
+            val app = testApp()
+
+            val response = app.client.get("/whoami") { header(HttpHeaders.Authorization, "Bearer ${jwt(expiresInSeconds = -60)}") }
+
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.headers[HttpHeaders.WWWAuthenticate] shouldBe expiredChallenge
+            app.stop()
+        }
+
+        test("an expired token in the access cookie is rejected with 401 on routes that need a token, so that the portal refreshes") {
+            val app = testApp()
+
+            val response = app.client.get("/whoami") { header(HttpHeaders.Cookie, "__Host-flex_access=${jwt(expiresInSeconds = -60)}") }
+
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.headers[HttpHeaders.WWWAuthenticate] shouldBe expiredChallenge
+            app.stop()
+        }
+
+        test("an expired token in the access cookie is no token on routes where a token is optional") {
+            val app = testApp()
+
+            val response = app.client.get("/maybe") { header(HttpHeaders.Cookie, "__Host-flex_access=${jwt(expiresInSeconds = -60)}") }
+
+            response.status shouldBe HttpStatusCode.OK
+            response.bodyAsText() shouldBe "anonymous"
+            app.stop()
+        }
+
+        test("an expired token in the Authorization header is still an error on routes where a token is optional") {
+            val app = testApp()
+
+            val response = app.client.get("/maybe") { header(HttpHeaders.Authorization, "Bearer ${jwt(expiresInSeconds = -60)}") }
+
+            response.status shouldBe HttpStatusCode.Unauthorized
+            app.stop()
+        }
+
+        test("a token that has not expired is used on routes where a token is optional") {
+            val app = testApp()
+
+            val response = app.client.get("/maybe") { header(HttpHeaders.Cookie, "__Host-flex_access=${jwt()}") }
+
+            response.bodyAsText() shouldBe "flex_service_provider"
             app.stop()
         }
     }
@@ -188,6 +241,9 @@ private fun testApp(): TestApplication =
             configureAuthentication(TEST_JWT_SECRET)
             authenticatedRouting {
                 get("/whoami") { call.respondText(call.accessToken.role) }
+            }
+            optionalAuthenticatedRouting {
+                get("/maybe") { call.respondText(call.principal<AccessToken>()?.role ?: "anonymous") }
             }
         }
     }

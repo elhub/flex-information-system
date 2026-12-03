@@ -20,12 +20,13 @@ import io.ktor.server.routing.routing
 import no.elhub.flex.auth.model.dto.generated.models.ErrorMessage
 import no.elhub.flex.auth.model.dto.generated.models.OauthErrorMessage
 import no.elhub.flex.auth.token.AccessToken
+import no.elhub.flex.auth.token.ExpiredTokenError
 import no.elhub.flex.auth.token.MissingTokenError
 
 private val logger = KotlinLogging.logger {}
 
-/** Name of the session cookie carrying the JWT */
-const val SESSION_COOKIE_NAME = "__Host-flex_session"
+/** Name of the access cookie carrying the JWT */
+const val ACCESS_COOKIE_NAME = "__Host-flex_access"
 
 private const val BEARER_PREFIX = "Bearer "
 
@@ -46,7 +47,7 @@ class FlexAuthenticationConfig(name: String?) : AuthenticationProvider.Config(na
  *
  * Token resolution order:
  * 1. `Authorization: Bearer <token>` header — takes precedence. An empty header counts as absent.
- * 2. `__Host-flex_session` cookie — fallback for browser/OIDC sessions.
+ * 2. `__Host-flex_access` cookie — fallback for browser/OIDC sessions.
  *
  * Failures are answered with
  * - HTTP 401 and `WWW-Authenticate: Bearer` when there is no token at all,
@@ -60,8 +61,11 @@ class FlexAuthenticationProvider(config: FlexAuthenticationConfig) : Authenticat
     override suspend fun onAuthenticate(context: AuthenticationContext) {
         val call = context.call
         val authHeader = call.request.headers[HttpHeaders.Authorization]?.takeIf { it.isNotEmpty() }
-        val sessionCookie = call.request.cookies[SESSION_COOKIE_NAME]
+        val accessCookie = call.request.cookies[ACCESS_COOKIE_NAME]
 
+        // an expired token of the cookie is not an error for routes that do not require an alive
+        // token: the portal keeps the cookie after expiry on purpose, so that it can be refreshed
+        var tokenFromCookie = false
         val jwt = when {
             authHeader != null -> {
                 if (!authHeader.startsWith(BEARER_PREFIX)) {
@@ -81,10 +85,13 @@ class FlexAuthenticationProvider(config: FlexAuthenticationConfig) : Authenticat
                 authHeader.removePrefix(BEARER_PREFIX)
             }
 
-            sessionCookie != null -> sessionCookie
+            accessCookie != null -> {
+                tokenFromCookie = true
+                accessCookie
+            }
 
             else -> {
-                logger.debug { "No Authorization header or session cookie present" }
+                logger.debug { "No Authorization header or access cookie present" }
                 context.reject(NoTokenChallengeKey, AuthenticationFailedCause.NoCredentials) {
                     response.headers.append(HttpHeaders.WWWAuthenticate, "Bearer")
                     respond(
@@ -98,10 +105,21 @@ class FlexAuthenticationProvider(config: FlexAuthenticationConfig) : Authenticat
 
         val token = AccessToken.parse(jwt, secret).getOrElse { error ->
             logger.debug { "JWT verification failed: ${error.message}" }
-            context.reject(InvalidTokenChallengeKey, AuthenticationFailedCause.InvalidCredentials) {
+            // [NoCredentials] lets optionally authenticated routes through as anonymous, where other
+            // routes answer 401, and so tell the portal to refresh
+            val cause =
+                if (error is ExpiredTokenError && tokenFromCookie) {
+                    AuthenticationFailedCause.NoCredentials
+                } else {
+                    AuthenticationFailedCause.InvalidCredentials
+                }
+            val description = if (error is ExpiredTokenError) "token expired" else "invalid bearer token"
+            // NB: this does not fail right away, it just registers a cause
+            // if it is [NoCredentials] and the auth was optional on the route, then no error response is sent
+            context.reject(InvalidTokenChallengeKey, cause) {
                 response.headers.append(
                     HttpHeaders.WWWAuthenticate,
-                    """Bearer error="invalid_token", error_description="invalid bearer token"""",
+                    """Bearer error="invalid_token", error_description="$description"""",
                 )
                 respond(
                     HttpStatusCode.Unauthorized,
@@ -166,7 +184,7 @@ fun Application.optionalAuthenticatedRouting(build: Route.() -> Unit) {
 
 /**
  * The raw JWT of the request, resolved like [FlexAuthenticationProvider] does: the `Authorization: Bearer`
- * header takes precedence over the session cookie. `null` if the request has neither.
+ * header takes precedence over the access cookie. `null` if the request has neither.
  *
  * Meant for forwarding a token that the provider has verified, e.g. to PostgREST.
  */
@@ -174,7 +192,7 @@ fun ApplicationCall.presentedJwt(): String? {
     val authHeader = request.headers[HttpHeaders.Authorization]?.takeIf { it.isNotEmpty() }
     return when {
         authHeader != null -> authHeader.takeIf { it.startsWith(BEARER_PREFIX) }?.removePrefix(BEARER_PREFIX)
-        else -> request.cookies[SESSION_COOKIE_NAME]
+        else -> request.cookies[ACCESS_COOKIE_NAME]
     }
 }
 

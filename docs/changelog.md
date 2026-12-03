@@ -3,7 +3,15 @@
 This changelog tracks all changes that are visible in our API.
 
 <!-- markdownlint-disable MD013 -->
-## 2026-12-14
+
+## 2026-12-01
+
+* **Added a refresh endpoint to the auth API.**
+  API clients should keep using the token endpoint.
+* **Expired access tokens now give a `HTTP 401` error on the token and session endpoints.**
+  This allows the portal to distinguish real failures from cases where a token refresh must be done.
+
+## 2026-11-14
 
 * **Added the _Service Providing Group Grid Prequalification Substation Power_ resource.**
   The `GET /service_providing_group_grid_prequalification_substation_power` list endpoint gives the

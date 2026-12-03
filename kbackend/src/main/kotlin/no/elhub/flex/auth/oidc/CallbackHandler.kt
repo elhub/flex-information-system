@@ -12,6 +12,10 @@ import no.elhub.flex.auth.plugin.requireCallerScope
 import no.elhub.flex.auth.scope.DefaultEntityScopes
 import no.elhub.flex.auth.scope.Scope
 import no.elhub.flex.auth.scope.ScopeVerb
+import no.elhub.flex.auth.session.SessionService
+import no.elhub.flex.auth.session.revokeSessionOf
+import no.elhub.flex.auth.session.secondsLeft
+import no.elhub.flex.auth.session.setAccessCookie
 import no.elhub.flex.auth.session.setSessionCookie
 import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.shared.auth.FlexPrincipal
@@ -24,17 +28,17 @@ private val logger = KotlinLogging.logger {}
 
 private val REQUIRED_SCOPE = Scope(ScopeVerb.Read, "auth:callback")
 
-private const val MILLIS_PER_SECOND = 1000L
-
 /**
  * Handles the callback from the external identity provider.
- * It exchanges the authorization code for an access token and sets the session cookie.
+ * It exchanges the authorization code for a session, with an opaque session token and the entity's first access token,
+ * and sets both cookies.
  */
 @Single
 class CallbackHandler(
     private val config: AuthConfig,
     private val oidcProvider: OidcProvider,
     private val repository: AuthRepository,
+    private val sessionService: SessionService,
 ) {
 
     suspend fun handle(call: ApplicationCall) {
@@ -97,10 +101,21 @@ class CallbackHandler(
                 partyId = 0,
                 role = "flex_entity",
                 scope = DefaultEntityScopes,
-                expiryUnixSeconds = System.currentTimeMillis() / MILLIS_PER_SECOND + AccessToken.DURATION_SECONDS,
+                expiryUnixSeconds = AccessToken.newExpiryUnixSeconds(config.portalTokenSeconds),
             )
 
-            call.setSessionCookie(accessToken.sign(config.jwtSecret), AccessToken.DURATION_SECONDS.toInt())
+            // a person who logs in again leaves the session they may still have
+            sessionService.revokeSessionOf(call)
+
+            val (session, sessionToken) = sessionService.create(entityId)
+                .mapLeft { e ->
+                    logger.error { "could not create the session: ${e.message}" }
+                    AuthError("could not create the session", code = HttpStatusCode.InternalServerError)
+                }
+                .bind()
+
+            call.setSessionCookie(sessionToken, session.secondsLeft())
+            call.setAccessCookie(accessToken.sign(config.jwtSecret), session.secondsLeft())
             call.response.cookies.append(LoginCookie.unset())
 
             loginCookie.returnUrl

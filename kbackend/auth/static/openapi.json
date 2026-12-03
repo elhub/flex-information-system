@@ -259,7 +259,7 @@
                     "expires_in": {
                         "type": "integer",
                         "description": "The time in seconds until the token expires.",
-                        "example": 3600
+                        "example": 600
                     }
                 },
                 "required": [
@@ -291,7 +291,7 @@
                     },
                     "exp": {
                         "type": "integer",
-                        "description": "The expiration time of the session in Unix time.",
+                        "description": "The expiration time in Unix time of the access token of the session. When expired, call `/refresh` to get a new one.",
                         "example": 1617187200
                     },
                     "party_id": {
@@ -318,6 +318,18 @@
                 "type": "http",
                 "scheme": "Bearer",
                 "bearerFormat": "JWT"
+            },
+            "sessionCookie": {
+                "description": "The opaque session token of a user logged in through the portal. It is set at login and replaced at every refresh.",
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "__Host-flex_session"
+            },
+            "accessCookie": {
+                "description": "The access token of a user logged in through the portal, a JWT. It is short-lived, but the cookie is kept until the end of the session, so that it can be refreshed after it has expired.",
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "__Host-flex_access"
             }
         }
     },
@@ -358,7 +370,7 @@
             "get": {
                 "operationId": "read_session",
                 "summary": "Read session from cookie",
-                "description": "Extracts the session information from the session cookie, including the access token if the session is valid.",
+                "description": "Extracts the session information from the access cookie of a user logged in through the portal.",
                 "security": [
                     {
                         "bearerAuth": [
@@ -382,7 +394,27 @@
                         }
                     },
                     "204": {
-                        "description": "No Content\n\nReturned when no session cookie is present."
+                        "description": "No Content\n\nReturned when no access cookie is present."
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        }
                     },
                     "500": {
                         "description": "Internal Server Error"
@@ -394,7 +426,7 @@
             "post": {
                 "operationId": "call_assume",
                 "summary": "Call assume",
-                "description": "As an entity, assume a party by ID.",
+                "description": "As an entity logged in through the portal, assume a party by ID.",
                 "security": [
                     {
                         "bearerAuth": [
@@ -452,7 +484,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/error_message"
+                                    "$ref": "#/components/schemas/oauth_error_message"
                                 }
                             }
                         }
@@ -501,6 +533,16 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/oauth_error_message"
                                 }
                             }
                         }
@@ -570,7 +612,7 @@
             "get": {
                 "operationId": "call_callback",
                 "summary": "Call callback",
-                "description": "Handles the callback from the external identity provider. Exchanges the authorisation code for an access token and sets the session cookie.",
+                "description": "Handles the callback from the external identity provider. Exchanges the authorisation code for an access token and a session token, both stored in cookies. The access token gives access to the API, while the session token can be used later to refresh the tokens.",
                 "security": [
                     {
                         "bearerAuth": [
@@ -645,7 +687,7 @@
             "get": {
                 "operationId": "call_logout",
                 "summary": "Call logout",
-                "description": "Unsets the __Host-flex_session cookie.",
+                "description": "Revokes the session of the session cookie and all its related tokens from the same login, and unsets the cookies. Can be called with an old session token.",
                 "security": [
                     {
                         "bearerAuth": [
@@ -660,6 +702,94 @@
                 "responses": {
                     "302": {
                         "description": "Found\n\nAlways returned to redirect the user to the root after logout."
+                    }
+                }
+            }
+        },
+        "/refresh": {
+            "post": {
+                "operationId": "call_refresh",
+                "summary": "Call refresh",
+                "description": "Refreshes the session of a user logged in via the portal. Reads the session token from the session cookie and, if it is valid, returns a new pair of access and session tokens. The request needs both cookies so that the server can issue a similar access token. Refreshing is possible only once per session token. Subsequent calls must use the new session token.",
+                "security": [
+                    {
+                        "sessionCookie": [],
+                        "accessCookie": []
+                    }
+                ],
+                "tags": [
+                    "authentication"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "headers": {
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string",
+                                    "example": "no-store"
+                                }
+                            },
+                            "Pragma": {
+                                "schema": {
+                                    "type": "string",
+                                    "example": "no-cache"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/session_response"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/oauth_error_message"
+                                },
+                                "example": {
+                                    "error": "invalid_grant",
+                                    "error_description": "invalid session token"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict\n\nReturned when the session token was exchanged a few seconds ago,\nprobably by a concurrent request: the new cookies have been set by\nthat other request. Nothing has changed. Retry after the time of\nthe `Retry-After` header, with the cookies of the browser.",
+                        "headers": {
+                            "Retry-After": {
+                                "schema": {
+                                    "type": "integer",
+                                    "example": 1
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/oauth_error_message"
+                                },
+                                "example": {
+                                    "error": "temporarily_unavailable",
+                                    "error_description": "the session is being refreshed, retry"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/oauth_error_message"
+                                }
+                            }
+                        }
                     }
                 }
             }

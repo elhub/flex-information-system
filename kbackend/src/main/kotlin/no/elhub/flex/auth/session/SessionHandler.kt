@@ -10,12 +10,13 @@ import no.elhub.flex.auth.config.AuthConfig
 import no.elhub.flex.auth.db.AuthRepository
 import no.elhub.flex.auth.model.dto.generated.models.FlexRole
 import no.elhub.flex.auth.model.dto.generated.models.SessionResponse
+import no.elhub.flex.auth.plugin.ACCESS_COOKIE_NAME
 import no.elhub.flex.auth.plugin.BearerChallenge
-import no.elhub.flex.auth.plugin.SESSION_COOKIE_NAME
 import no.elhub.flex.auth.scope.Scope
 import no.elhub.flex.auth.scope.ScopeVerb
 import no.elhub.flex.auth.scope.covers
 import no.elhub.flex.auth.token.AccessToken
+import no.elhub.flex.auth.token.ExpiredTokenError
 import no.elhub.flex.auth.token.toFlexPrincipal
 import no.elhub.flex.shared.http.AuthError
 import no.elhub.flex.shared.http.cookie
@@ -26,7 +27,11 @@ private val logger = KotlinLogging.logger {}
 
 private val REQUIRED_SCOPE = Scope(ScopeVerb.Read, "auth:session")
 
-/** Returns the session information of the session cookie if available. */
+/**
+ * Returns the session information of the access cookie if available.
+ *
+ * An access token that has expired gives 401 and the cookie is kept, so that the portal can refresh it.
+ */
 @Single
 class SessionHandler(
     private val config: AuthConfig,
@@ -35,13 +40,18 @@ class SessionHandler(
 
     suspend fun handle(call: ApplicationCall) =
         either {
-            val sessionCookie = call.cookie(SESSION_COOKIE_NAME).bind()
+            val accessCookie = call.cookie(ACCESS_COOKIE_NAME).bind()
 
-            // TODO: actually implement an opaque session cookie that is backed by e.g. an unlogged database table
-            val token = AccessToken.parse(sessionCookie, config.jwtSecret)
+            val token = AccessToken.parse(accessCookie, config.jwtSecret)
                 .mapLeft { e ->
-                    call.unsetSessionCookie()
-                    AuthError(detail = "invalid session cookie", hint = e.message)
+                    if (e is ExpiredTokenError) {
+                        // the cookie is kept: the portal refreshes the token, and asks again
+                        call.response.header(HttpHeaders.WWWAuthenticate, BearerChallenge.invalidToken("token expired"))
+                        AuthError(detail = "access token expired", code = HttpStatusCode.Unauthorized)
+                    } else {
+                        call.unsetAccessCookie()
+                        AuthError(detail = "invalid access cookie", hint = e.message)
+                    }
                 }
                 .bind()
 

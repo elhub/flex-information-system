@@ -71,9 +71,17 @@
         "vitest": "5.1.1",
         "vite-plugin-checker": "1.0.0"
     },
+    "//overrides": {
+        "cross-spawn": "Vulnerable up to 7.0.6, which @hey-api/shared pins exactly. Remove when @hey-api/openapi-ts depends on a fixed cross-spawn.",
+        "postcss-selector-parser": "Vulnerable below 6.1.5, but @tailwindcss/typography pins 6.0.10. Remove when typography depends on a fixed version.",
+        "glob": "Vulnerable from 9.0.0 to 13.0.7, but @elhub/ds-tokens (via style-dictionary) asks for ^10.3.10. Remove when ds-tokens updates style-dictionary."
+    },
     "overrides": {
         "js-yaml": "5.5.0",
         "brace-expansion": "5.0.13",
-        "react-router": "8.5.2"
+        "react-router": "8.5.2",
+        "cross-spawn": "7.1.2",
+        "postcss-selector-parser": "6.1.6",
+        "glob": "15.0.0"
     }
 }

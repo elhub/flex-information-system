@@ -3,6 +3,7 @@ import { ErrorMessage } from "./generated-client";
 import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
 import { formatDate } from "date-fns";
+import { fetchWithRefresh } from "./auth/refresh";
 import { API_VERSION } from "./httpConfig";
 
 // count number of fields that are _not_ undefined in an object
@@ -131,7 +132,7 @@ export const isAtOrBefore = (
 
 // TODO: replace all occurrences with calls to a generated API client
 export const fetchJSON = async <T>(url: string): Promise<T[]> => {
-  const response = await fetch(url, {
+  const response = await fetchWithRefresh(url, {
     headers: { Accept: "application/json", "Api-Version": API_VERSION },
     credentials: "include",
   });

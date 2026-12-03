@@ -6,6 +6,8 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp"; -- noqa: RF05
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE EXTENSION IF NOT EXISTS ltree;
 CREATE EXTENSION IF NOT EXISTS pg_cron;
+CREATE SCHEMA IF NOT EXISTS partman;
+CREATE EXTENSION IF NOT EXISTS pg_partman SCHEMA partman;
 
 -- flex is the main role for the application
 CREATE ROLE flex WITH NOINHERIT LOGIN PASSWORD 'flex_password';
@@ -47,6 +49,11 @@ CREATE SCHEMA flex AUTHORIZATION flex;
 -- grant cron job execution to flex
 GRANT USAGE ON SCHEMA cron TO flex;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA cron TO flex;
+-- grant partition management to flex, which owns the partitioned tables
+GRANT ALL ON SCHEMA partman TO flex;
+GRANT ALL ON ALL TABLES IN SCHEMA partman TO flex;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA partman TO flex;
+GRANT EXECUTE ON ALL PROCEDURES IN SCHEMA partman TO flex;
 
 -- authenticator is used by backend/postgREST to connect to the database
 CREATE ROLE flex_authenticator
@@ -101,9 +108,11 @@ flex_operation_readwrite;
 -- internal roles
 CREATE ROLE flex_internal_event_notification WITH NOLOGIN;
 CREATE ROLE flex_internal_data WITH NOLOGIN;
+CREATE ROLE flex_internal_auth WITH NOLOGIN;
 GRANT flex_internal TO
 flex_internal_event_notification,
-flex_internal_data;
+flex_internal_data,
+flex_internal_auth;
 
 -- authenticator will set role to any of the party and internal roles
 GRANT flex_anonymous TO flex_authenticator;
@@ -121,6 +130,7 @@ GRANT flex_third_party TO flex_authenticator;
 -- internal system roles
 GRANT flex_internal_event_notification TO flex_authenticator;
 GRANT flex_internal_data TO flex_authenticator;
+GRANT flex_internal_auth TO flex_authenticator;
 
 -- common and anonymous inherits from common
 GRANT flex_anonymous TO

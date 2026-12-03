@@ -341,6 +341,7 @@ export type TextKey =
   | "spg_create_additional_information_override_description"
   | "spg_create_additional_information_placeholder"
   | "user_dropdown_logout"
+  | "user_dropdown_logout_failed"
   | "user_dropdown_user_guide"
   | "user_dropdown_create_user_guide"
   | "user_dropdown_my_party"
@@ -877,6 +878,8 @@ export const text: Record<string, Record<TextKey, string>> = {
     spg_changes_log_membershipValidity_previous_label: "Previous validity",
     spg_changes_log_membershipValidity_new_label: "New validity",
     user_dropdown_logout: "Logout",
+    user_dropdown_logout_failed:
+      "Could not log you out, please try again later.",
     user_dropdown_user_guide: "User guide",
     user_dropdown_create_user_guide: "Create user guide",
     user_dropdown_my_party: "My party",
@@ -1438,6 +1441,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     spg_changes_log_membershipValidity_previous_label: "Forrige utløp",
     spg_changes_log_membershipValidity_new_label: "Forlenget utløp",
     user_dropdown_logout: "Logg ut",
+    user_dropdown_logout_failed: "Kunne ikke logge deg ut, prøv igjen senere.",
     user_dropdown_user_guide: "Brukerveiledning",
     user_dropdown_create_user_guide: "Opprett Ny bruker veiledning",
     user_dropdown_my_party: "Min part",

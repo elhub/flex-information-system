@@ -1,12 +1,9 @@
-import {
-  AuthProvider,
-  fetchUtils,
-  getStorage,
-  UserIdentity,
-} from "react-admin";
+import { AuthProvider, getStorage, HttpError, UserIdentity } from "react-admin";
 import { QueryClient } from "@tanstack/react-query";
 import permissions from "./permissions";
 import { authURL } from "../httpConfig";
+import { fetchJsonWithRefresh } from "./refresh";
+import { sessionInfoKey } from "./sessionInfo";
 import type { PartyRole } from "../generated-client/types.gen";
 
 import anonymous_avatar from "./avatars/ANO.png";
@@ -49,7 +46,7 @@ const roleAvatars: any = {
   flex_third_party: third_party_avatar,
 };
 
-export const sessionInfoKey = "flexSession";
+export { sessionInfoKey };
 
 interface FlexIdentityBase extends UserIdentity {
   id: string;
@@ -132,68 +129,83 @@ export function authProvider(queryClient: QueryClient): AuthProvider {
     });
   };
 
+  // we are abusing the login function to assume a party
+  // if party_id is null, we are resetting the assumed party
+  const assumeParty = async (party_id: number | null) => {
+    const sessionInfoString = getStorage().getItem(sessionInfoKey);
+    if (!sessionInfoString) return Promise.reject();
+    const sessionInfo = JSON.parse(sessionInfoString);
+
+    if (party_id === null && sessionInfo["party_id"] === undefined) {
+      // we are entity, so nothing to unassume
+      return Promise.resolve({ redirectTo: false });
+    }
+
+    if (party_id !== null && sessionInfo["party_id"] !== undefined) {
+      // the backend only assumes from an entity session, so go back to
+      // entity first. This also covers a stale localStorage (e.g. another
+      // tab assumed a party), where the DELETE can fail because the cookie
+      // is already a bare entity. Then the POST below decides.
+      try {
+        await fetchJsonWithRefresh(`${authURL}/assume`, {
+          method: "DELETE",
+        });
+      } catch {
+        // ignore
+      }
+    }
+
+    if (party_id !== null) {
+      // assume party
+      const { status, body } = await fetchJsonWithRefresh(`${authURL}/assume`, {
+        method: "POST",
+        headers: new Headers({
+          "Content-Type": "application/x-www-form-urlencoded",
+        }),
+        body: "party_id=" + party_id,
+      });
+
+      if (status !== 200) {
+        return Promise.reject();
+      }
+
+      getStorage().setItem(sessionInfoKey, body);
+    } else {
+      // unassume party
+      const { status, body } = await fetchJsonWithRefresh(`${authURL}/assume`, {
+        method: "DELETE",
+      });
+
+      if (status !== 200) {
+        return Promise.reject();
+      }
+
+      getStorage().setItem(sessionInfoKey, body);
+    }
+
+    return Promise.resolve({ redirectTo: false });
+  };
+
+  // the server answers 400 invalid_grant when the session has ended, or does
+  // not belong to the user of the access token
+  const isSessionEnded = (error: unknown) =>
+    error instanceof HttpError &&
+    error.status === 400 &&
+    error.body?.error === "invalid_grant";
+
   return {
     login: async ({ party_id }) => {
-      // we are abusing the login function to assume a party
-      // if party_id is null, we are resetting the assumed party
-      const sessionInfoString = getStorage().getItem(sessionInfoKey);
-      if (!sessionInfoString) return Promise.reject();
-      const sessionInfo = JSON.parse(sessionInfoString);
-
-      if (party_id === null && sessionInfo["party_id"] === undefined) {
-        // we are entity, so nothing to unassume
-        return Promise.resolve({ redirectTo: false });
-      }
-
-      if (party_id !== null && sessionInfo["party_id"] !== undefined) {
-        // the backend only assumes from an entity session, so go back to
-        // entity first. This also covers a stale localStorage (e.g. another
-        // tab assumed a party), where the DELETE can fail because the cookie
-        // is already a bare entity. Then the POST below decides.
-        try {
-          await fetchUtils.fetchJson(`${authURL}/assume`, {
-            method: "DELETE",
-          });
-        } catch {
-          // ignore
-        }
-      }
-
-      if (party_id !== null) {
-        // assume party
-        const { status, body } = await fetchUtils.fetchJson(
-          `${authURL}/assume`,
-          {
-            method: "POST",
-            headers: new Headers({
-              "Content-Type": "application/x-www-form-urlencoded",
-            }),
-            body: "party_id=" + party_id,
-          },
-        );
-
-        if (status !== 200) {
+      try {
+        return await assumeParty(party_id);
+      } catch (error) {
+        if (isSessionEnded(error)) {
+          // the server has ended the session: the user must log in again
+          getStorage().removeItem(sessionInfoKey);
+          window.location.hash = "#/login";
           return Promise.reject();
         }
-
-        getStorage().setItem(sessionInfoKey, body);
-      } else {
-        // unassume party
-        const { status, body } = await fetchUtils.fetchJson(
-          `${authURL}/assume`,
-          {
-            method: "DELETE",
-          },
-        );
-
-        if (status !== 200) {
-          return Promise.reject();
-        }
-
-        getStorage().setItem(sessionInfoKey, body);
+        throw error;
       }
-
-      return Promise.resolve({ redirectTo: false });
     },
     logout: async () => {
       getStorage().clear();
@@ -204,7 +216,7 @@ export function authProvider(queryClient: QueryClient): AuthProvider {
       const sessionInfoString = getStorage().getItem(sessionInfoKey);
       let sessionInfo = null;
       if (!sessionInfoString) {
-        const { status, body, json } = await fetchUtils.fetchJson(
+        const { status, body, json } = await fetchJsonWithRefresh(
           `${authURL}/session`,
         );
 
@@ -226,30 +238,16 @@ export function authProvider(queryClient: QueryClient): AuthProvider {
         return Promise.reject();
       }
 
-      if (sessionInfo["exp"] * 1000 < Date.now()) {
-        // session expired
-        getStorage().removeItem(sessionInfoKey);
-        return Promise.reject();
-      }
-
       return Promise.resolve();
     },
     checkError: async (error) => {
       const status = error.status;
       if (status === 401 || status === 403) {
-        // a 401/403 can mean that the token has expired
-        // if it has, then we want to force login again
-        const sessionInfoString = getStorage().getItem(sessionInfoKey);
-        if (!sessionInfoString) {
-          return Promise.reject();
-        }
-
-        const sessionInfo = JSON.parse(sessionInfoString);
-        const clockSkew = 300000; // ...it happens. 5 mins for good measure
-
-        if (sessionInfo["exp"] * 1000 - clockSkew < Date.now()) {
-          getStorage().removeItem(sessionInfoKey);
-
+        // the access token is refreshed when it has expired, so a 401 here
+        // means that the session is over. The session information was removed
+        // when the server ended the session, and then we must log in again.
+        // Without that information, it can be a 403 for another reason.
+        if (!getStorage().getItem(sessionInfoKey)) {
           return Promise.reject();
         }
       }

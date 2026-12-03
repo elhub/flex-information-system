@@ -1,5 +1,6 @@
 package no.elhub.flex.auth.assume
 
+import io.kotest.assertions.arrow.core.shouldBeLeft
 import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.ints.shouldBeInRange
@@ -27,13 +28,18 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import no.elhub.flex.PostgresTestContainer
 import no.elhub.flex.auth.authRoutes
 import no.elhub.flex.auth.config.AuthConfig
 import no.elhub.flex.auth.db.AuthRepositoryImpl
+import no.elhub.flex.auth.db.SessionRepositoryImpl
 import no.elhub.flex.auth.plugin.configureAuthentication
 import no.elhub.flex.auth.scope.DefaultEntityScopes
 import no.elhub.flex.auth.scope.Scope
 import no.elhub.flex.auth.scope.ScopeVerb
+import no.elhub.flex.auth.session.SessionService
+import no.elhub.flex.auth.session.SessionServiceImpl
+import no.elhub.flex.auth.session.SessionToken
 import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.auth.util.makeJwt
@@ -47,21 +53,29 @@ import org.koin.dsl.module
 import org.koin.ktor.plugin.Koin
 import java.util.UUID
 
-private const val SESSION_COOKIE = "__Host-flex_session"
+private const val ACCESS_COOKIE = "__Host-flex_access"
 private const val SESSION_TTL_SECONDS = 600L
 
 private val repository = AuthRepositoryImpl()
+
+private val sessions: SessionService by lazy {
+    PostgresTestContainer.database // makes sure that the database is up and connected to FlexTransaction
+    SessionServiceImpl(SessionRepositoryImpl(), AuthConfig(TEST_JWT_SECRET))
+}
+
+/** Logs the entity in, as the callback does: creates its session, and returns the session token. */
+private suspend fun login(entityId: Long): SessionToken = sessions.create(entityId).shouldBeRight().second
 
 /** `POST` and `DELETE /auth/v1/assume`: a person assumes a party, or goes back to the bare entity, in the browser. */
 class AssumeTest : FunSpec({
 
     context("assume") {
 
-        test("a member of a party gets a session cookie for the party, with the scopes of the membership") {
+        test("a member of a party gets a access cookie for the party, with the scopes of the membership") {
             val (entity, partyId) = seedMember()
             val app = testApp()
 
-            val response = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId)
+            val response = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId, session = login(entity.entityId))
 
             response.status shouldBe HttpStatusCode.OK
             val body = response.json()
@@ -71,8 +85,9 @@ class AssumeTest : FunSpec({
             body["party_name"]?.jsonPrimitive?.content shouldBe "Assume SP"
             body["role"]?.jsonPrimitive?.content shouldBe "flex_service_provider"
 
-            val cookie = response.sessionCookie()
-            cookie.maxAge?.shouldBeInRange((SESSION_TTL_SECONDS.toInt() - 5)..SESSION_TTL_SECONDS.toInt())
+            val cookie = response.accessCookie()
+            // the cookie lives as long as the session, and not as long as the access token, so that it can be refreshed
+            cookie.maxAge?.shouldBeInRange(43_190..43_200)
             val setCookie = response.headers[HttpHeaders.SetCookie].orEmpty()
             setCookie shouldContain "Secure"
             setCookie shouldContain "HttpOnly"
@@ -85,27 +100,27 @@ class AssumeTest : FunSpec({
             app.stop()
         }
 
-        test("an owner of a party gets a session cookie for the party") {
+        test("an owner of a party gets a access cookie for the party") {
             val (owner, so) = seed(Triggers.OFF) {
                 val so = insertSystemOperator("Assume Owned SO")
                 insertIdentityOf(so.entityId) to so
             }
             val app = testApp()
 
-            val response = app.assume(entityCookie(owner.entityId, owner.principal.eid), so.partyId)
+            val response = app.assume(entityCookie(owner.entityId, owner.principal.eid), so.partyId, session = login(owner.entityId))
 
             response.status shouldBe HttpStatusCode.OK
             response.json()["role"]?.jsonPrimitive?.content shouldBe "flex_system_operator"
             app.stop()
         }
 
-        test("a missing session cookie returns 400 invalid_request") {
+        test("a missing access cookie returns 400 invalid_request") {
             val app = testApp()
 
             val response = app.assume(cookie = null, partyId = 1, bearer = makeJwt(scope = "manage:auth"))
 
             response.status shouldBe HttpStatusCode.BadRequest
-            response.json().oauthError() shouldBe ("invalid_request" to "missing session cookie")
+            response.json().oauthError() shouldBe ("invalid_request" to "missing access cookie")
             app.stop()
         }
 
@@ -118,7 +133,7 @@ class AssumeTest : FunSpec({
             app.stop()
         }
 
-        test("an invalid session cookie returns 400 invalid_request") {
+        test("an invalid access cookie returns 400 invalid_request") {
             val app = testApp()
 
             // the cookie is also the token of the caller when there is no Authorization header, so it is checked first
@@ -129,13 +144,13 @@ class AssumeTest : FunSpec({
             app.stop()
         }
 
-        test("a session cookie that is not the token of the Authorization header returns 400 invalid_request") {
+        test("a access cookie that is not the token of the Authorization header returns 400 invalid_request") {
             val app = testApp()
 
             val response = app.assume(cookie = "not.a.jwt", partyId = 1, bearer = makeJwt(scope = "manage:auth:assume"))
 
             response.status shouldBe HttpStatusCode.BadRequest
-            response.json().oauthError() shouldBe ("invalid_request" to "invalid session cookie")
+            response.json().oauthError() shouldBe ("invalid_request" to "invalid access cookie")
             app.stop()
         }
 
@@ -153,7 +168,7 @@ class AssumeTest : FunSpec({
             val app = testApp()
 
             val response = app.client.post("/auth/v1/assume") {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=${entityCookie(1, "eid")}")
+                header(HttpHeaders.Cookie, "$ACCESS_COOKIE=${entityCookie(1, "eid")}")
                 contentType(ContentType.Application.Json)
                 setBody("""{"party_id":1}""")
             }
@@ -167,7 +182,7 @@ class AssumeTest : FunSpec({
             val (entity, partyId) = seedMember()
             val app = testApp()
 
-            val response = app.assumeChunked(entityCookie(entity.entityId, entity.principal.eid), "party_id=$partyId")
+            val response = app.assumeChunked(entityCookie(entity.entityId, entity.principal.eid), "party_id=$partyId", login(entity.entityId))
 
             response.status shouldBe HttpStatusCode.OK
             response.json()["party_id"]?.jsonPrimitive?.int shouldBe partyId.toInt()
@@ -181,7 +196,7 @@ class AssumeTest : FunSpec({
 
             val chunked = app.assumeChunked(cookie, bigForm)
             val sized = app.client.post("/auth/v1/assume") {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=$cookie")
+                header(HttpHeaders.Cookie, "$ACCESS_COOKIE=$cookie")
                 contentType(ContentType.Application.FormUrlEncoded)
                 setBody(bigForm)
             }
@@ -252,36 +267,94 @@ class AssumeTest : FunSpec({
         }
     }
 
+    context("assume and the session") {
+
+        test("without a session cookie returns 400 invalid_request and issues no cookie") {
+            val (entity, partyId) = seedMember()
+            val app = testApp()
+
+            val response = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId)
+
+            response.status shouldBe HttpStatusCode.BadRequest
+            response.json().oauthError() shouldBe ("invalid_request" to "missing session cookie")
+            response.setCookie().none { it.name == ACCESS_COOKIE && it.maxAge != 0 } shouldBe true
+            app.stop()
+        }
+
+        test("a session that has ended returns 400 invalid_grant and unsets both cookies") {
+            val (entity, partyId) = seedMember()
+            val session = login(entity.entityId)
+            sessions.revoke(session).shouldBeRight()
+            val app = testApp()
+
+            val response = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId, session = session)
+
+            response.status shouldBe HttpStatusCode.BadRequest
+            response.json().oauthError() shouldBe ("invalid_grant" to "the session has ended")
+            response.unsetCookies() shouldBe setOf(ACCESS_COOKIE, "__Host-flex_session")
+            app.stop()
+        }
+
+        test("a session of another entity returns 400 invalid_grant, and the session is ended") {
+            val (entity, partyId) = seedMember()
+            val other = seed(Triggers.OFF) { insertEntityIdentity("Another Entity") }
+            val session = login(other.entityId)
+            val app = testApp()
+
+            val response = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId, session = session)
+
+            response.status shouldBe HttpStatusCode.BadRequest
+            response.json().oauthError() shouldBe ("invalid_grant" to "the session does not match the access token")
+            response.unsetCookies() shouldBe setOf(ACCESS_COOKIE, "__Host-flex_session")
+            sessions.find(session).shouldBeLeft()
+            app.stop()
+        }
+
+        test("an access token that has expired returns 401 invalid_token, so that the portal can refresh") {
+            val app = testApp()
+            val expired = makeJwt(role = "flex_entity", partyId = 0, scope = "manage:auth", ttlSeconds = -60)
+
+            val response = app.assume(expired, partyId = 1)
+
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.json().oauthError() shouldBe ("invalid_token" to "token expired")
+            response.headers[HttpHeaders.WWWAuthenticate] shouldContain "invalid_token"
+            app.stop()
+        }
+    }
+
     context("unassume") {
 
         test("a party session goes back to the entity, with the default scopes") {
             val (entity, partyId) = seedMember()
             val app = testApp()
-            val partyCookie = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId).sessionCookie().value
+            val session = login(entity.entityId)
+            val partyCookie = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId, session = session).accessCookie().value
 
-            val response = app.unassume(partyCookie)
+            val response = app.unassume(partyCookie, session = session)
 
             response.status shouldBe HttpStatusCode.OK
             val body = response.json()
             body.keys shouldBe setOf("entity_id", "entity_name", "exp", "role")
             body["entity_id"]?.jsonPrimitive?.int shouldBe entity.entityId.toInt()
             body["role"]?.jsonPrimitive?.content shouldBe "flex_entity"
-            val token = AccessToken.parse(response.sessionCookie().value, TEST_JWT_SECRET).shouldBeRight()
+            val token = AccessToken.parse(response.accessCookie().value, TEST_JWT_SECRET).shouldBeRight()
             token.partyId shouldBe 0
             token.role shouldBe "flex_entity"
             token.externalId shouldBe entity.principal.eid
             token.scope shouldBe DefaultEntityScopes
             token.expiryUnixSeconds shouldBe body["exp"]?.jsonPrimitive?.int?.toLong()
+            response.accessCookie().maxAge?.shouldBeInRange(43_190..43_200)
             app.stop()
         }
 
-        test("a missing session cookie returns 400 invalid_request") {
+        test("a missing access cookie returns 400 invalid_request") {
             val app = testApp()
 
             val response = app.unassume(cookie = null, bearer = makeJwt(scope = "manage:auth"))
 
             response.status shouldBe HttpStatusCode.BadRequest
-            response.json().oauthError() shouldBe ("invalid_request" to "missing session cookie")
+            response.json().oauthError() shouldBe ("invalid_request" to "missing access cookie")
             app.stop()
         }
 
@@ -291,7 +364,7 @@ class AssumeTest : FunSpec({
             val response = app.unassume(entityCookie(1, "eid"))
 
             response.status shouldBe HttpStatusCode.BadRequest
-            response.json().oauthError() shouldBe ("invalid_request" to "session cookie is already a bare entity")
+            response.json().oauthError() shouldBe ("invalid_request" to "access cookie is already a bare entity")
             app.stop()
         }
 
@@ -310,7 +383,7 @@ class AssumeTest : FunSpec({
                 partyId = partyId.toInt(),
                 role = assumed.role,
                 scope = assumed.partyScopes(),
-                expiryUnixSeconds = AccessToken.newExpiryUnixSeconds(),
+                expiryUnixSeconds = AccessToken.newExpiryUnixSeconds(SESSION_TTL_SECONDS),
             ).sign(TEST_JWT_SECRET)
             val app = testApp()
 
@@ -336,7 +409,7 @@ class AssumeTest : FunSpec({
                 partyId = partyId.toInt(),
                 role = assumed.role,
                 scope = assumed.partyScopes(),
-                expiryUnixSeconds = AccessToken.newExpiryUnixSeconds(),
+                expiryUnixSeconds = AccessToken.newExpiryUnixSeconds(SESSION_TTL_SECONDS),
             ).sign(TEST_JWT_SECRET)
             seed(Triggers.OFF) { deleteEntityClient(client.id) }
             val app = testApp()
@@ -355,6 +428,48 @@ class AssumeTest : FunSpec({
 
             response.status shouldBe HttpStatusCode.InternalServerError
             response.json().oauthError() shouldBe ("server_error" to "could not get entity identity")
+            app.stop()
+        }
+    }
+
+    context("unassume and the session") {
+
+        test("without a session cookie returns 400 invalid_request and issues no cookie") {
+            val (entity, partyId) = seedMember()
+            val app = testApp()
+            val session = login(entity.entityId)
+            val partyCookie = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId, session = session).accessCookie().value
+
+            val response = app.unassume(partyCookie)
+
+            response.status shouldBe HttpStatusCode.BadRequest
+            response.json().oauthError() shouldBe ("invalid_request" to "missing session cookie")
+            app.stop()
+        }
+
+        test("a session that has ended returns 400 invalid_grant and unsets both cookies") {
+            val (entity, partyId) = seedMember()
+            val app = testApp()
+            val session = login(entity.entityId)
+            val partyCookie = app.assume(entityCookie(entity.entityId, entity.principal.eid), partyId, session = session).accessCookie().value
+            sessions.revoke(session).shouldBeRight()
+
+            val response = app.unassume(partyCookie, session = session)
+
+            response.status shouldBe HttpStatusCode.BadRequest
+            response.json().oauthError() shouldBe ("invalid_grant" to "the session has ended")
+            response.unsetCookies() shouldBe setOf(ACCESS_COOKIE, "__Host-flex_session")
+            app.stop()
+        }
+
+        test("an access token that has expired returns 401 invalid_token, so that the portal can refresh") {
+            val app = testApp()
+            val expired = makeJwt(role = "flex_service_provider", partyId = 1, scope = "manage:auth", ttlSeconds = -60)
+
+            val response = app.unassume(expired)
+
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.json().oauthError() shouldBe ("invalid_token" to "token expired")
             app.stop()
         }
     }
@@ -379,8 +494,8 @@ private fun testApp(): TestApplication =
                 modules(
                     module {
                         val config = AuthConfig(TEST_JWT_SECRET)
-                        single { AssumeHandler(config, repository) }
-                        single { UnassumeHandler(config, repository) }
+                        single { AssumeHandler(config, repository, sessions) }
+                        single { UnassumeHandler(config, repository, sessions) }
                     },
                 )
             }
@@ -414,29 +529,38 @@ private suspend fun TestApplication.assume(
     cookie: String?,
     partyId: Any?,
     bearer: String? = null,
+    session: SessionToken? = null,
 ): HttpResponse =
     client.submitForm(
         "/auth/v1/assume",
         Parameters.build { partyId?.let { append("party_id", it.toString()) } },
     ) {
-        cookie?.let { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$it") }
+        cookies(cookie, session)?.let { header(HttpHeaders.Cookie, it) }
         bearer?.let { header(HttpHeaders.Authorization, "Bearer $it") }
     }
 
+/** The `Cookie` header with the access token and the session token, if any. */
+private fun cookies(access: String?, session: SessionToken?): String? =
+    listOfNotNull(access?.let { "$ACCESS_COOKIE=$it" }, session?.let { "__Host-flex_session=${it.value}" })
+        .joinToString("; ")
+        .ifEmpty { null }
+
 /** Posts the form as a chunked request: there is no `Content-Length` header. */
-private suspend fun TestApplication.assumeChunked(cookie: String, form: String): HttpResponse =
+private suspend fun TestApplication.assumeChunked(cookie: String, form: String, session: SessionToken? = null): HttpResponse =
     client.post("/auth/v1/assume") {
-        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$cookie")
+        header(HttpHeaders.Cookie, cookies(cookie, session)!!)
         setBody(ChannelWriterContent({ writeStringUtf8(form) }, ContentType.Application.FormUrlEncoded))
     }
 
-private suspend fun TestApplication.unassume(cookie: String?, bearer: String? = null): HttpResponse =
+private suspend fun TestApplication.unassume(cookie: String?, bearer: String? = null, session: SessionToken? = null): HttpResponse =
     client.delete("/auth/v1/assume") {
-        cookie?.let { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$it") }
+        cookies(cookie, session)?.let { header(HttpHeaders.Cookie, it) }
         bearer?.let { header(HttpHeaders.Authorization, "Bearer $it") }
     }
 
-private fun HttpResponse.sessionCookie() = setCookie().first { it.name == SESSION_COOKIE }
+private fun HttpResponse.accessCookie() = setCookie().first { it.name == ACCESS_COOKIE }
+
+private fun HttpResponse.unsetCookies(): Set<String> = setCookie().filter { it.maxAge == 0 }.map { it.name }.toSet()
 
 private suspend fun HttpResponse.json(): JsonObject = Json.parseToJsonElement(bodyAsText()).jsonObject
 
