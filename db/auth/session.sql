@@ -48,6 +48,7 @@ $$;
 UPDATE partman.part_config
 SET
     premake = 7,
+    infinite_time_partitions = true,
     retention = '1 day',
     retention_keep_table = false
 WHERE parent_table = 'auth.token';
