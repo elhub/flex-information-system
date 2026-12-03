@@ -3,7 +3,9 @@ package no.elhub.flex.auth.session
 import io.kotest.assertions.arrow.core.shouldBeLeft
 import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.longs.shouldBeInRange
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -34,6 +36,8 @@ import no.elhub.flex.auth.db.AuthRepositoryImpl
 import no.elhub.flex.auth.db.SessionRepositoryImpl
 import no.elhub.flex.auth.plugin.configureAuthentication
 import no.elhub.flex.auth.scope.DefaultEntityScopes
+import no.elhub.flex.auth.scope.Scope
+import no.elhub.flex.auth.scope.ScopeVerb
 import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.config.Tracing
@@ -163,6 +167,69 @@ class RefreshTest : FunSpec({
             body["role"]?.jsonPrimitive?.content shouldBe "flex_service_provider"
             val token = AccessToken.parse(response.setCookieValue(ACCESS_COOKIE)!!, TEST_JWT_SECRET).shouldBeRight()
             token.copy(expiryUnixSeconds = 0) shouldBe partyToken.copy(expiryUnixSeconds = 0)
+            app.stop()
+        }
+
+        test("an owner of the party refreshes with the scopes of an owner, without being a member") {
+            val owner = seedOwner()
+            val session = login(owner.entity.entityId)
+            val partyToken = partyToken(owner)
+            val app = testApp()
+
+            val response = app.refresh(partyToken.sign(TEST_JWT_SECRET), session)
+
+            response.status shouldBe HttpStatusCode.OK
+            val token = AccessToken.parse(response.setCookieValue(ACCESS_COOKIE)!!, TEST_JWT_SECRET).shouldBeRight()
+            token.partyId shouldBe owner.partyId.toInt()
+            token.scope shouldBe listOf(Scope(ScopeVerb.Manage, "auth"), Scope(ScopeVerb.Manage, "data"))
+            app.stop()
+        }
+
+        test("an owner that is also a member gets the scopes of the membership, like when assuming the party") {
+            val owner = seedOwner()
+            val membershipId = seed(Triggers.OFF) { insertPartyMembership(owner.partyId, owner.entity.entityId, listOf("manage:auth", "manage:data")) }
+            val session = login(owner.entity.entityId)
+            val partyToken = partyToken(owner)
+            seed(Triggers.OFF) { updatePartyMembershipScopes(membershipId, listOf("manage:auth", "read:data")) }
+            val app = testApp()
+
+            val response = app.refresh(partyToken.sign(TEST_JWT_SECRET), session)
+
+            response.status shouldBe HttpStatusCode.OK
+            val token = AccessToken.parse(response.setCookieValue(ACCESS_COOKIE)!!, TEST_JWT_SECRET).shouldBeRight()
+            token.scope shouldBe listOf(Scope(ScopeVerb.Manage, "auth"), Scope(ScopeVerb.Read, "data"))
+            app.stop()
+        }
+
+        test("the scopes of the new access token follow the membership when it was reduced") {
+            val member = seedMember(listOf("manage:auth", "manage:data"))
+            val session = login(member.entity.entityId)
+            val partyToken = partyToken(member)
+            partyToken.scope shouldContain Scope(ScopeVerb.Manage, "data")
+            member.changeScopes(listOf("manage:auth", "read:data"))
+            val app = testApp()
+
+            val response = app.refresh(partyToken.sign(TEST_JWT_SECRET), session)
+
+            response.status shouldBe HttpStatusCode.OK
+            val token = AccessToken.parse(response.setCookieValue(ACCESS_COOKIE)!!, TEST_JWT_SECRET).shouldBeRight()
+            token.scope shouldBe listOf(Scope(ScopeVerb.Manage, "auth"), Scope(ScopeVerb.Read, "data"))
+            token.scope shouldNotContain Scope(ScopeVerb.Manage, "data")
+            app.stop()
+        }
+
+        test("a membership that got wider scopes does not widen the session") {
+            val member = seedMember(listOf("manage:auth"))
+            val session = login(member.entity.entityId)
+            val partyToken = partyToken(member)
+            member.changeScopes(listOf("manage:auth", "manage:data"))
+            val app = testApp()
+
+            val response = app.refresh(partyToken.sign(TEST_JWT_SECRET), session)
+
+            response.status shouldBe HttpStatusCode.OK
+            val token = AccessToken.parse(response.setCookieValue(ACCESS_COOKIE)!!, TEST_JWT_SECRET).shouldBeRight()
+            token.scope shouldBe listOf(Scope(ScopeVerb.Manage, "auth"))
             app.stop()
         }
 
@@ -310,6 +377,37 @@ class RefreshTest : FunSpec({
             app.stop()
         }
 
+        test("a membership that no longer covers any scope of the session ends the session, and no new token is issued") {
+            val member = seedMember(listOf("manage:auth", "manage:data"))
+            val session = login(member.entity.entityId)
+            val partyToken = partyToken(member)
+            member.changeScopes(listOf("read:grid"))
+            val app = testApp()
+
+            val response = app.refresh(partyToken.sign(TEST_JWT_SECRET), session)
+
+            response.shouldFailWith(HttpStatusCode.BadRequest, "invalid_grant", "the party cannot be assumed any longer")
+            response.shouldUnsetBothCookies()
+            sessions.find(session).shouldBeLeft()
+            app.stop()
+        }
+
+        test("a party that the entity no longer owns ends the session, when it is not a member either") {
+            val owner = seedOwner()
+            val session = login(owner.entity.entityId)
+            val partyToken = partyToken(owner)
+            val newOwner = seed(Triggers.OFF) { insertEntityIdentity("New Owner") }
+            seed(Triggers.OFF) { changePartyOwner(owner.partyId, newOwner.entityId) }
+            val app = testApp()
+
+            val response = app.refresh(partyToken.sign(TEST_JWT_SECRET), session)
+
+            response.shouldFailWith(HttpStatusCode.BadRequest, "invalid_grant", "the party cannot be assumed any longer")
+            response.shouldUnsetBothCookies()
+            sessions.find(session).shouldBeLeft()
+            app.stop()
+        }
+
         test("a party that the entity can no longer assume ends the session, and no new token is issued") {
             val member = seedMember()
             val session = login(member.entity.entityId)
@@ -406,12 +504,22 @@ private suspend fun loginEntity(sessionFor: Duration = 12.hours): Login {
 
 private class Member(val entity: SeededEntity, val partyId: Long, val membershipId: Long)
 
-private fun seedMember(): Member =
+private fun seedMember(scopes: List<String> = listOf("manage:auth")): Member =
     seed(Triggers.OFF) {
         val entity = insertEntityIdentity("Refresh Member")
         val partyId = insertServiceProvider("Refresh SP")
-        Member(entity, partyId, insertPartyMembership(partyId, entity.entityId))
+        Member(entity, partyId, insertPartyMembership(partyId, entity.entityId, scopes))
     }
+
+/** An entity that owns a system operator, without being a member of it. */
+private fun seedOwner(): Member =
+    seed(Triggers.OFF) {
+        val so = insertSystemOperator("Refresh Owned SO")
+        Member(insertIdentityOf(so.entityId), so.partyId, membershipId = -1)
+    }
+
+private fun Member.changeScopes(scopes: List<String>) =
+    seed(Triggers.OFF) { updatePartyMembershipScopes(membershipId, scopes) }
 
 /** The access token of the member that has assumed the party. */
 private suspend fun partyToken(member: Member): AccessToken {

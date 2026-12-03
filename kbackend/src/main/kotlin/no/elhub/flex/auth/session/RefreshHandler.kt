@@ -16,6 +16,8 @@ import no.elhub.flex.auth.model.UserInfo
 import no.elhub.flex.auth.model.dto.generated.models.FlexRole
 import no.elhub.flex.auth.model.dto.generated.models.SessionResponse
 import no.elhub.flex.auth.plugin.ACCESS_COOKIE_NAME
+import no.elhub.flex.auth.scope.Scope
+import no.elhub.flex.auth.scope.intersection
 import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.NoMatchError
@@ -61,7 +63,7 @@ class RefreshHandler(
             val old = AccessToken.parse(cookie, config.jwtSecret, acceptExpiredForSeconds = config.sessionSeconds)
                 .getOrElse { endSession(call, OAuthError("invalid_grant", "invalid access token")) }
 
-            // what the new access token will copy from the old one must still be true
+            // what the new access token will copy from the old one must still be true/adjusted
             val info = checkIdentity(call, old)
 
             val result = sessionService.refresh(current)
@@ -111,7 +113,7 @@ class RefreshHandler(
                 AccessToken.newExpiryUnixSeconds(config.portalTokenSeconds),
                 refreshed.session.expiresAt.epochSeconds
             )
-            val new = old.copy(expiryUnixSeconds = expiry)
+            val new = old.copy(expiryUnixSeconds = expiry, scope = info.scope)
 
             call.setSessionCookie(refreshed.token, refreshed.session.secondsLeft())
             call.setAccessCookie(new.sign(config.jwtSecret), refreshed.session.secondsLeft())
@@ -130,8 +132,12 @@ class RefreshHandler(
      * Checks in the database that the identity of the [token] still exists, and that the entity can still assume
      * the party of the token. Ends the session otherwise: the new token copies the claims of the old one, so a
      * party that the entity has lost would else stay usable until the session ends.
+     *
+     * The scopes of the new token are those of the old one, limited to what the membership of the entity allows now,
+     * like when the party is assumed. They never grow: a membership that got wider scopes does not widen the
+     * session. A membership that no longer covers any of them ends the session.
      */
-    private suspend fun Raise<AppError>.checkIdentity(call: ApplicationCall, token: AccessToken): UserInfo {
+    private suspend fun Raise<AppError>.checkIdentity(call: ApplicationCall, token: AccessToken): CheckedIdentity {
         val info = with(FlexPrincipal(token.role, token.externalId)) { repository.currentUserInfo() }
             .getOrElse { e ->
                 logger.warn { "could not get the identity while refreshing: ${e.message}" }
@@ -141,24 +147,28 @@ class RefreshHandler(
                 raise(serverError("could not read the identity"))
             }
 
-        if (token.partyId != 0) {
-            // the principal is of the entity, whichever party the identity is of
-            with(FlexPrincipal("flex_entity", token.externalId)) {
-                repository.assumeParty(token.partyId.toLong())
-            }
-                .getOrElse { e ->
-                    logger.info { "the entity cannot assume the party any longer after refresh: ${e.message}" }
-                    if (e is NoMatchError) {
-                        endSession(
-                            call,
-                            OAuthError("invalid_grant", "the party cannot be assumed any longer")
-                        )
-                    }
-                    raise(serverError("could not check the party"))
+        // an entity without a party has the scopes it was given at login, which no membership changes
+        if (token.partyId == 0) return CheckedIdentity(info, token.scope)
+
+        // the principal is of the entity, whichever party the identity is of
+        val assumed = with(FlexPrincipal("flex_entity", token.externalId)) {
+            repository.assumeParty(token.partyId.toLong())
+        }
+            .getOrElse { e ->
+                logger.info { "the entity cannot assume the party any longer after refresh: ${e.message}" }
+                if (e is NoMatchError) {
+                    endSession(call, OAuthError("invalid_grant", "the party cannot be assumed any longer"))
                 }
+                raise(serverError("could not check the party"))
+            }
+
+        val scope = token.scope.intersection(assumed.partyScopes())
+        if (scope.isEmpty()) {
+            logger.info { "the membership of the entity does not cover any scope of the session after refresh" }
+            endSession(call, OAuthError("invalid_grant", "the party cannot be assumed any longer"))
         }
 
-        return info
+        return CheckedIdentity(info, scope)
     }
 
     /** Ends the session of the request and unsets the cookies, then fails with [error]. */
@@ -166,6 +176,12 @@ class RefreshHandler(
         call.terminateSession(sessionService)
         raise(error)
     }
+}
+
+/** The identity of a refreshed session, and the scopes that its new access token gets. */
+private class CheckedIdentity(info: UserInfo, val scope: List<Scope>) {
+    val entityName: String = info.entityName
+    val partyName: String? = info.partyName
 }
 
 private fun serverError(description: String) =

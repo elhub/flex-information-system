@@ -62,7 +62,8 @@ else session token is valid
     AUTH -> DB: Mark token as used and insert a\nnew token in the session (same expires_at)
     DB --> AUTH
     note over AUTH
-        Issue a new access token with the same party and scope.
+        Issue a new access token with the same party, and the
+        scopes limited to the current ones of the membership.
         Its lifetime is the remaining session lifetime.
     end note
     AUTH --> PORTAL: HTTP 200\nSet <:cookie:> __Host-flex_session (new)\nSet <:cookie:> __Host-flex_access (new)

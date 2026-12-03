@@ -75,6 +75,16 @@ it keeps being sent to the refresh endpoint to give information about the token
 that must be refreshed. This information can be trusted even though the token
 has expired, since it is signed.
 
+The new access token keeps the entity, the assumed party and the role of the old
+one, but its scopes are not just copied: they are limited, like when the party
+is assumed, to what the membership of the entity allows at the time of the
+refresh. A membership whose scopes were reduced (for instance from `manage:data`
+to `read:data`) therefore reduces the session at its next refresh, within
+minutes. The scopes never grow: a membership that got wider scopes does not
+widen the session, the user has to assume the party again. If the entity can no
+longer assume the party, or if its membership covers none of the scopes of the
+session, the session ends.
+
 #### Session lifecycle
 
 Access tokens contain information that can be used directly, whereas opaque

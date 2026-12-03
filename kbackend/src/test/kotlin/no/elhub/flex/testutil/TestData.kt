@@ -1387,6 +1387,15 @@ class SeedScope(private val conn: Connection) {
             scopes.joinToString(",", "{", "}"),
         )
 
+    /** Gives the party to another entity, so that the former owner can no longer assume it (unless it is a member). */
+    fun changePartyOwner(partyId: Long, newOwnerEntityId: Long) {
+        conn.prepareStatement("UPDATE flex.party SET entity_id = ? WHERE id = ?").use { stmt ->
+            stmt.setLong(1, newOwnerEntityId)
+            stmt.setLong(2, partyId)
+            stmt.executeUpdate()
+        }
+    }
+
     /** Removes the membership, so that the entity can no longer assume the party (unless it owns it). */
     fun deletePartyMembership(membershipId: Long) {
         conn.prepareStatement("DELETE FROM flex.party_membership WHERE id = ?").use { stmt ->
