@@ -409,3 +409,11 @@ databaseChangeLog:
         - sql: GRANT SELECT ON ALL TABLES IN SCHEMA flex TO flex_operation_readonly
         - sql: GRANT SELECT, UPDATE ON ALL TABLES IN SCHEMA flex TO flex_operation_update
         - sql: GRANT SELECT, UPDATE, INSERT, DELETE ON ALL TABLES IN SCHEMA flex TO flex_operation_readwrite
+
+  - changeSet:
+      id: flex-party-new-to-active
+      author: flex
+      runOnChange: false
+      changes:
+        - sql: SELECT public.disable_triggers()
+        - sql: UPDATE flex.party SET status = 'active' WHERE status = 'new' AND type = 'organisation' AND business_id_type in ('gln', 'org')
