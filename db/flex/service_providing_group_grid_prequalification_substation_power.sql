@@ -41,20 +41,94 @@ WITH (security_invoker = true) AS (
         GROUP BY gp.id, gp.impacted_system_operator_id, apgl.name
     ),
 
-    -- Compute the historical snapshot per approval before joining current memberships.
-    -- Using existing spg_cu_snapshot function to find which CUs has changed since prequalified_at
-    approval_snapshot AS MATERIALIZED (
+    -- The approvals to take a historical snapshot for.
+    approved_gp AS (
         SELECT
             gp.service_providing_group_id AS spg_id,
             gp.impacted_system_operator_id AS so_id,
-            snapshot.controllable_unit_id AS cu_id
+            gp.prequalified_at AS at,
+            -- a PSO is responsible for the whole group, see spg_cu_snapshot
+            EXISTS (
+                SELECT 1
+                FROM flex.service_providing_group_product_application AS spgpa
+                WHERE spgpa.service_providing_group_id
+                    = gp.service_providing_group_id
+                    AND spgpa.procuring_system_operator_id
+                    = gp.impacted_system_operator_id
+            ) AS is_pso
         FROM flex.service_providing_group_grid_prequalification AS gp
-            CROSS JOIN LATERAL flex.spg_cu_snapshot(
-                gp.service_providing_group_id,
-                gp.impacted_system_operator_id,
-                gp.prequalified_at
-            ) AS snapshot
         WHERE gp.status IN ('approved', 'conditionally_approved')
+    ),
+
+    -- The CUs in the SPG as known and valid at prequalified_at.
+    snapshot_member AS (
+        SELECT
+            a.spg_id,
+            a.so_id,
+            a.at,
+            a.is_pso,
+            m.controllable_unit_id AS cu_id
+        FROM approved_gp AS a
+            INNER JOIN flex.service_providing_group_membership AS m
+                ON m.service_providing_group_id = a.spg_id
+                    AND m.record_time_range @> a.at
+                    AND m.valid_time_range @> a.at
+        UNION
+        SELECT
+            a.spg_id,
+            a.so_id,
+            a.at,
+            a.is_pso,
+            mh.controllable_unit_id AS cu_id
+        FROM approved_gp AS a
+            INNER JOIN flex.service_providing_group_membership_history AS mh
+                ON mh.service_providing_group_id = a.spg_id
+                    AND mh.record_time_range @> a.at
+                    AND mh.valid_time_range @> a.at
+    ),
+
+    -- The CU as known at prequalified_at, limited to the CUs the SO is CSO of
+    -- (or all CUs if the SO is PSO).
+    snapshot_cu AS (
+        SELECT
+            sm.spg_id,
+            sm.so_id,
+            sm.cu_id,
+            sm.is_pso,
+            c.accounting_point_id
+        FROM snapshot_member AS sm
+            INNER JOIN flex.controllable_unit AS c
+                ON sm.cu_id = c.id AND c.record_time_range @> sm.at
+        UNION ALL
+        SELECT
+            sm.spg_id,
+            sm.so_id,
+            sm.cu_id,
+            sm.is_pso,
+            ch.accounting_point_id
+        FROM snapshot_member AS sm
+            INNER JOIN flex.controllable_unit_history AS ch
+                ON sm.cu_id = ch.id AND ch.record_time_range @> sm.at
+    ),
+
+    -- Compute the historical snapshot per approval before joining current memberships.
+    -- This is the set based equivalent of calling flex.spg_cu_snapshot for each
+    -- approval, which is very slow because RLS is evaluated in every call.
+    -- Keep the two in sync.
+    approval_snapshot AS MATERIALIZED (
+        SELECT DISTINCT
+            sc.spg_id,
+            sc.so_id,
+            sc.cu_id
+        FROM snapshot_cu AS sc
+        WHERE sc.is_pso
+            OR EXISTS (
+                SELECT 1
+                FROM flex.accounting_point_system_operator AS ap_so
+                WHERE ap_so.accounting_point_id = sc.accounting_point_id
+                    AND ap_so.system_operator_id = sc.so_id
+                    AND ap_so.valid_time_range @> current_timestamp
+            )
     ),
 
     -- Check membership in the same SPG before counting a CU only once per SO.
@@ -70,7 +144,9 @@ WITH (security_invoker = true) AS (
     -- The total per SO and substation. The DISTINCT above means a CU in several
     -- approved SPGs is counted once. Only the CUs the SO is CSO of are counted,
     -- so no SO can see the power of another SO's CUs.
-    total_approved AS (
+    -- MATERIALIZED: otherwise the planner (which expects a single row) runs
+    -- the whole aggregation again for every row in current_power_by_station
+    total_approved AS MATERIALIZED (
         SELECT
             approved_cu.so_id,
             apgl.name AS substation_name,
