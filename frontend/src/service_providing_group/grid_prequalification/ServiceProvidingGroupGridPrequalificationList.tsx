@@ -148,7 +148,7 @@ export const ServiceProvidingGroupGridPrequalificationList = () => {
       filters={filters}
       actions={actions}
       rowLink={(pq) =>
-        `/service_providing_group/${pq.service_providing_group_id}/grid_prequalification/${pq.id}/show`
+        `/service_providing_group_grid_prequalification/${pq.id}/show`
       }
     />
   );

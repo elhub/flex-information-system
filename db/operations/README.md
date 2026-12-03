@@ -3,9 +3,5 @@
 The `operations` is where we provide operational monitoring and observability
 functionality for the Flex Information System.
 
-## Metrics
-
-The metrics view is a way to expose operational metrics from the database. It is
-intended to be scraped by Prometheus at some point, and therefore looks a bit
-like the [Prometheus exposition
-format](https://prometheus.io/docs/instrumenting/exposition_formats/).
+There is nothing in the schema at the moment. The former metrics view, which
+was based on the `processed` flag of the events, has been dropped.

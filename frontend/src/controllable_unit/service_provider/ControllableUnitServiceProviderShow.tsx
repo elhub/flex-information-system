@@ -30,9 +30,7 @@ const EditButton = () => {
       icon={IconPencil}
       onClick={(e: React.MouseEvent) => {
         e.stopPropagation();
-        navigate(
-          `/controllable_unit/${record.controllable_unit_id}/service_provider/${record.id}`,
-        );
+        navigate(`/controllable_unit_service_provider/${record.id}/edit`);
       }}
     >
       Edit
@@ -46,12 +44,6 @@ const HistoryButton = () => {
   const navigate = useNavigate();
 
   if (!record || record.id == null) return null;
-
-  const filter =
-    `?filter=` +
-    encodeURIComponent(
-      `{ "controllable_unit_service_provider_id": ${record.id} }`,
-    );
 
   return (
     <Button
@@ -67,7 +59,7 @@ const HistoryButton = () => {
       onClick={(e: React.MouseEvent) => {
         e.stopPropagation();
         navigate(
-          `/controllable_unit/${record.controllable_unit_id}/service_provider_history${filter}`,
+          `/controllable_unit_service_provider_history?controllable_unit_service_provider_id=${record.id}`,
         );
       }}
     >

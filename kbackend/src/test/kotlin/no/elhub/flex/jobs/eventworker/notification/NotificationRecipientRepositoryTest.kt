@@ -1,4 +1,4 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.notification
 
 import io.kotest.assertions.arrow.core.shouldBeRight
 import io.kotest.assertions.withClue
@@ -6,6 +6,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import no.elhub.flex.PostgresTestContainer
+import no.elhub.flex.jobs.eventworker.consumer.Event
 import no.elhub.flex.shared.auth.FlexPrincipal
 import java.time.OffsetDateTime
 
@@ -26,7 +27,7 @@ class NotificationRecipientRepositoryTest : FunSpec({
         PostgresTestContainer.database // makes sure the database is ready
 
         val types = RecipientQueries.eventTypes
-        types shouldHaveSize 50
+        types shouldHaveSize 52
 
         types.forEach { type ->
             listOf(null, 2L).forEach { subjectId ->

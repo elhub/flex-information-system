@@ -124,6 +124,16 @@ kbackend:
     cd kbackend
     ./gradlew run --args="-port=7002"
 
+# start the event worker in dev mode (events are read after a 30 second delay)
+eventworker:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    docker compose stop kbackend-event-worker || true
+    set -a; source ./local/kbackend/dev.env; set +a
+    cd kbackend
+    # PORT is for the health server of the job, 8080 is used by the frontend
+    JOB=event-worker PORT=7003 ./gradlew run
+
 # start frontend in dev mode
 frontend:
     #!/usr/bin/env bash

@@ -71,6 +71,7 @@ export const SpgpaShowTabs = ({
       </Tabs.Panel>
       <Tabs.Panel value="controllable_units">
         <SpgpaControllableUnitsTable
+          spgName={spg?.name}
           spgId={spgId}
           spgpa={spgpa}
           powerScale={powerScale}

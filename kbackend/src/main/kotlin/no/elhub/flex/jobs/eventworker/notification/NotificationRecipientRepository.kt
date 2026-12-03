@@ -1,8 +1,9 @@
-package no.elhub.flex.jobs.eventworker
+package no.elhub.flex.jobs.eventworker.notification
 
 import arrow.core.Either
 import arrow.core.raise.either
 import io.github.oshai.kotlinlogging.KotlinLogging
+import no.elhub.flex.jobs.eventworker.consumer.Event
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.DatabaseError
 import no.elhub.flex.shared.db.FlexTransaction.flexTransaction
@@ -41,6 +42,7 @@ class NotificationRecipientRepositoryImpl : NotificationRecipientRepository {
                             "recorded_at" to event.recordedAt,
                             "ap_id" to event.sourceId,
                             "cu_id" to event.subjectId,
+                            "source_id" to event.sourceId,
                         )
                         conn.prepareNamed(sql, params)
                             .query { rs -> rs.getLong(1).takeUnless { rs.wasNull() } }

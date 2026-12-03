@@ -1418,6 +1418,17 @@ class SeedScope(private val conn: Connection) {
             }
         }
 
+    /** Executes an arbitrary update statement with positional parameters. */
+    fun execute(sql: String, vararg params: Any?) {
+        conn.prepareStatement(sql).use { stmt ->
+            params.forEachIndexed { i, p -> stmt.setObject(i + 1, p) }
+            stmt.executeUpdate()
+        }
+    }
+
+    /** Returns the ID of the identity with the given `eid`. */
+    fun identityId(eid: String): Long = queryLong("SELECT id FROM flex.identity WHERE eid::text = ?", eid)
+
     private fun queryLong(sql: String, vararg params: Any?): Long =
         conn.prepareStatement(sql).use { stmt ->
             params.forEachIndexed { i, p -> stmt.setObject(i + 1, p) }

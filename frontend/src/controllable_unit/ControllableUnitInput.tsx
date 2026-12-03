@@ -1,10 +1,6 @@
 import { Form, useRecordContext } from "ra-core";
 import { ControllableUnit } from "../generated-client";
-import useLocationState from "../hooks/useLocationState";
-import {
-  zControllableUnit,
-  zControllableUnitCreateRequest,
-} from "../generated-client/zod.gen";
+import { zControllableUnitCreateRequest } from "../generated-client/zod.gen";
 import { getFields, unTypedZodResolver } from "../zod";
 import { useCreateOrUpdate } from "../auth";
 import { FormContainer, Heading, FlexDiv } from "../components/ui";
@@ -19,18 +15,8 @@ import {
 } from "../components/EDS-ra/inputs";
 import { formatDateToMidnightISO } from "../components/datetime";
 
-export type ControllableUnitInputLocationState = {
-  controllableUnit: Partial<ControllableUnit>;
-  endUserId?: number;
-};
-
 export const ControllableUnitInput = () => {
   const createOrUpdate = useCreateOrUpdate();
-  const locationState = useLocationState<ControllableUnitInputLocationState>();
-
-  const controllableUnitOverride: Partial<ControllableUnit> = zControllableUnit
-    .partial()
-    .parse(locationState?.controllableUnit ?? {});
 
   const record = useRecordContext<ControllableUnit>();
 
@@ -44,7 +30,6 @@ export const ControllableUnitInput = () => {
   const overridenRecord = {
     ...record,
     ...(createOrUpdate === "create" ? defaultValues : {}),
-    ...controllableUnitOverride,
   } as ControllableUnit;
 
   const fields = getFields(zControllableUnitCreateRequest.shape);

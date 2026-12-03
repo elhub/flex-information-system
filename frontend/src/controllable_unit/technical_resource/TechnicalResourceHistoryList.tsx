@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../../components/EDS-ra/list";
 import {
   DateField,
@@ -6,33 +5,29 @@ import {
   ReferenceField,
   TextField,
 } from "../../components/EDS-ra/fields";
-import { TextInput } from "../../components/EDS-ra/inputs";
 import {
   zTechnicalResource,
   zTechnicalResourceHistory,
 } from "../../generated-client/zod.gen";
+import { useHistoryFilter } from "../../hooks/useHistoryFilter";
 import { getFields } from "../../zod";
 
 export const TechnicalResourceHistoryList = () => {
-  const { controllable_unit_id } = useParams();
-
+  const filter = useHistoryFilter([
+    "controllable_unit_id",
+    "technical_resource_id",
+  ]);
   const fields = getFields(zTechnicalResource.shape);
   const historyFields = getFields(zTechnicalResourceHistory.shape);
 
   return (
     <List
       resource="technical_resource_history"
-      filter={{ controllable_unit_id }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}
-      filters={[
-        <TextInput
-          key="technical_resource_id"
-          type="number"
-          {...historyFields.technical_resource_id}
-        />,
-      ]}
     >
       <Datagrid rowClick={false}>
         <TextField {...fields.id} />

@@ -1,4 +1,3 @@
-import { useParams } from "react-router-dom";
 import { Datagrid, List } from "../components/EDS-ra/list";
 import {
   DateField,
@@ -10,11 +9,11 @@ import {
   zServiceProviderProductSuspension,
   zServiceProviderProductSuspensionHistory,
 } from "../generated-client/zod.gen";
+import { useHistoryFilter } from "../hooks/useHistoryFilter";
 import { getFields } from "../zod";
 
 export const ServiceProviderProductSuspensionHistoryList = () => {
-  const { service_provider_product_suspension_id } = useParams();
-
+  const filter = useHistoryFilter(["service_provider_product_suspension_id"]);
   const fields = getFields(zServiceProviderProductSuspension.shape);
   const historyFields = getFields(
     zServiceProviderProductSuspensionHistory.shape,
@@ -23,7 +22,8 @@ export const ServiceProviderProductSuspensionHistoryList = () => {
   return (
     <List
       resource="service_provider_product_suspension_history"
-      filter={{ service_provider_product_suspension_id }}
+      filter={filter}
+      disableSyncWithLocation
       perPage={25}
       sort={{ field: "recorded_at", order: "DESC" }}
       empty={false}

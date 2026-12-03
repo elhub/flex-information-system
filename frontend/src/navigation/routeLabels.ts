@@ -3,6 +3,12 @@ type RouteLabel = {
   label: (match: RegExpMatchArray) => string;
 };
 
+// "controllable_unit_service_provider" -> "Controllable unit service provider"
+const historyLabel = (resource: string) => {
+  const words = resource.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 const ROUTE_LABELS: RouteLabel[] = [
   { pattern: /^\/$/, label: () => "Dashboard" },
   // Top-level show pages
@@ -31,91 +37,51 @@ const ROUTE_LABELS: RouteLabel[] = [
     pattern: /^\/product_type\/(\d+)\/show$/,
     label: (m) => `Product type ${m[1]}`,
   },
-  // Nested under controllable_unit
+  // Child resources (flat URLs)
   {
-    pattern: /^\/controllable_unit\/\d+\/suspension\/(\d+)\/show$/,
+    pattern: /^\/controllable_unit_suspension\/(\d+)\/show$/,
     label: (m) => `Suspension ${m[1]}`,
   },
   {
-    pattern: /^\/controllable_unit\/\d+\/service_provider\/(\d+)\/show$/,
+    pattern: /^\/controllable_unit_service_provider\/(\d+)\/show$/,
     label: (m) => `Service provider ${m[1]}`,
   },
   {
-    pattern: /^\/controllable_unit\/\d+\/technical_resource\/(\d+)\/show$/,
+    pattern: /^\/technical_resource\/(\d+)\/show$/,
     label: (m) => `Technical resource ${m[1]}`,
   },
   {
-    pattern: /^\/controllable_unit\/\d+\/suspension_history\/(\d+)\/show$/,
-    label: (m) => `Suspension history ${m[1]}`,
-  },
-  {
-    pattern:
-      /^\/controllable_unit\/\d+\/suspension\/\d+\/comment\/(\d+)\/show$/,
-    label: (m) => `Comment ${m[1]}`,
-  },
-  {
-    pattern:
-      /^\/controllable_unit\/\d+\/service_provider_history\/(\d+)\/show$/,
-    label: (m) => `Service provider history ${m[1]}`,
-  },
-  {
-    pattern:
-      /^\/controllable_unit\/\d+\/technical_resource_history\/(\d+)\/show$/,
-    label: (m) => `Technical resource history ${m[1]}`,
-  },
-  // Nested under service_providing_group
-  {
-    pattern: /^\/service_providing_group\/\d+\/membership\/(\d+)\/show$/,
+    pattern: /^\/service_providing_group_membership\/(\d+)\/show$/,
     label: (m) => `Membership ${m[1]}`,
   },
   {
-    pattern:
-      /^\/service_providing_group\/\d+\/membership_history\/(\d+)\/show$/,
-    label: (m) => `Membership history ${m[1]}`,
-  },
-  {
-    pattern:
-      /^\/service_providing_group\/\d+\/grid_prequalification\/(\d+)\/show$/,
+    pattern: /^\/service_providing_group_grid_prequalification\/(\d+)\/show$/,
     label: (m) => `Grid prequalification ${m[1]}`,
   },
   {
-    pattern:
-      /^\/service_providing_group\/\d+\/grid_prequalification_history\/(\d+)\/show$/,
-    label: (m) => `Grid prequalification history ${m[1]}`,
-  },
-  {
-    pattern:
-      /^\/service_providing_group\/\d+\/product_application\/(\d+)\/show$/,
+    pattern: /^\/service_providing_group_product_application\/(\d+)\/show$/,
     label: (m) => `Product application ${m[1]}`,
   },
   {
-    pattern: /^\/service_providing_group\/\d+\/grid_suspension\/(\d+)\/show$/,
+    pattern: /^\/service_providing_group_grid_suspension\/(\d+)\/show$/,
     label: (m) => `Grid suspension ${m[1]}`,
   },
   {
-    pattern:
-      /^\/service_providing_group\/\d+\/grid_suspension_history\/(\d+)\/show$/,
-    label: (m) => `Grid suspension history ${m[1]}`,
+    pattern: /^\/service_providing_group_product_suspension\/(\d+)\/show$/,
+    label: (m) => `Product suspension ${m[1]}`,
   },
   {
-    pattern:
-      /^\/service_providing_group\/\d+\/grid_prequalification\/\d+\/comment\/(\d+)\/show$/,
-    label: (m) => `Comment ${m[1]}`,
-  },
-  {
-    pattern:
-      /^\/service_providing_group\/\d+\/product_application\/\d+\/comment\/(\d+)\/show$/,
-    label: (m) => `Comment ${m[1]}`,
-  },
-  {
-    pattern:
-      /^\/service_providing_group\/\d+\/grid_suspension\/\d+\/comment\/(\d+)\/show$/,
-    label: (m) => `Comment ${m[1]}`,
-  },
-  // Nested under entity
-  {
-    pattern: /^\/entity\/\d+\/client\/(\d+)\/show$/,
+    pattern: /^\/entity_client\/(\d+)\/show$/,
     label: (m) => `Client ${m[1]}`,
+  },
+  // History pages (flat URLs)
+  {
+    pattern: /^\/([a-z_]+)_history$/,
+    label: (m) => `${historyLabel(m[1])} history`,
+  },
+  {
+    pattern: /^\/([a-z_]+)_history\/(\d+)\/show$/,
+    label: (m) => `${historyLabel(m[1])} history ${m[2]}`,
   },
   // Top-level list pages (fallbacks)
   {

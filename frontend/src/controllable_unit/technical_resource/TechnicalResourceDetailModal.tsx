@@ -126,9 +126,7 @@ export const TechnicalResourceDetailModal = ({
             icon={IconPencil}
             onClick={() => {
               onClose();
-              navigate(
-                `/controllable_unit/${record.controllable_unit_id}/technical_resource/${record.id}`,
-              );
+              navigate(`/technical_resource/${record.id}/edit`);
             }}
           >
             Edit
