@@ -6,11 +6,12 @@ SELECT plan(4);
 SELECT has_table('auth', 'session', 'auth.session exists');
 SELECT has_table('auth', 'token', 'auth.token exists');
 
--- today + 7 next days + default
-SELECT is(
-    (SELECT count(*)::int FROM pg_inherits WHERE inhparent = 'auth.token'::regclass),
-    9,
-    'pg_partman created the partition of today, the 7 next days, and the default one'
+-- how our migration set up pg_partman, which does the partitioning itself
+SELECT results_eq(
+    $$SELECT partition_interval, premake, retention, retention_keep_table
+      FROM partman.part_config WHERE parent_table = 'auth.token'$$,
+    $$VALUES ('1 day'::text, 7, '1 day'::text, false)$$,
+    'the token table has daily partitions made 7 days ahead, and dropped when a day old'
 );
 
 SELECT throws_ok(

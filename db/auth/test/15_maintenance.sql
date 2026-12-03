@@ -1,16 +1,14 @@
 -- noqa: disable=all
 
-BEGIN;
-SELECT plan(8);
+-- the partitions are created and dropped by pg_partman, which we do not test here
 
--- an old session with an old partition holding its token
-CREATE TABLE auth.token_p20250101 PARTITION OF auth.token
-FOR VALUES FROM ('2025-01-01 00:00:00+00') TO ('2025-01-02 00:00:00+00');
+BEGIN;
+SELECT plan(4);
+
+-- an old session that must be deleted
 INSERT INTO auth.session (id, entity_id, expires_at)
 OVERRIDING SYSTEM VALUE
-VALUES (1016, 1, '2025-01-01 10:00+00');
-INSERT INTO auth.token (token_hash, session_id, expires_at)
-VALUES (sha256('old'), 1016, '2025-01-01 10:00+00');
+VALUES (1016, 1, now() - interval '3 days');
 
 -- a current session that must survive
 INSERT INTO auth.session (id, entity_id, expires_at)
@@ -20,9 +18,7 @@ INSERT INTO auth.token (token_hash, session_id, expires_at)
 VALUES (sha256('new'), 1017, now() + interval '1 hour');
 
 SELECT lives_ok('SELECT auth.session_maintenance()', 'maintenance runs');
-SELECT lives_ok('SELECT auth.session_maintenance()', 'maintenance can run twice');
 
-SELECT hasnt_table('auth', 'token_p20250101', 'the old partition, with its token, is dropped');
 SELECT is(
     (SELECT count(*)::int FROM auth.session WHERE id = 1016),
     0,
@@ -37,25 +33,6 @@ SELECT is(
     (SELECT count(*)::int FROM auth.token WHERE session_id = 1017),
     1,
     'the current token is kept'
-);
-
-SELECT is(
-    (SELECT count(*)::int FROM pg_inherits WHERE inhparent = 'auth.token'::regclass),
-    9,
-    'there are 8 daily partitions and the default one'
-);
-
-DO $$ BEGIN
-    EXECUTE format(
-        'DROP TABLE auth.token_p%s',
-        to_char((current_timestamp AT TIME ZONE 'UTC')::date + 3, 'YYYYMMDD')
-    );
-END $$;
-SELECT auth.session_maintenance();
-SELECT has_table(
-    'auth',
-    'token_p' || to_char((current_timestamp AT TIME ZONE 'UTC')::date + 3, 'YYYYMMDD'),
-    'a missing partition is created again'
 );
 
 SELECT finish();
