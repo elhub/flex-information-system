@@ -424,6 +424,22 @@ class RefreshTest : FunSpec({
         }
     }
 
+    context("when the session cannot be deleted") {
+
+        test("the refresh is refused as usual and the cookies are unset anyway: unlike logout, nobody can retry") {
+            val login = loginEntity()
+            // an access token that is not valid ends the session, but the session cannot be deleted
+            val app = testApp(sessionService = { sessionService(it).failingToRevoke() })
+
+            val response = app.refresh("not.a.jwt", login.session)
+
+            response.status shouldBe HttpStatusCode.BadRequest
+            response.json().oauthError() shouldBe ("invalid_grant" to "invalid access token")
+            response.setCookie().filter { it.maxAge == 0 }.map { it.name } shouldContainExactlyInAnyOrder listOf(ACCESS_COOKIE, SESSION_COOKIE)
+            app.stop()
+        }
+    }
+
     context("a session token used twice") {
 
         test("within the grace period is a concurrent refresh: retry, and nothing changes") {
@@ -534,7 +550,10 @@ private suspend fun partyToken(member: Member): AccessToken {
     )
 }
 
-private fun testApp(refreshGraceSeconds: Long = 5): TestApplication =
+private fun testApp(
+    refreshGraceSeconds: Long = 5,
+    sessionService: (AuthConfig) -> SessionService = ::sessionService,
+): TestApplication =
     TestApplication {
         application {
             install(Tracing.plugin)

@@ -43,6 +43,7 @@ import no.elhub.flex.auth.scope.DefaultEntityScopes
 import no.elhub.flex.auth.session.SessionService
 import no.elhub.flex.auth.session.SessionServiceImpl
 import no.elhub.flex.auth.session.SessionToken
+import no.elhub.flex.auth.session.failingToRevoke
 import no.elhub.flex.auth.token.AccessToken
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.auth.util.makeJwt
@@ -693,6 +694,29 @@ class OidcRoutesTest : FunSpec({
 
                 response.status shouldBe HttpStatusCode.Found
                 response.setCookies().single { it.startsWith("__Host-flex_access=") } shouldContain "Max-Age=0"
+            }
+        }
+
+        test("when the session cannot be deleted, the user is not logged out: the cookies are kept and the browser goes back to the portal") {
+            withFlow(sessions = realSessions().failingToRevoke()) { _, http ->
+                val response = http.get("/auth/v1/logout") {
+                    header(HttpHeaders.Cookie, "__Host-flex_session=${SessionToken.generate().value}; __Host-flex_access=${makeJwt(scope = "manage:auth")}")
+                }
+
+                response.status shouldBe HttpStatusCode.Found
+                response.headers[HttpHeaders.Location] shouldBe LOGOUT_FAILED_URL
+                // nothing is unset, so the user can try again
+                response.setCookies() shouldBe emptyList()
+            }
+        }
+
+        test("without a session cookie there is nothing to delete, so the user is logged out even if sessions cannot be deleted") {
+            withFlow(sessions = realSessions().failingToRevoke()) { provider, http ->
+                val response = http.get("/auth/v1/logout")
+
+                response.status shouldBe HttpStatusCode.Found
+                response.headers[HttpHeaders.Location]!! shouldStartWith "${provider.issuer}/logout?"
+                response.setCookies().single { it.startsWith("__Host-flex_session=") } shouldContain "Max-Age=0"
             }
         }
 
