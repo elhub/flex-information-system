@@ -2,17 +2,27 @@ import { useTranslate } from "ra-core";
 import { ResourceListLayout } from "../components/list/ResourceListLayout";
 import type { ListColumn, ListFilterDef } from "../components/list/types";
 import { BodyText } from "../components/ui";
+import { listEvent } from "../generated-client";
 import type { Event } from "../generated-client";
-import { toDateTimeString } from "../util";
+import { getCountAndData, toDateTimeString } from "../util";
+import { useResourceList } from "../components/list/useResourceList";
 import eventTypes, { useEventTypeLabel } from "./eventTypes";
-import { useEventList } from "./useEventList";
+
+type Query = NonNullable<Parameters<typeof listEvent>[0]>["query"];
 
 const Dash = () => <BodyText size="small">-</BodyText>;
 
 export const EventList = () => {
   const translate = useTranslate();
   const eventTypeLabel = useEventTypeLabel();
-  const { list } = useEventList();
+  const { list } = useResourceList<Event>({
+    queryKey: "event",
+    fetchPage: (query) =>
+      listEvent({
+        query: query as Query,
+        headers: { Prefer: "count=exact" },
+      }).then(getCountAndData),
+  });
 
   const filters: ListFilterDef[] = [
     {

@@ -14,11 +14,21 @@ import { Permissions } from "../../auth/permissions";
 import { usePartyOptions } from "../../hooks/partyOptions";
 import { useSpgpaDrafts } from "../../hooks/useSpgpaDrafts";
 import type { SpgpaDraft } from "../../hooks/useSpgpaDrafts";
+import { listServiceProvidingGroupProductApplication } from "../../generated-client";
 import type { ServiceProvidingGroupProductApplication } from "../../generated-client";
 import { formatScaled, KILO } from "../../utils/scales";
-import { toDateTimeString } from "../../util";
+import { getCountAndData, toDateTimeString } from "../../util";
+import { useResourceList } from "../../components/list/useResourceList";
 import { DRAFT_STATUS, spgpaStatusVariantMap } from "./spgpaStatus";
-import { useServiceProvidingGroupProductApplicationList } from "./useServiceProvidingGroupProductApplicationList";
+
+type Query = NonNullable<
+  Parameters<typeof listServiceProvidingGroupProductApplication>[0]
+>["query"];
+
+// Always inner-join the service providing group so filters on it (name,
+// service provider) drop applications that do not match.
+const EMBED =
+  "service_providing_group!(service_provider,summary),procuring_system_operator";
 
 type Row = ServiceProvidingGroupProductApplication & { __draft?: SpgpaDraft };
 
@@ -83,7 +93,15 @@ const useListWithDrafts = (
 export const ServiceProvidingGroupProductApplicationList = () => {
   const { permissions } = usePermissions<Permissions>();
   const translate = useTranslate();
-  const { list: serverList } = useServiceProvidingGroupProductApplicationList();
+  const { list: serverList } =
+    useResourceList<ServiceProvidingGroupProductApplication>({
+      queryKey: "service_providing_group_product_application",
+      fetchPage: (query) =>
+        listServiceProvidingGroupProductApplication({
+          query: { ...query, embed: EMBED } as Query,
+          headers: { Prefer: "count=exact" },
+        }).then(getCountAndData),
+    });
   const { list, deleteDraft } = useListWithDrafts(serverList);
   const serviceProviders = usePartyOptions("service_provider");
 

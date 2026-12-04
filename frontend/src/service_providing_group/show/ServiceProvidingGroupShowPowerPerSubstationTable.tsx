@@ -57,6 +57,7 @@ export const ServiceProvidingGroupShowPowerPerSubstationTable = ({
     {
       key: "maximumActivePowerSum",
       header: translate("text.table.header.aggregated_flexible_power"),
+      sortable: true,
       render: (v, row) => (
         <div className="flex items-center justify-end gap-3">
           <span>{formatPower(v as number | undefined)}</span>
@@ -105,6 +106,7 @@ export const ServiceProvidingGroupShowPowerPerSubstationTable = ({
       data={data ?? []}
       columns={columns}
       className="w-full"
+      defaultSort={{ orderBy: "maximumActivePowerSum", direction: "ascending" }}
     />
   );
 };
