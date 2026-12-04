@@ -2,7 +2,11 @@ import { AuthProvider, getStorage, HttpError, UserIdentity } from "react-admin";
 import { QueryClient } from "@tanstack/react-query";
 import permissions from "./permissions";
 import { authURL } from "../httpConfig";
-import { fetchJsonWithRefresh } from "./refresh";
+import {
+  fetchJsonWithRefresh,
+  isNotAcceptableError,
+  isReadMethod,
+} from "./refresh";
 import { sessionInfoKey } from "./sessionInfo";
 import type { PartyRole } from "../generated-client/types.gen";
 
@@ -71,6 +75,20 @@ interface FlexEntityIdentity extends FlexIdentityBase {
 }
 
 export type FlexIdentity = FlexPartyIdentity | FlexEntityIdentity;
+
+// The dashboard only runs list queries, so it is readable by any party and
+// cannot answer 406. Without a party, the user must assume one first.
+function safeLandingPage(): string | undefined {
+  const stored = getStorage().getItem(sessionInfoKey);
+  if (!stored) return undefined;
+  try {
+    return JSON.parse(stored).party_id === undefined
+      ? "#/login/assumeParty"
+      : "#/";
+  } catch {
+    return "#/";
+  }
+}
 
 let storageListenerRegistered = false;
 
@@ -241,6 +259,25 @@ export function authProvider(queryClient: QueryClient): AuthProvider {
       return Promise.resolve();
     },
     checkError: async (error) => {
+      // A single-object read answered 406: the page cannot render its record.
+      // Writes are left to the form, which shows the message of the error (so
+      // the user does not lose what they have entered, and maybe they can
+      // re-assume the right party on another tab).
+      if (isNotAcceptableError(error) && isReadMethod(error.method)) {
+        const target = getStorage().getItem(sessionInfoKey)
+          ? safeLandingPage()
+          : undefined;
+        // already on the landing page: redirecting would loop
+        if (target === undefined || window.location.hash === target) {
+          return Promise.resolve();
+        }
+        return Promise.reject({
+          redirectTo: target,
+          logoutUser: false,
+          message: error.message,
+        });
+      }
+
       const status = error.status;
       if (status === 401 || status === 403) {
         // the access token is refreshed when it has expired, so a 401 here
