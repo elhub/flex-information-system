@@ -125,10 +125,11 @@ from.
 | `ListTable`          | Sortable table from column definitions. Handles error, loading and empty states. Rows can link to a show page, expand or have an actions column. |
 | `ListPagination`     | Page selector and page size.                                                                                                                     |
 | `useListState`       | Filter, sort and paging state, kept in the URL search params.                                                                                    |
-| `useXxxList`         | Per-resource hook (for example `useControllableUnitList`) that fetches the data and returns a `ListInterface`.                                   |
+| `useResourceList`    | Fetches a page with `useQuery` and returns a `ListInterface`. Resources needing more (default filters, export) have their own `useXxxList`.      |
 
 `buildListQuery` in `components/list/postgrest.ts` translates the list state
-into a PostgREST query, and is used by the per-resource hooks.
+into a PostgREST query, and is used by `useResourceList` and the per-resource
+hooks.
 
 ### Filters and default filters
 
@@ -150,4 +151,6 @@ units. They behave as follows:
 
 `ResourceListLayout` is meant for top-level list pages. For tables embedded
 elsewhere, such as in tabs on show pages, use `SimpleTable`, which takes data
-that is already loaded and has no state of its own.
+that is already loaded. Columns with `sortable: true` are sorted in the browser,
+starting from `defaultSort`. Use `sortValue` on a column when the cell value is
+not what should be sorted on.
