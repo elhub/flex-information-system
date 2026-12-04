@@ -124,6 +124,12 @@ kbackend:
     cd kbackend
     ./gradlew run --args="-port=7002"
 
+test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd kbackend
+    ./gradlew test
+
 # start the event worker in dev mode (events are read after a 30 second delay)
 eventworker:
     #!/usr/bin/env bash

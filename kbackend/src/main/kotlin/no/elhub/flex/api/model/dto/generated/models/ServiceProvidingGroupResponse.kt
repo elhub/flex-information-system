@@ -49,6 +49,16 @@ public data class ServiceProvidingGroupResponse(
   @SerialName("created_at")
   public val createdAt: Instant? = null,
   /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  @SerialName("business_id")
+  public val businessId: String? = null,
+  /**
+   * The type of the business identifier.
+   */
+  @SerialName("business_id_type")
+  public val businessIdType: ServiceProvidingGroupBusinessIdType? = null,
+  /**
    * When the resource was recorded (created or updated) in the system.
    */
   @SerialName("recorded_at")

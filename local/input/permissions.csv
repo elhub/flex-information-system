@@ -90,6 +90,8 @@ service_providing_group;service_provider_id;api;;;;;RC;;R;RC;;;;;
 service_providing_group;bidding_zone;api;;;;;RC;;R;RC;;;;;
 service_providing_group;status;api;;;;;RCU;;R;RCU;;;;;
 service_providing_group;additional_information;api;;;;;RCU;;R;RCU;;;;;
+service_providing_group;business_id;api;;;;;RCU;;R;R;;;;;
+service_providing_group;business_id_type;api;;;;;RCU;;R;R;;;;;
 service_providing_group;recorded_at;api;;;;;R;;R;R;;;;;
 service_providing_group;recorded_by;api;;;;;R;;R;R;;;;;
 service_providing_group;created_at;api;;;;;R;;R;R;;;;;

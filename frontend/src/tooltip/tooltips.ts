@@ -194,6 +194,10 @@ export const tooltips = {
     "Free text field for extra information about the service providing group if needed.",
   "service_providing_group.created_at":
     "When the service providing group was first created.",
+  "service_providing_group.business_id":
+    "The business identifier of the service providing group. Format depends on `business_id_type`.",
+  "service_providing_group.business_id_type":
+    "The type of the business identifier.",
   "service_providing_group.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group.recorded_by":
@@ -210,6 +214,10 @@ export const tooltips = {
     "Free text field for extra information about the service providing group if needed.",
   "service_providing_group_history.created_at":
     "When the service providing group was first created.",
+  "service_providing_group_history.business_id":
+    "The business identifier of the service providing group. Format depends on `business_id_type`.",
+  "service_providing_group_history.business_id_type":
+    "The type of the business identifier.",
   "service_providing_group_history.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group_history.recorded_by":

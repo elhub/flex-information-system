@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import no.elhub.flex.ApiSpec
 import no.elhub.flex.HIDDEN_BY_RLS
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupBiddingZone
+import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupBusinessIdType
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupCreateRequest
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupHistoryResponse
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupResponse
@@ -25,10 +26,17 @@ private fun createRequest(serviceProvider: Long, name: String = "New SPG") = Ser
     biddingZone = ServiceProvidingGroupBiddingZone.NO3,
 )
 
-private fun updateRequest(name: String? = null, status: ServiceProvidingGroupStatus? = null) = JsonObject(
+private fun updateRequest(
+    name: String? = null,
+    status: ServiceProvidingGroupStatus? = null,
+    businessId: String? = null,
+    businessIdType: ServiceProvidingGroupBusinessIdType? = null,
+) = JsonObject(
     buildMap {
         name?.let { put("name", JsonPrimitive(it)) }
         status?.let { put("status", JsonPrimitive(it.value)) }
+        businessId?.let { put("business_id", JsonPrimitive(it)) }
+        businessIdType?.let { put("business_id_type", JsonPrimitive(it.value)) }
     },
 )
 
@@ -65,6 +73,40 @@ class ServiceProvidingGroupApiTest :
 
                 response.status shouldBe HttpStatusCode.Created
                 response.body<ServiceProvidingGroupResponse>().serviceProviderId shouldBe sp
+            }
+
+            test("can create a group with a business id and update it") {
+                val fiso = seed { insertActor(TestPartyRole.FISO) }
+                val sp = seed { insertParty(TestPartyRole.SP) }
+
+                val created = api.post(
+                    "/service_providing_group",
+                    fiso.token(),
+                    createRequest(sp).copy(businessId = "NOAB12345", businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO),
+                )
+                created.status shouldBe HttpStatusCode.Created
+                val group = created.body<ServiceProvidingGroupResponse>()
+                group.businessId shouldBe "NOAB12345"
+                group.businessIdType shouldBe ServiceProvidingGroupBusinessIdType.NNO_RO
+
+                val updated = api.patch(
+                    "/service_providing_group/${group.id}",
+                    fiso.token(),
+                    updateRequest(businessId = "NOCD54321", businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO),
+                )
+                updated.status shouldBe HttpStatusCode.OK
+                updated.body<ServiceProvidingGroupResponse>().businessId shouldBe "NOCD54321"
+            }
+
+            test("cannot set an invalid business id") {
+                val fiso = seed { insertActor(TestPartyRole.FISO) }
+                val group = seed { insertServiceProvidingGroup(insertParty(TestPartyRole.SP)) }
+
+                api.patch(
+                    "/service_providing_group/$group",
+                    fiso.token(),
+                    updateRequest(businessId = "invalid", businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO),
+                ).status shouldBe HttpStatusCode.BadRequest
             }
 
             // SPG-VAL001
@@ -127,6 +169,18 @@ class ServiceProvidingGroupApiTest :
                 updated.status shouldBe HttpStatusCode.OK
                 updated.body<ServiceProvidingGroupResponse>().name shouldBe "Renamed"
                 api.patch("/service_providing_group/$other", sp.token(), updateRequest(name = "Renamed by SP")).status shouldBe HIDDEN_BY_RLS
+            }
+
+            test("can read the business id of its group, but not update it") {
+                val sp = seed { insertActor(TestPartyRole.SP) }
+                val group = seed { insertServiceProvidingGroup(sp.partyId!!) }
+
+                api.get("/service_providing_group/$group", sp.token()).body<ServiceProvidingGroupResponse>().businessId shouldBe null
+                api.patch(
+                    "/service_providing_group/$group",
+                    sp.token(),
+                    updateRequest(businessId = "NOAB12345", businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO),
+                ).status shouldBe HttpStatusCode.Forbidden
             }
 
             // SPG-VAL001
@@ -216,6 +270,17 @@ class ServiceProvidingGroupApiTest :
                 api.post("/service_providing_group", so.token(), createRequest(sp)).status shouldBe HttpStatusCode.Forbidden
                 api.patch("/service_providing_group/$group", so.token(), updateRequest(name = "Renamed by SO")).status shouldBe
                     HttpStatusCode.Forbidden
+            }
+
+            test("cannot update the business id of a group") {
+                val so = seed { insertActor(TestPartyRole.SO) }
+                val group = seed { insertServiceProvidingGroup(insertParty(TestPartyRole.SP)).also { insertGridPrequalification(it, so.partyId!!) } }
+
+                api.patch(
+                    "/service_providing_group/$group",
+                    so.token(),
+                    updateRequest(businessId = "NOAB12345", businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO),
+                ).status shouldBe HttpStatusCode.Forbidden
             }
 
             // RLS: SPG-COM001

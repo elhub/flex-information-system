@@ -93,6 +93,7 @@ export type EnumLabel =
   | "service_providing_group.bidding_zone.NO3"
   | "service_providing_group.bidding_zone.NO4"
   | "service_providing_group.bidding_zone.NO5"
+  | "service_providing_group.business_id_type.nno_ro"
   | "service_providing_group.status.active"
   | "service_providing_group.status.inactive"
   | "service_providing_group.status.new"
@@ -184,6 +185,8 @@ export const enumLabels: Record<string, Record<EnumLabel, string>> = {
     "service_providing_group.status.active": "Active",
     "service_providing_group.status.inactive": "Inactive",
     "service_providing_group.status.terminated": "Terminated",
+    "service_providing_group.business_id_type.nno_ro":
+      "National Norwegian code for resource objects",
     "service_providing_group_grid_prequalification.status.requested":
       "Requested",
     "service_providing_group_grid_prequalification.status.in_progress":
@@ -380,6 +383,8 @@ export const enumLabels: Record<string, Record<EnumLabel, string>> = {
     "service_providing_group.status.active": "Aktiv",
     "service_providing_group.status.inactive": "Inaktiv",
     "service_providing_group.status.terminated": "Terminert",
+    "service_providing_group.business_id_type.nno_ro":
+      "Nasjonal norsk kode for stasjonsgrupper",
     "service_providing_group_grid_prequalification.status.requested":
       "Forespurt",
     "service_providing_group_grid_prequalification.status.in_progress":
@@ -576,6 +581,8 @@ export const enumLabels: Record<string, Record<EnumLabel, string>> = {
     "service_providing_group.status.active": "Aktiv",
     "service_providing_group.status.inactive": "Inaktiv",
     "service_providing_group.status.terminated": "Terminert",
+    "service_providing_group.business_id_type.nno_ro":
+      "Nasjonal norsk kode for stasjonsgruppar",
     "service_providing_group_grid_prequalification.status.requested":
       "Førespurt",
     "service_providing_group_grid_prequalification.status.in_progress":

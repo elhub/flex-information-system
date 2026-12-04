@@ -1964,7 +1964,9 @@ GRANT INSERT (
     service_provider_id,
     bidding_zone,
     status,
-    additional_information
+    additional_information,
+    business_id,
+    business_id_type
 ) ON TABLE
 api.service_providing_group
 TO flex_flexibility_information_system_operator;
@@ -1976,6 +1978,8 @@ GRANT SELECT (
     bidding_zone,
     status,
     additional_information,
+    business_id,
+    business_id_type,
     recorded_at,
     recorded_by,
     created_at
@@ -1986,7 +1990,9 @@ TO flex_flexibility_information_system_operator;
 GRANT UPDATE (
     name,
     status,
-    additional_information
+    additional_information,
+    business_id,
+    business_id_type
 ) ON TABLE
 api.service_providing_group
 TO flex_flexibility_information_system_operator;
@@ -1998,6 +2004,8 @@ GRANT SELECT (
     bidding_zone,
     status,
     additional_information,
+    business_id,
+    business_id_type,
     recorded_at,
     recorded_by,
     created_at
@@ -2022,6 +2030,8 @@ GRANT SELECT (
     bidding_zone,
     status,
     additional_information,
+    business_id,
+    business_id_type,
     recorded_at,
     recorded_by,
     created_at
@@ -2049,6 +2059,8 @@ GRANT SELECT (
     bidding_zone,
     status,
     additional_information,
+    business_id,
+    business_id_type,
     recorded_at,
     replaced_at,
     recorded_by,
@@ -2066,6 +2078,8 @@ GRANT SELECT (
     bidding_zone,
     status,
     additional_information,
+    business_id,
+    business_id_type,
     recorded_at,
     replaced_at,
     recorded_by,
@@ -2083,6 +2097,8 @@ GRANT SELECT (
     bidding_zone,
     status,
     additional_information,
+    business_id,
+    business_id_type,
     recorded_at,
     replaced_at,
     recorded_by,

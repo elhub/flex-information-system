@@ -314,6 +314,8 @@ export type FieldLabel =
   | "service_provider_product_suspension_history.service_provider_product_suspension_id"
   | "service_providing_group.additional_information"
   | "service_providing_group.bidding_zone"
+  | "service_providing_group.business_id"
+  | "service_providing_group.business_id_type"
   | "service_providing_group.created_at"
   | "service_providing_group.id"
   | "service_providing_group.name"
@@ -398,6 +400,8 @@ export type FieldLabel =
   | "service_providing_group_grid_suspension_history.service_providing_group_id"
   | "service_providing_group_history.additional_information"
   | "service_providing_group_history.bidding_zone"
+  | "service_providing_group_history.business_id"
+  | "service_providing_group_history.business_id_type"
   | "service_providing_group_history.created_at"
   | "service_providing_group_history.id"
   | "service_providing_group_history.name"
@@ -724,6 +728,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group.status": "Status",
     "service_providing_group.additional_information": "Additional information",
     "service_providing_group.created_at": "Created at",
+    "service_providing_group.business_id": "Business ID",
+    "service_providing_group.business_id_type": "Business ID type",
     "service_providing_group.recorded_at": "Recorded at",
     "service_providing_group.recorded_by": "Recorded by",
     "service_providing_group_history.id": "ID",
@@ -734,6 +740,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_history.additional_information":
       "Additional information",
     "service_providing_group_history.created_at": "Created at",
+    "service_providing_group_history.business_id": "Business ID",
+    "service_providing_group_history.business_id_type": "Business ID type",
     "service_providing_group_history.recorded_at": "Recorded at",
     "service_providing_group_history.recorded_by": "Recorded by",
     "service_providing_group_history.service_providing_group_id":
@@ -1511,6 +1519,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group.status": "Status",
     "service_providing_group.additional_information": "Tilleggsinformasjon",
     "service_providing_group.created_at": "Opprettet",
+    "service_providing_group.business_id": "Forretnings-ID",
+    "service_providing_group.business_id_type": "Forretnings-ID-type",
     "service_providing_group.recorded_at": "Registrert",
     "service_providing_group.recorded_by": "Registrert av",
     "service_providing_group_history.id": "ID",
@@ -1521,6 +1531,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_history.additional_information":
       "Tilleggsinformasjon",
     "service_providing_group_history.created_at": "Opprettet",
+    "service_providing_group_history.business_id": "Forretnings-ID",
+    "service_providing_group_history.business_id_type": "Forretnings-ID-type",
     "service_providing_group_history.recorded_at": "Registrert",
     "service_providing_group_history.recorded_by": "Registrert av",
     "service_providing_group_history.service_providing_group_id":
@@ -2296,6 +2308,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group.status": "Status",
     "service_providing_group.additional_information": "Tilleggsinformasjon",
     "service_providing_group.created_at": "Oppretta",
+    "service_providing_group.business_id": "Forretnings-ID",
+    "service_providing_group.business_id_type": "Forretnings-ID-type",
     "service_providing_group.recorded_at": "Registrert",
     "service_providing_group.recorded_by": "Registrert av",
     "service_providing_group_history.id": "ID",
@@ -2306,6 +2320,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_history.additional_information":
       "Tilleggsinformasjon",
     "service_providing_group_history.created_at": "Oppretta",
+    "service_providing_group_history.business_id": "Forretnings-ID",
+    "service_providing_group_history.business_id_type": "Forretnings-ID-type",
     "service_providing_group_history.recorded_at": "Registrert",
     "service_providing_group_history.recorded_by": "Registrert av",
     "service_providing_group_history.service_providing_group_id":

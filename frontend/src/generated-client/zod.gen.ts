@@ -391,6 +391,11 @@ export const zServiceProvidingGroupStatus = z.enum([
 ]);
 
 /**
+ * The type of the business identifier.
+ */
+export const zServiceProvidingGroupBusinessIdType = z.enum(["nno_ro"]);
+
+/**
  * The status of the grid prequalification for this service providing group.
  */
 export const zServiceProvidingGroupGridPrequalificationStatus = z.enum([
@@ -725,6 +730,8 @@ export const zServiceProvidingGroupUpdateRequest = z.object({
   bidding_zone: zServiceProvidingGroupBiddingZone.optional(),
   status: zServiceProvidingGroupStatus.optional(),
   additional_information: z.string().optional(),
+  business_id: z.string().optional(),
+  business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
 });
 
 /**
@@ -736,6 +743,8 @@ export const zServiceProvidingGroupCreateRequest = z.object({
   bidding_zone: zServiceProvidingGroupBiddingZone,
   status: zServiceProvidingGroupStatus.optional(),
   additional_information: z.string().optional(),
+  business_id: z.string().optional(),
+  business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
 });
 
 /**
@@ -1597,6 +1606,8 @@ export const zServiceProvidingGroup = z.object({
   status: zServiceProvidingGroupStatus,
   additional_information: z.string().optional(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
+  business_id: z.string().optional(),
+  business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   power_per_substation: zServiceProvidingGroupPowerPerSubstation.nullish(),
@@ -2315,6 +2326,8 @@ export const zServiceProvidingGroupHistory = z.object({
   status: zServiceProvidingGroupStatus,
   additional_information: z.string().optional(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
+  business_id: z.string().optional(),
+  business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_id: z.coerce.number(),
@@ -2826,6 +2839,8 @@ export const zServiceProvidingGroupWritable = z.object({
   bidding_zone: zServiceProvidingGroupBiddingZone,
   status: zServiceProvidingGroupStatus,
   additional_information: z.string().optional(),
+  business_id: z.string().optional(),
+  business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
   power_per_substation:
     zServiceProvidingGroupPowerPerSubstationWritable.nullish(),
   summary: zServiceProvidingGroupSummaryWritable.nullish(),
@@ -3396,6 +3411,8 @@ export const zServiceProvidingGroupHistoryWritable = z.object({
   bidding_zone: zServiceProvidingGroupBiddingZone,
   status: zServiceProvidingGroupStatus,
   additional_information: z.string().optional(),
+  business_id: z.string().optional(),
+  business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
   service_providing_group_id: z.coerce.number(),
   replaced_by: z.coerce.number().optional(),
   replaced_at: z.iso.datetime({ offset: true }).optional(),
@@ -4564,6 +4581,8 @@ export const zListServiceProvidingGroupQuery = z.object({
     .string()
     .regex(/^eq\.[0-9]+$/)
     .optional(),
+  business_id: z.string().optional(),
+  business_id_type: z.string().optional(),
   select: z.string().optional(),
   order: z.string().optional(),
   offset: z.string().optional(),
@@ -4629,6 +4648,8 @@ export const zListServiceProvidingGroupHistoryQuery = z.object({
     .string()
     .regex(/^eq\.[0-9]+$/)
     .optional(),
+  business_id: z.string().optional(),
+  business_id_type: z.string().optional(),
   as_of: z.iso.datetime({ offset: true }).optional(),
   select: z.string().optional(),
   order: z.string().optional(),

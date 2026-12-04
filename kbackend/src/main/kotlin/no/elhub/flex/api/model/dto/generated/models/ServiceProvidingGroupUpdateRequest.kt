@@ -30,4 +30,14 @@ public data class ServiceProvidingGroupUpdateRequest(
    */
   @SerialName("additional_information")
   public val additionalInformation: String? = null,
+  /**
+   * The business identifier of the service providing group. Format depends on `business_id_type`.
+   */
+  @SerialName("business_id")
+  public val businessId: String? = null,
+  /**
+   * The type of the business identifier.
+   */
+  @SerialName("business_id_type")
+  public val businessIdType: ServiceProvidingGroupBusinessIdType? = null,
 )

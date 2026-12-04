@@ -1158,6 +1158,7 @@ export type {
   ServiceProviderProductSuspensionWritable,
   ServiceProvidingGroup,
   ServiceProvidingGroupBiddingZone,
+  ServiceProvidingGroupBusinessIdType,
   ServiceProvidingGroupCreateRequest,
   ServiceProvidingGroupGridPrequalification,
   ServiceProvidingGroupGridPrequalificationComment,

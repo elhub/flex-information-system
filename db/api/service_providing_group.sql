@@ -17,7 +17,9 @@ WITH (security_invoker = true) AS (
         bidding_zone,
         status,
         additional_information,
-        created_at
+        created_at,
+        business_id,
+        business_id_type
     FROM flex.service_providing_group
 );
 -- changeset flex:api-service-providing-group-history-create endDelimiter:-- runOnChange:true
@@ -38,7 +40,9 @@ WITH (
         bidding_zone,
         status,
         additional_information,
-        created_at
+        created_at,
+        business_id,
+        business_id_type
     FROM flex.service_providing_group
     UNION ALL
     SELECT
@@ -53,6 +57,8 @@ WITH (
         bidding_zone,
         status,
         additional_information,
-        created_at
+        created_at,
+        business_id,
+        business_id_type
     FROM flex.service_providing_group_history
 );

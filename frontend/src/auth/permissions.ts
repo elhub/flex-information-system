@@ -352,6 +352,8 @@ export type PermissionTarget =
   | "service_providing_group"
   | "service_providing_group.additional_information"
   | "service_providing_group.bidding_zone"
+  | "service_providing_group.business_id"
+  | "service_providing_group.business_id_type"
   | "service_providing_group.created_at"
   | "service_providing_group.id"
   | "service_providing_group.name"
@@ -446,6 +448,8 @@ export type PermissionTarget =
   | "service_providing_group_history"
   | "service_providing_group_history.additional_information"
   | "service_providing_group_history.bidding_zone"
+  | "service_providing_group_history.business_id"
+  | "service_providing_group_history.business_id_type"
   | "service_providing_group_history.created_at"
   | "service_providing_group_history.id"
   | "service_providing_group_history.name"
@@ -7446,6 +7450,30 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "service_providing_group.business_id",
+      operation: "create",
+    },
+    {
+      target: "service_providing_group.business_id",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group.business_id",
+      operation: "update",
+    },
+    {
+      target: "service_providing_group.business_id_type",
+      operation: "create",
+    },
+    {
+      target: "service_providing_group.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group.business_id_type",
+      operation: "update",
+    },
+    {
       target: "service_providing_group",
       operation: "create",
     },
@@ -8014,6 +8042,14 @@ const rawPermissions: Record<
     },
     {
       target: "service_providing_group_history.bidding_zone",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_history.business_id",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_history.business_id_type",
       operation: "read",
     },
     {
@@ -12150,6 +12186,14 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "service_providing_group.business_id",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group.business_id_type",
+      operation: "read",
+    },
+    {
       target: "service_providing_group.created_at",
       operation: "read",
     },
@@ -12672,6 +12716,14 @@ const rawPermissions: Record<
     },
     {
       target: "service_providing_group_history.bidding_zone",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_history.business_id",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_history.business_id_type",
       operation: "read",
     },
     {
@@ -15241,6 +15293,14 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "service_providing_group.business_id",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group.business_id_type",
+      operation: "read",
+    },
+    {
       target: "service_providing_group",
       operation: "create",
     },
@@ -15720,6 +15780,14 @@ const rawPermissions: Record<
     },
     {
       target: "service_providing_group_history.bidding_zone",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_history.business_id",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_history.business_id_type",
       operation: "read",
     },
     {

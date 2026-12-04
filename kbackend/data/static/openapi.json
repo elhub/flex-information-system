@@ -1035,6 +1035,16 @@
                 ],
                 "example": "active"
             },
+            "service_providing_group_business_id_type": {
+                "description": "The type of the business identifier.",
+                "format": "text",
+                "type": "string",
+                "nullable": true,
+                "example": "nno_ro",
+                "enum": [
+                    "nno_ro"
+                ]
+            },
             "service_providing_group_grid_prequalification_status": {
                 "description": "The status of the grid prequalification for this service providing group.",
                 "format": "text",
@@ -2620,6 +2630,24 @@
                         "format": "text",
                         "type": "string",
                         "nullable": true
+                    },
+                    "business_id": {
+                        "description": "The business identifier of the service providing group. Format depends on `business_id_type`.",
+                        "format": "text",
+                        "type": "string",
+                        "nullable": true,
+                        "example": "NOKG90901"
+                    },
+                    "business_id_type": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/service_providing_group_business_id_type"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     }
                 }
             },
@@ -2652,6 +2680,24 @@
                         "description": "Free text field for extra information about the service providing group if needed.",
                         "format": "text",
                         "type": "string",
+                        "nullable": true
+                    },
+                    "business_id": {
+                        "description": "The business identifier of the service providing group. Format depends on `business_id_type`.",
+                        "format": "text",
+                        "type": "string",
+                        "nullable": true,
+                        "example": "NOKG90901"
+                    },
+                    "business_id_type": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/service_providing_group_business_id_type"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
                         "nullable": true
                     }
                 },
@@ -2705,6 +2751,24 @@
                         "type": "string",
                         "readOnly": true,
                         "example": "2022-01-08T12:00:00+02"
+                    },
+                    "business_id": {
+                        "description": "The business identifier of the service providing group. Format depends on `business_id_type`.",
+                        "format": "text",
+                        "type": "string",
+                        "nullable": true,
+                        "example": "NOKG90901"
+                    },
+                    "business_id_type": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/service_providing_group_business_id_type"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "recorded_at": {
                         "description": "When the resource was recorded (created or updated) in the system.",
@@ -7874,6 +7938,24 @@
                         "type": "string",
                         "readOnly": true,
                         "example": "2022-01-08T12:00:00+02"
+                    },
+                    "business_id": {
+                        "description": "The business identifier of the service providing group. Format depends on `business_id_type`.",
+                        "format": "text",
+                        "type": "string",
+                        "nullable": true,
+                        "example": "NOKG90901"
+                    },
+                    "business_id_type": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/service_providing_group_business_id_type"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "recorded_at": {
                         "description": "When the resource was recorded (created or updated) in the system.",
@@ -15096,6 +15178,23 @@
                         "name": "service_provider_id"
                     },
                     {
+                        "in": "query",
+                        "name": "business_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "eq.somebusiness_id",
+                        "description": "The business identifier of the service providing group. Format depends on `business_id_type`."
+                    },
+                    {
+                        "in": "query",
+                        "name": "business_id_type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "eq.somebusiness_id_type"
+                    },
+                    {
                         "description": "Filtering Columns",
                         "in": "query",
                         "name": "select",
@@ -15682,6 +15781,23 @@
                         "example": "eq.55",
                         "description": "Reference to the `party` (service provider) managing the group.",
                         "name": "service_provider_id"
+                    },
+                    {
+                        "in": "query",
+                        "name": "business_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "eq.somebusiness_id",
+                        "description": "The business identifier of the service providing group. Format depends on `business_id_type`."
+                    },
+                    {
+                        "in": "query",
+                        "name": "business_id_type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "eq.somebusiness_id_type"
                     },
                     {
                         "in": "query",

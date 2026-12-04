@@ -4,6 +4,8 @@
 -- changeset flex:service-providing-group-create runOnChange:true endDelimiter:--
 CREATE TABLE IF NOT EXISTS service_providing_group (
     id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    business_id text,
+    business_id_type text REFERENCES business_id_type (name),
     name text NOT NULL, -- noqa
     service_provider_id bigint NOT NULL,
     service_provider_party_type text GENERATED ALWAYS AS (
@@ -24,6 +26,14 @@ CREATE TABLE IF NOT EXISTS service_providing_group (
         localtimestamp, null, '[)'
     ),
     recorded_by bigint NOT NULL DEFAULT current_identity(),
+    CONSTRAINT check_service_providing_group_business_id CHECK (
+        business_id IS null
+        OR validate_business_id(business_id, business_id_type)
+    ),
+    CONSTRAINT check_service_providing_group_business_id_type CHECK (
+        business_id_type IS null
+        OR business_id_type IN ('nno_ro')
+    ),
     CONSTRAINT fk_service_providing_group_service_provider_id FOREIGN KEY (
         service_provider_id, service_provider_party_type
     ) REFERENCES party (id, type),
