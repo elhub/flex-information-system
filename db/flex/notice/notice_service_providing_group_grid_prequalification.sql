@@ -64,20 +64,24 @@ BEGIN
                 AND mh.valid_time_range @> in_at
         ),
 
+        -- only look up the CUs of the SPG: scanning all CUs is very costly
+        -- since RLS is evaluated for every row
         cu AS (
             SELECT
                 c.id,
                 c.accounting_point_id,
                 c.maximum_active_power
             FROM flex.controllable_unit AS c
-            WHERE c.record_time_range @> in_at
+            WHERE c.id IN (SELECT spgm.controllable_unit_id FROM spgm)
+                AND c.record_time_range @> in_at
             UNION ALL
             SELECT
                 ch.id,
                 ch.accounting_point_id,
                 ch.maximum_active_power
             FROM flex.controllable_unit_history AS ch
-            WHERE ch.record_time_range @> in_at
+            WHERE ch.id IN (SELECT spgm.controllable_unit_id FROM spgm)
+                AND ch.record_time_range @> in_at
         )
 
     SELECT DISTINCT

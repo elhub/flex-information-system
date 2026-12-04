@@ -327,7 +327,10 @@ databaseChangeLog:
       endsWithFilter: _history_audit.sql
       maxDepth: 1
 
-  # views that depend on the history tables are created after them
+  # views and indexes that depend on the history tables are created after them
+  - include:
+      file: ./service_providing_group_membership_history.sql
+      relativeToChangelogFile: true
   - include:
       file: ./controllable_unit_procuring_system_operator.sql
       relativeToChangelogFile: true
