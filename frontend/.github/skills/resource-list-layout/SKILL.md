@@ -23,8 +23,8 @@ Background: `docs-dev/ui.md`, section "List page layout".
 - `frontend/src/controllable_unit/ControllableUnitList.tsx` and
   `useControllableUnitList.ts` - default filters, embeds, role-dependent
   filters, CSV export, create actions.
-- `frontend/src/service_providing_group/ServiceProvidingGroupList.tsx` and
-  `useServiceProvidingGroupList.ts` - simple list, `expandedContent`.
+- `frontend/src/service_providing_group/ServiceProvidingGroupList.tsx` - simple
+  list, `expandedContent`, inline `useResourceList` call.
 
 Building blocks live in `frontend/src/components/list/`:
 `ResourceListLayout`, `ListFilters`, `ListTable`, `ListPagination`,

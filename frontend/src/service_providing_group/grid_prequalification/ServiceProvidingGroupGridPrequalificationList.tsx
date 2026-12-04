@@ -2,25 +2,50 @@ import { Link as RouterLink } from "react-router-dom";
 import { usePermissions, useTranslate } from "ra-core";
 import { IconPlus } from "@elhub/ds-icons";
 import { ResourceListLayout } from "../../components/list/ResourceListLayout";
-import type { ListColumn, ListFilterDef } from "../../components/list/types";
+import type {
+  ListColumn,
+  ListFilterDef,
+  ListFilters,
+} from "../../components/list/types";
+import { useResourceList } from "../../components/list/useResourceList";
 import { StatusBadge } from "../../components/StatusBadge";
 import { BodyText, Button } from "../../components/ui";
 import { Permissions } from "../../auth/permissions";
 import { usePartyOptions } from "../../hooks/partyOptions";
-import { toDateTimeString } from "../../util";
+import { getCountAndData, toDateTimeString } from "../../util";
+import { listServiceProvidingGroupGridPrequalification } from "../../generated-client";
 import type { ServiceProvidingGroupGridPrequalification } from "../../generated-client";
 import { spgpqStatusVariantMap } from "./spgpqStatus";
-import {
-  SPG_NAME_FILTER_SOURCE,
-  useServiceProvidingGroupGridPrequalificationList,
-} from "./useServiceProvidingGroupGridPrequalificationList";
+
+type Query = NonNullable<
+  Parameters<typeof listServiceProvidingGroupGridPrequalification>[0]
+>["query"];
+
+const SPG_NAME_FILTER_SOURCE = "service_providing_group.name@ilike";
 
 const Dash = () => <BodyText size="small">-</BodyText>;
+
+// Inner-join the service providing group only when filtering on it, so rows
+// without a matching group are dropped instead of having an empty embed.
+const buildEmbed = (filters: ListFilters) =>
+  `service_providing_group${filters[SPG_NAME_FILTER_SOURCE] ? "!" : ""},impacted_system_operator`;
 
 export const ServiceProvidingGroupGridPrequalificationList = () => {
   const { permissions } = usePermissions<Permissions>();
   const translate = useTranslate();
-  const { list } = useServiceProvidingGroupGridPrequalificationList();
+  const { list } = useResourceList<ServiceProvidingGroupGridPrequalification>({
+    queryKey: "service_providing_group_grid_prequalification",
+    fetchPage: (query, filters) =>
+      listServiceProvidingGroupGridPrequalification({
+        query: {
+          ...query,
+          // `and` so it does not clash with the user's status filter
+          and: "(status.neq.inactive)",
+          embed: buildEmbed(filters),
+        } as Query,
+        headers: { Prefer: "count=exact" },
+      }).then(getCountAndData),
+  });
   const systemOperators = usePartyOptions("system_operator");
 
   const canCreate = permissions?.allow(
