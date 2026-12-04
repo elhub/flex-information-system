@@ -40,7 +40,10 @@ beforeEach(() => {
 });
 
 it("returns the service provider, bidding zone, created at and additional information fields", () => {
-  const spg = spgWith({ additional_information: "Some extra details" });
+  const spg = spgWith({
+    additional_information: "Some extra details",
+    business_id: "SPG-1",
+  });
 
   const { result } = renderHook(() =>
     useServiceProvidingGroupShowSummary({ spg }),
@@ -54,6 +57,10 @@ it("returns the service provider, bidding zone, created at and additional inform
     {
       labelKey: "service_providing_group.bidding_zone",
       value: "translated:service_providing_group.bidding_zone.NO1",
+    },
+    {
+      labelKey: "service_providing_group.business_id",
+      value: "SPG-1",
     },
     {
       labelKey: "service_providing_group.created_at",
@@ -82,6 +89,10 @@ it("hides the additional information field when it is not set", () => {
     {
       labelKey: "service_providing_group.bidding_zone",
       value: "translated:service_providing_group.bidding_zone.NO1",
+    },
+    {
+      labelKey: "service_providing_group.business_id",
+      value: undefined,
     },
     {
       labelKey: "service_providing_group.created_at",
@@ -128,6 +139,10 @@ it("handles an undefined service providing group", () => {
     },
     {
       labelKey: "service_providing_group.bidding_zone",
+      value: undefined,
+    },
+    {
+      labelKey: "service_providing_group.business_id",
       value: undefined,
     },
     {

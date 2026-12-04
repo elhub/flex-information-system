@@ -11,6 +11,7 @@ type Props = {
 type ServiceProvidingGroupSummaryFields = [
   serviceProvider: ResourceSummaryField,
   biddingZone: ResourceSummaryField,
+  businessId: ResourceSummaryField,
   createdAt: ResourceSummaryField,
   additionalInformation: ResourceSummaryField,
 ];
@@ -35,6 +36,10 @@ export const useServiceProvidingGroupShowSummary = ({
         translateEnum(
           `service_providing_group.bidding_zone.${spg.bidding_zone}`,
         ),
+    },
+    {
+      labelKey: "service_providing_group.business_id",
+      value: spg?.business_id,
     },
     {
       labelKey: "service_providing_group.created_at",
