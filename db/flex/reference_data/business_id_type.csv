@@ -10,3 +10,4 @@ eic_y,Energy Identification Code (Grid Areas)
 serial_number,Serial Number
 mac,MAC Address
 other,Other
+nno_ro,National Norwegian code for resource objects
