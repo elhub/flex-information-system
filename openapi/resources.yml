@@ -1966,6 +1966,68 @@ resources:
           nb: Scopes
           nn: Scopes
 
+  - id: party_membership_setting
+    acronym: PTYMS
+    name: Party Membership Setting
+    summary: Party Membership Setting
+    description: |-
+      Personal settings of an entity for its membership of a party.
+      One record exists per party membership and is created together with it.
+    x-intl:
+      en: Party Membership Setting
+      nb: Innstillinger for aktørmedlemskap
+      nn: Innstillingar for aktørmedlemskap
+    operations:
+      - list
+      - read
+      - update
+    history: []
+    history_rls: false
+    audit: true
+    generate_views: true
+    comments: false
+    module: api
+    properties:
+      id:
+        description: Unique surrogate identifier.
+        format: bigint
+        type: integer
+        readOnly: true
+        x-filter: true
+        example: 44
+        x-intl:
+          en: ID
+          nb: ID
+          nn: ID
+      party_membership_id:
+        description: >-
+          Reference to the party membership that the settings belong to.
+        format: bigint
+        type: integer
+        x-no-update: true
+        x-filter: true
+        x-foreign-key:
+          resource: party_membership
+          field: id
+          cardinality: one-to-one
+        example: 12
+        x-intl:
+          en: Party membership
+          nb: Aktørmedlemskap
+          nn: Aktørmedlemskap
+      email_notifications:
+        description: >-
+          Whether the entity wants to receive email notifications
+          on behalf of the party.
+        format: boolean
+        type: boolean
+        default: true
+        example: true
+        x-intl:
+          en: Email notifications
+          nb: E-postvarsler
+          nn: E-postvarsel
+
   - id: identity
     acronym: ID
     name: Identity

@@ -22,6 +22,7 @@ Resources of the main data API (`/api/`).
 - `manage:data:notification`
 - `manage:data:party`
 - `manage:data:party_membership`
+- `manage:data:party_membership_setting`
 - `manage:data:service_provider_product_application`
 - `manage:data:service_provider_product_application_comment`
 - `manage:data:service_provider_product_suspension`
@@ -67,6 +68,7 @@ Resources of the main data API (`/api/`).
 - `read:data:party_history`
 - `read:data:party_membership`
 - `read:data:party_membership_history`
+- `read:data:party_membership_setting`
 - `read:data:product_type`
 - `read:data:service_provider_product_application`
 - `read:data:service_provider_product_application_comment`

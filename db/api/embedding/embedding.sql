@@ -630,6 +630,40 @@ api.party_membership(
 )
 TO flex_common, flex_entity;
 
+-- changeset flex:party_membership_setting-party_membership_id-to-party_membership runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION api.party_membership(
+    api.party_membership_setting
+)
+RETURNS SETOF api.party_membership ROWS 1 AS $$
+  select *
+  from api.party_membership
+  where id = $1.party_membership_id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:party_membership_setting-party_membership_id-to-party_membership-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+api.party_membership(
+    api.party_membership_setting
+)
+TO flex_common, flex_entity;
+
+-- changeset flex:party_membership-id-to-party_membership_setting runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION api.setting(
+    api.party_membership
+)
+RETURNS SETOF api.party_membership_setting ROWS 1 AS $$
+  select *
+  from api.party_membership_setting
+  where party_membership_id = $1.id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:party_membership-id-to-party_membership_setting-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+api.setting(
+    api.party_membership
+)
+TO flex_common, flex_entity;
+
 -- changeset flex:identity-entity_id-to-entity runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION api.entity(
     api.identity

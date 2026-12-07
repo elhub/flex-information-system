@@ -38,6 +38,8 @@ public enum class AuthScope(
   MANAGE_DATA_PARTY("manage:data:party"),
   @SerialName("manage:data:party_membership")
   MANAGE_DATA_PARTY_MEMBERSHIP("manage:data:party_membership"),
+  @SerialName("manage:data:party_membership_setting")
+  MANAGE_DATA_PARTY_MEMBERSHIP_SETTING("manage:data:party_membership_setting"),
   @SerialName("manage:data:service_provider_product_application")
   MANAGE_DATA_SERVICE_PROVIDER_PRODUCT_APPLICATION("manage:data:service_provider_product_application"),
   @SerialName("manage:data:service_provider_product_application_comment")
@@ -136,6 +138,8 @@ public enum class AuthScope(
   READ_DATA_PARTY_MEMBERSHIP("read:data:party_membership"),
   @SerialName("read:data:party_membership_history")
   READ_DATA_PARTY_MEMBERSHIP_HISTORY("read:data:party_membership_history"),
+  @SerialName("read:data:party_membership_setting")
+  READ_DATA_PARTY_MEMBERSHIP_SETTING("read:data:party_membership_setting"),
   @SerialName("read:data:product_type")
   READ_DATA_PRODUCT_TYPE("read:data:product_type"),
   @SerialName("read:data:service_provider_product_application")

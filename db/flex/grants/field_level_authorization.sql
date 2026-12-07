@@ -328,6 +328,70 @@ flex.party_membership_history
 TO flex_entity;
 
 GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_balance_responsible_party;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_balance_responsible_party;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_energy_supplier;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_energy_supplier;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_end_user;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_end_user;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_flexibility_information_system_operator;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_market_operator;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_market_operator;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_system_operator;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_system_operator;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_service_provider;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_service_provider;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_third_party;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_third_party;
+
+GRANT SELECT ON TABLE
 flex.controllable_unit
 TO flex_balance_responsible_party;
 

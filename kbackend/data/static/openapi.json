@@ -79,6 +79,10 @@
             "description": "Party Membership"
         },
         {
+            "name": "party_membership_setting",
+            "description": "Party Membership Setting"
+        },
+        {
             "name": "identity",
             "description": "Identity"
         },
@@ -254,6 +258,7 @@
                     "manage:data:notification",
                     "manage:data:party",
                     "manage:data:party_membership",
+                    "manage:data:party_membership_setting",
                     "manage:data:service_provider_product_application",
                     "manage:data:service_provider_product_application_comment",
                     "manage:data:service_provider_product_suspension",
@@ -303,6 +308,7 @@
                     "read:data:party_history",
                     "read:data:party_membership",
                     "read:data:party_membership_history",
+                    "read:data:party_membership_setting",
                     "read:data:product_type",
                     "read:data:service_provider_product_application",
                     "read:data:service_provider_product_application_comment",
@@ -4220,6 +4226,18 @@
                             }
                         ],
                         "nullable": true
+                    },
+                    "setting": {
+                        "description": "Embedded party_membership_setting",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/party_membership_setting_response"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -4227,6 +4245,80 @@
                     "party_id",
                     "entity_id",
                     "scopes",
+                    "recorded_at",
+                    "recorded_by"
+                ]
+            },
+            "party_membership_setting_update_request": {
+                "summary": "Update - Party Membership Setting",
+                "description": "Request schema for update operations - Personal settings of an entity for its membership of a party.\nOne record exists per party membership and is created together with it.",
+                "type": "object",
+                "properties": {
+                    "email_notifications": {
+                        "description": "Whether the entity wants to receive email notifications on behalf of the party.",
+                        "format": "boolean",
+                        "type": "boolean",
+                        "default": true,
+                        "example": true
+                    }
+                }
+            },
+            "party_membership_setting_response": {
+                "summary": "Response - Party Membership Setting",
+                "description": "Response schema - Personal settings of an entity for its membership of a party.\nOne record exists per party membership and is created together with it.",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Unique surrogate identifier.",
+                        "format": "bigint",
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 44
+                    },
+                    "party_membership_id": {
+                        "description": "Reference to the party membership that the settings belong to.",
+                        "format": "bigint",
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "email_notifications": {
+                        "description": "Whether the entity wants to receive email notifications on behalf of the party.",
+                        "format": "boolean",
+                        "type": "boolean",
+                        "default": true,
+                        "example": true
+                    },
+                    "recorded_at": {
+                        "description": "When the resource was recorded (created or updated) in the system.",
+                        "format": "date-time",
+                        "type": "string",
+                        "readOnly": true,
+                        "example": "2023-12-31T23:59:00+00:00"
+                    },
+                    "recorded_by": {
+                        "description": "The identity that recorded the resource.",
+                        "format": "bigint",
+                        "type": "integer",
+                        "readOnly": true,
+                        "example": 145
+                    },
+                    "party_membership": {
+                        "description": "Embedded party_membership",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/party_membership_response"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "party_membership_id",
+                    "email_notifications",
                     "recorded_at",
                     "recorded_by"
                 ]
@@ -24162,6 +24254,443 @@
                         },
                         "description": "Comma-separated list of related resources to embed in the response."
                     },
+                    {
+                        "$ref": "#/components/parameters/ApiVersion"
+                    }
+                ]
+            }
+        },
+        "/party_membership_setting": {
+            "summary": "Party Membership Setting",
+            "description": "",
+            "get": {
+                "operationId": "list_party_membership_setting",
+                "summary": "List Party Membership Setting",
+                "description": "List [Party Membership Setting](https://elhub.github.io/flex-information-system/resources/party_membership_setting/)",
+                "tags": [
+                    "party_membership_setting"
+                ],
+                "parameters": [
+                    {
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^eq\\.[0-9]+$"
+                        },
+                        "example": "eq.55",
+                        "description": "Unique surrogate identifier.",
+                        "name": "id"
+                    },
+                    {
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^eq\\.[0-9]+$"
+                        },
+                        "example": "eq.55",
+                        "description": "Reference to the party membership that the settings belong to.",
+                        "name": "party_membership_id"
+                    },
+                    {
+                        "description": "Filtering Columns",
+                        "in": "query",
+                        "name": "select",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Ordering",
+                        "in": "query",
+                        "name": "order",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Limiting and Pagination",
+                        "in": "query",
+                        "name": "offset",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Limiting and Pagination",
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "embed",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Comma-separated list of related resources to embed in the response."
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiVersion"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/party_membership_setting_response"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "206": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/party_membership_setting_response"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "Partial Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/error_message"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/empty_object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "406": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Not Acceptable"
+                    },
+                    "416": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Range Not Satisfiable"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": [
+                            "read:data:party_membership_setting"
+                        ]
+                    },
+                    {}
+                ]
+            }
+        },
+        "/party_membership_setting/{id}": {
+            "summary": "Party Membership Setting - single",
+            "description": "",
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "id",
+                    "required": true,
+                    "schema": {
+                        "format": "bigint",
+                        "type": "integer"
+                    },
+                    "example": 14
+                }
+            ],
+            "get": {
+                "operationId": "read_party_membership_setting",
+                "summary": "Read Party Membership Setting",
+                "description": "Read [Party Membership Setting](https://elhub.github.io/flex-information-system/resources/party_membership_setting/)",
+                "tags": [
+                    "party_membership_setting"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/party_membership_setting_response"
+                                }
+                            }
+                        },
+                        "description": "OK",
+                        "links": {
+                            "party_membership_id": {
+                                "operationId": "read_party_membership",
+                                "parameters": {
+                                    "path.id": "$response.body#/party_membership_id"
+                                },
+                                "description": "The `party_membership_id` value returned in the response can be used as the `id` parameter in `GET /party_membership/{id}`."
+                            }
+                        }
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/error_message"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/empty_object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "406": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Not Acceptable"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": [
+                            "read:data:party_membership_setting"
+                        ]
+                    },
+                    {}
+                ],
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "embed",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Comma-separated list of related resources to embed in the response."
+                    },
+                    {
+                        "$ref": "#/components/parameters/ApiVersion"
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "update_party_membership_setting",
+                "summary": "Update Party Membership Setting",
+                "description": "Update [Party Membership Setting](https://elhub.github.io/flex-information-system/resources/party_membership_setting/)",
+                "tags": [
+                    "party_membership_setting"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/party_membership_setting_update_request"
+                            }
+                        }
+                    },
+                    "description": "party_membership_setting",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/party_membership_setting_response"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "204": {
+                        "content": {},
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/error_message"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/empty_object"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "406": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Not Acceptable"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/error_message"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": [
+                            "manage:data:party_membership_setting"
+                        ]
+                    }
+                ],
+                "parameters": [
                     {
                         "$ref": "#/components/parameters/ApiVersion"
                     }

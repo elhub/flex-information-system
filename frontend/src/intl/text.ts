@@ -40,6 +40,11 @@ export type TextKey =
   | "notification.source.service_providing_group_product_application"
   | "notification.source.service_providing_group_product_suspension"
   | "notification.source.system_operator_product_type"
+  | "notification_settings.title"
+  | "notification_settings.description"
+  | "notification_settings.email_notifications"
+  | "notification_settings.load_error"
+  | "notification_settings.update_error"
   | "no"
   | "delete_confirm"
   | "dashboard.application"
@@ -349,6 +354,7 @@ export type TextKey =
   | "user_dropdown_assume_party"
   | "user_dropdown_my_entity"
   | "user_dropdown_user"
+  | "user_dropdown_notification_settings"
   | "user_dropdown_organisation_administrator"
   | "header_nav_dashboard"
   | "header_nav_controllable_units"
@@ -609,6 +615,14 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Product suspension",
     "notification.source.system_operator_product_type":
       "System operator product type",
+    "notification_settings.title": "Notification settings",
+    "notification_settings.description":
+      "Here you choose which notifications you receive when you act on behalf of %{party}. The settings only apply to you and to this party. Other parties you are a member of have their own settings.",
+    "notification_settings.email_notifications": "Email notifications",
+    "notification_settings.load_error":
+      "Could not load your notification settings, please try again later.",
+    "notification_settings.update_error":
+      "Could not save your notification settings, please try again later.",
     no: "No",
     delete_confirm:
       "Are you sure you want to delete this item? This action cannot be undone.",
@@ -887,6 +901,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     user_dropdown_assume_party: "Assume party",
     user_dropdown_my_entity: "My entity",
     user_dropdown_user: "User",
+    user_dropdown_notification_settings: "Notification settings",
     user_dropdown_organisation_administrator: "Organisation administrator",
     header_nav_dashboard: "Dashboard",
     header_nav_controllable_units: "Controllable units",
@@ -1160,6 +1175,14 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Produktsuspensjon",
     "notification.source.system_operator_product_type":
       "Systemoperatørens produkttype",
+    "notification_settings.title": "Varselinnstillinger",
+    "notification_settings.description":
+      "Her velger du hvilke varsler du mottar når du handler på vegne av %{party}. Innstillingene gjelder bare deg og denne parten. Andre parter du er medlem av har egne innstillinger.",
+    "notification_settings.email_notifications": "E-postvarsler",
+    "notification_settings.load_error":
+      "Kunne ikke laste varselinnstillingene dine, prøv igjen senere.",
+    "notification_settings.update_error":
+      "Kunne ikke lagre varselinnstillingene dine, prøv igjen senere.",
     delete_confirm:
       "Er du sikker på at du vil slette dette elementet? Denne handlingen kan ikke angres.",
     service_providing_group: "Fleksibilitetsgruppe",
@@ -1449,6 +1472,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     user_dropdown_assume_party: "Velg part",
     user_dropdown_my_entity: "Min entitet",
     user_dropdown_user: "Bruker",
+    user_dropdown_notification_settings: "Varselinnstillinger",
     user_dropdown_organisation_administrator: "Organisasjonsadministrator",
     header_nav_dashboard: "Oversikt",
     header_nav_controllable_units: "Kontrollerbare enheter",

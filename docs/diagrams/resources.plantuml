@@ -46,6 +46,8 @@ digraph flex {
     party_membership    [label="{party_membership}|{The relation between\na party and entity.}|{🕰️}" shape=record style=solid]
     party_membership -> party     [label=party_id]
     party_membership -> entity     [label=entity_id]
+    party_membership_setting    [label="{party_membership_setting}|{Personal settings of an\nentity for its\nmembership of a party.}" shape=record style=solid]
+    party_membership_setting -> party_membership     [label=party_membership_id]
     identity    [label="{identity}|{Resource uniquely\nidentifying a user\nby linking its\nentity and the\npotentially assumed\nparty.}" shape=record style=solid]
     identity -> entity     [label=entity_id]
     identity -> entity     [label=entity_name]

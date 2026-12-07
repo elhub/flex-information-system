@@ -1,6 +1,7 @@
 import { BodyText, Button, Dropdown, Loader } from "../ui";
 import {
   IconBean,
+  IconAlarmBell,
   IconBuilding,
   IconChevronDown,
   IconExternal,
@@ -12,6 +13,7 @@ import {
   getStorage,
   useDataProvider,
   useGetIdentity,
+  usePermissions,
   useRedirect,
   useTranslate,
 } from "ra-core";
@@ -21,6 +23,7 @@ import {
   userGuideURL,
 } from "../../httpConfig";
 import { FlexIdentity, sessionInfoKey } from "../../auth";
+import { Permissions } from "../../auth/permissions";
 
 const UserDropdown = () => {
   const { data: rawIdentity, isLoading } = useGetIdentity();
@@ -28,6 +31,7 @@ const UserDropdown = () => {
   const redirect = useRedirect();
   const translate = useTranslate();
   const dataProvider = useDataProvider();
+  const { permissions } = usePermissions<Permissions>();
 
   if (isLoading) {
     return <Loader size="small" />;
@@ -62,6 +66,10 @@ const UserDropdown = () => {
     redirect(`/party/${identity.partyID}/show`);
   };
 
+  const handleNotificationSettings = () => {
+    redirect("/notification-settings");
+  };
+
   const handleLogout = () => {
     getStorage().removeItem(sessionInfoKey);
     redirect(`${authURL}/logout`);
@@ -87,6 +95,16 @@ const UserDropdown = () => {
     },
   ];
   const dropDownEntityItems = [
+    ...(identity?.partyID &&
+    permissions?.allow("party_membership_setting", "read")
+      ? [
+          {
+            label: translate("text.user_dropdown_notification_settings"),
+            icon: IconAlarmBell,
+            onClick: handleNotificationSettings,
+          },
+        ]
+      : []),
     {
       label: identity?.entityName ?? translate("text.user_dropdown_my_entity"),
       icon: IconUser,

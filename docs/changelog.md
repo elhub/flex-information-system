@@ -4,6 +4,17 @@ This changelog tracks all changes that are visible in our API.
 
 <!-- markdownlint-disable MD013 -->
 
+## 2026-12-07
+
+* **Added the _Party Membership Setting_ resource.**
+  It holds the personal settings of an entity for each of its party memberships, such as whether
+  to receive email notifications (`email_notifications`, enabled by default). One setting is created
+  automatically with every party membership. The `GET /party_membership_setting` list endpoint and
+  the `PATCH /party_membership_setting/{id}` update endpoint require the `read:data:party_membership_setting`
+  and `manage:data:party_membership_setting` scopes respectively. Users can only read and update
+  the setting of their own membership of the party they are acting on behalf of.
+* **Added the `setting` embedding to the _Party Membership_ resource.**
+
 ## 2026-12-01
 
 * **Added a refresh endpoint to the auth API.**
