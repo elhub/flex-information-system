@@ -83,11 +83,7 @@ export const AccountingPointShowTabs = ({
     : undefined;
 
   return (
-    <Tabs
-      value={tab}
-      onChange={setTab}
-      className="relative top-[-24px] h-full flex flex-col"
-    >
+    <Tabs value={tab} onChange={setTab}>
       <Tabs.List>
         <Tabs.Tab label={translate("text.tab.overview")} value="overview" />
         <Tabs.Tab
