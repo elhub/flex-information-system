@@ -28,7 +28,7 @@ as input.
 | `automatic_voltage`                           | Automatic Voltage                        | voltage control       |                      |
 | `manual_voltage`                              | Manual Voltage                           | voltage control       |                      |
 | `automatic_fast_frequency`                    | Fast Frequency                           | balancing             | FFR Profil, FFR Flex |
-| `automatic_frequency_containment`             | Frequency Containment                    | balancing             | FCR-N                |
+| `automatic_frequency_containment_normal`      | Frequency Containment                    | balancing             | FCR-N                |
 | `automatic_frequency_containment_disturbance` | Frequency Containment Disturbance        | balancing             | FCR-D                |
 | `automatic_frequency_restoration`             | Automatic Frequency Restoration          | balancing             | aFRR CM              |
 | `manual_frequency_restoration`                | Manual Frequency Restoration             | balancing             | mFFR-EAM, mFFR-CM    |

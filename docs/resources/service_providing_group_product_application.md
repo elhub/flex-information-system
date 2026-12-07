@@ -45,27 +45,6 @@ The system also checks this regularly, so any missing grid prequalifications are
 
 ## Fields
 
-<<<<<<< HEAD
-| Name                                                                                                                     | Description                                                                                                                       | Format                                                                                                                                               | Reference                                                         |
-|--------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
-| <a name="field-id" href="#field-id">id</a>                                                                               | Unique surrogate identifier.                                                                                                      | bigint<br/>Read only                                                                                                                                 |                                                                   |
-| <a name="field-service_providing_group_id" href="#field-service_providing_group_id">service_providing_group_id</a>       | Reference to the service providing group.                                                                                         | bigint<br/>Required<br/>Non-updatable                                                                                                                | [service_providing_group.id](service_providing_group.md#field-id) |
-| <a name="field-procuring_system_operator_id" href="#field-procuring_system_operator_id">procuring_system_operator_id</a> | Reference to the procuring system operator.                                                                                       | bigint<br/>Required<br/>Non-updatable                                                                                                                | [party.id](party.md#field-id)                                     |
-| <a name="field-product_type_ids" href="#field-product_type_ids">product_type_ids</a>                                     | References to the product types.                                                                                                  | <br/>Required<br/>Array of bigint                                                                                                                    | [product_type.id](product_type.md#field-id)                       |
-| <a name="field-status" href="#field-status">status</a>                                                                   | The status of the application.                                                                                                    | text<br/>One of: `requested`, `prequalification`, `temporary_qualified`, `prequalified`, `verified`, `rejected`, `inactive`<br/>Default: `requested` |                                                                   |
-| <a name="field-maximum_active_power_up" href="#field-maximum_active_power_up">maximum_active_power_up</a>                | The maximum active power applied for in regulation direction up. Stored in kilowatts.                                             | decimal<br/>Required<br/>Min: `0`<br/>Max: `999999.999`<br/>Multiple of: `0.001`                                                                     |                                                                   |
-| <a name="field-maximum_active_power_down" href="#field-maximum_active_power_down">maximum_active_power_down</a>          | The maximum active power applied for in regulation direction down. Stored in kilowatts.                                           | decimal<br/>Required<br/>Min: `0`<br/>Max: `999999.999`<br/>Multiple of: `0.001`                                                                     |                                                                   |
-| <a name="field-additional_information" href="#field-additional_information">additional_information</a>                   | Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).                   | text<br/>Max length: `512`                                                                                                                           |                                                                   |
-| <a name="field-prequalified_at" href="#field-prequalified_at">prequalified_at</a>                                        | When the product application was last prequalified.                                                                               | date-time                                                                                                                                            |                                                                   |
-| <a name="field-verified_at" href="#field-verified_at">verified_at</a>                                                    | When the product application was last verified.                                                                                   | date-time                                                                                                                                            |                                                                   |
-| <a name="field-ramping_capability" href="#field-ramping_capability">ramping_capability</a>                               | Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation. | text<br/>One of: `always`, `partial`, `never`                                                                                                        |                                                                   |
-| <a name="field-ramping_description" href="#field-ramping_description">ramping_description</a>                            | Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).                          | text                                                                                                                                                 |                                                                   |
-| <a name="field-created_at" href="#field-created_at">created_at</a>                                                       | When the application was first created.                                                                                           | date-time<br/>Read only                                                                                                                              |                                                                   |
-| <a name="field-complete_at" href="#field-complete_at">complete_at</a>                                                    | When the application was last marked complete by the procuring system operator.                                                   | date-time                                                                                                                                            |                                                                   |
-| <a name="field-requested_at" href="#field-requested_at">requested_at</a>                                                 | When the product application was put to requested.                                                                                | date-time                                                                                                                                            |                                                                   |
-| <a name="field-recorded_at" href="#field-recorded_at">recorded_at</a>                                                    | When the resource was recorded (created or updated) in the system.                                                                | date-time<br/>Read only                                                                                                                              |                                                                   |
-| <a name="field-recorded_by" href="#field-recorded_by">recorded_by</a>                                                    | The identity that recorded the resource.                                                                                          | bigint<br/>Read only                                                                                                                                 |                                                                   |
-=======
 | Name                                                                                                                     | Description                                                                                                                       | Format                                                                                                                                   | Reference                                                         |
 |--------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
 | <a name="field-id" href="#field-id">id</a>                                                                               | Unique surrogate identifier.                                                                                                      | bigint<br/>Read only                                                                                                                     |                                                                   |
@@ -73,8 +52,8 @@ The system also checks this regularly, so any missing grid prequalifications are
 | <a name="field-procuring_system_operator_id" href="#field-procuring_system_operator_id">procuring_system_operator_id</a> | Reference to the procuring system operator.                                                                                       | bigint<br/>Required<br/>Non-updatable                                                                                                    | [party.id](party.md#field-id)                                     |
 | <a name="field-product_type_ids" href="#field-product_type_ids">product_type_ids</a>                                     | References to the product types.                                                                                                  | <br/>Required<br/>Array of bigint<br/>Must be exactly one product type                                                                   | [product_type.id](product_type.md#field-id)                       |
 | <a name="field-status" href="#field-status">status</a>                                                                   | The status of the application.                                                                                                    | text<br/>One of: `requested`, `prequalification`, `temporary_qualified`, `prequalified`, `verified`, `rejected`<br/>Default: `requested` |                                                                   |
-| <a name="field-maximum_active_power_up" href="#field-maximum_active_power_up">maximum_active_power_up</a>                | The maximum active power applied for in regulation direction up. Stored in kilowatts.                                             | decimal<br/>Required<br/>Min: `0`<br/>Max: `999999.999`<br/>Multiple of: `0.001`                                                         |                                                                   |
-| <a name="field-maximum_active_power_down" href="#field-maximum_active_power_down">maximum_active_power_down</a>          | The maximum active power applied for in regulation direction down. Stored in kilowatts.                                           | decimal<br/>Required<br/>Min: `0`<br/>Max: `999999.999`<br/>Multiple of: `0.001`                                                         |                                                                   |
+| <a name="field-maximum_active_power" href="#field-maximum_active_power">maximum_active_power</a>                         | The maximum active power applied for. Stored in kilowatts.                                                                        | Object.<br/>See below                                                                                                                    |                                                                   |
+| <a name="field-approved_maximum_active_power" href="#field-approved_maximum_active_power">maximum_active_power</a>       | The maximum active power approved by procuring system operator.                                                                   | Object.<br/>See below                                                                                                                    |                                                                   |
 | <a name="field-additional_information" href="#field-additional_information">additional_information</a>                   | Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).                   | text<br/>Max length: `512`                                                                                                               |                                                                   |
 | <a name="field-prequalified_at" href="#field-prequalified_at">prequalified_at</a>                                        | When the product application was last prequalified.                                                                               | date-time                                                                                                                                |                                                                   |
 | <a name="field-verified_at" href="#field-verified_at">verified_at</a>                                                    | When the product application was last verified.                                                                                   | date-time                                                                                                                                |                                                                   |
@@ -84,7 +63,6 @@ The system also checks this regularly, so any missing grid prequalifications are
 | <a name="field-complete_at" href="#field-complete_at">complete_at</a>                                                    | When the application was last marked complete by the procuring system operator.                                                   | date-time                                                                                                                                |                                                                   |
 | <a name="field-recorded_at" href="#field-recorded_at">recorded_at</a>                                                    | When the resource was recorded (created or updated) in the system.                                                                | date-time<br/>Read only                                                                                                                  |                                                                   |
 | <a name="field-recorded_by" href="#field-recorded_by">recorded_by</a>                                                    | The identity that recorded the resource.                                                                                          | bigint<br/>Read only                                                                                                                     |                                                                   |
->>>>>>> c26f9be8 (docs: flat api for supporting multiple products in spgpa (FLEX-1560))
 
 ## Validation Rules
 
@@ -96,35 +74,56 @@ The system also checks this regularly, so any missing grid prequalifications are
 | SPGPA-VAL004        | If `status` is set to `prequalified`, then `prequalified_at` must already be specified in the resource or the request.           | DONE   |
 | SPGPA-VAL005        | If `status` is set to `verified`, then `verified_at` must already be specified in the resource or the request.                   | DONE   |
 | SPGPA-VAL006        | If `status` is set to `rejected`, then both `prequalified_at` and `verified_at` must be unset in the resource or by the request. | DONE   |
-| SPGPA-VAL007        | Fields must, can or must not be set based on the `product_type` matrix below.                                                    | DONE   |
+| SPGPA-VAL007        | Fields _must_, _can_ or _must_ not be set based on the `product_type` matrix below.                                              | TODO   |
 | SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                          | DONE   |
 | SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.     | DONE   |
+| SPGPA-VAL012        | `maximum_active_power` must contain all product types specified in `product_type_ids`.                                           | TODO   |
 
 ### Field and product type validation
 
 The following table what fields are required (R), optional (O) or disallowed (X)
-per product type. The product names are the short names in the [product type
-overview](./product_type.md).
+per product type. The product names are the short product names in the
+[product type overview](./product_type.md).
 
 
-| Field                        | Group   | New field? | mFRR | FCR-N | FCR-D | Comment |
-|------------------------------|---------|------------|------|-------|-------|---------|
-| service_provider_contact     | contact | Yes        | R    | R     | R     |         |
-| technical_aggergator_contact | contact | Yes        | O    | R     | R     |         |
-| maximum_active_power         | normal  | Yes        | X    | R     | X     |         |
-| maximum_active_power_up      | normal  | No         | R    | X     | R     |         |
-| maximum_active_power_down    | normal  | No         | R    | X     | R     |         |
-| ramping_capability           | ramping | No         | R    | X     | X     |         |
-| ramping_description          | ramping | No         | R    | X     | X     |         |
-| variable_energy_flow         |         | Yes        | O    | R     | R     |         |
-| limited_energy_reservoir     |         | Yes        | O    | R     | R     |         |
-| planned_test_date            |         | Yes        | O    | R     | R     |         |
+| Field                                 | Group       | New field? | mFRR(-D) | FCR-N/D | Comment |
+|---------------------------------------|-------------|------------|----------|---------|---------|
+| service_provider_contact              | contact     | Yes        | R        | R       |         |
+| technical_aggergator_contact          | contact     | Yes        | O        | R       |         |
+| ramping_capability                    | ramping     | No         | R        | X       |         |
+| ramping_description                   | ramping     | No         | R        | X       |         |
+| variable_energy_flow                  |             | Yes        | O        | R       |         |
+| limited_energy_reservoir              |             | Yes        | O        | R       |         |
+| planned_test_date                     |             | Yes        | O        | R       |         |
 
-Additional fields for system operator approved maximum active power:
+### Maximum active power
 
-* approved_power
-* approved_power_up
-* approved_power_down
+For each product type, the application must specify the applied maximum active
+power. This is done in a object where keys are product types. Example:
+
+```json
+{
+    ...
+    "maximum_active_power" : {
+        "automatic_frequency_containment_normal" : {
+            "up" : 12,
+            "down" : 12
+        },
+        "automatic_frequency_containment_disturbance" : {
+            "up" : 12,
+            "down" : 13
+        }
+
+    }
+}
+```
+
+For some product types, like `automatic_frequency_containment_normal`, up must be equal to down.
+
+Application response is given with a combination of the `status` field,
+timestamps and the `approved_maximum_active_power` field.
+`approved_maximum_active_power` follows the same structure as
+`maximum_active_power`
 
 ## Notifications
 
