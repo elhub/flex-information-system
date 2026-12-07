@@ -12,11 +12,12 @@ import { HashRouter, Route, Routes } from "react-router-dom";
 import { apiURL, httpClient } from "./httpConfig";
 
 import { authProvider } from "./auth";
+import { handleAuthError, retryUnlessAuthError } from "./auth/handleAuthError";
 import { elhubTheme } from "./theme";
 import { LoginPage } from "./LoginPage";
 import { AssumePartyPage } from "./AssumePartyPage";
 import { PrivacyPolicyPage } from "./privacy-policy/PrivacyPolicyPage";
-import { QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
 import { createAllResources } from "./resources";
 
@@ -69,8 +70,18 @@ const Layout = ({ children }: LayoutProps) => (
 
 // shared QueryClient instance used by both the Admin component and the auth
 // provider (allows auth provider to invalidate permissions cache after
-// checkAuth populates local storage)
-const queryClient = new QueryClient();
+// checkAuth populates local storage). Errors from queries and mutations that
+// do not go through React-Admin are checked by the auth provider as well.
+const onError = (error: unknown) =>
+  handleAuthError(error, auth, () => queryClient.clear());
+
+const queryClient: QueryClient = new QueryClient({
+  defaultOptions: { queries: { retry: retryUnlessAuthError } },
+  queryCache: new QueryCache({ onError }),
+  mutationCache: new MutationCache({ onError }),
+});
+
+const auth = authProvider(queryClient);
 
 export const App = () => {
   return (
@@ -83,7 +94,7 @@ export const App = () => {
           path="/*"
           element={
             <Admin
-              authProvider={authProvider(queryClient)}
+              authProvider={auth}
               i18nProvider={useI18nProvider()}
               dashboard={Dashboard}
               dataProvider={dataProvider}
