@@ -1177,7 +1177,7 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Systemoperatørens produkttype",
     "notification_settings.title": "Varselinnstillinger",
     "notification_settings.description":
-      "Her velger du hvilke varsler du mottar når du handler på vegne av %{party}. Innstillingene gjelder bare deg og denne parten. Andre parter du er medlem av har egne innstillinger.",
+      "Her velger du hvilke varsler du mottar når du handler på vegne av %{party}. Innstillingene gjelder bare deg og denne aktøren. Andre aktører du er medlem av har egne innstillinger.",
     "notification_settings.email_notifications": "E-postvarsler",
     "notification_settings.load_error":
       "Kunne ikke laste varselinnstillingene dine, prøv igjen senere.",
