@@ -500,6 +500,21 @@
                             }
                         ],
                         "nullable": true
+                    },
+                    "area_member": {
+                        "description": "Embedded area_member",
+                        "oneOf": [
+                            {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/area_member_response"
+                                }
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -614,21 +629,6 @@
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/substation_cluster_response"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "nullable": true
-                    },
-                    "area_member": {
-                        "description": "Embedded area_member",
-                        "oneOf": [
-                            {
-                                "type": "array",
-                                "items": {
-                                    "$ref": "#/components/schemas/area_member_response"
-                                }
                             },
                             {
                                 "type": "null"
@@ -792,7 +792,7 @@
             },
             "area_response": {
                 "summary": "Response - Area",
-                "description": "Response schema - A logical area in the grid model, defined by the substations and lines it contains. Synchronised from the Nemo flexibility coordination areas.",
+                "description": "Response schema - A logical area in the grid, defined by the substations and lines it contains. Synchronised from the Nemo flexibility coordination areas.",
                 "type": "object",
                 "properties": {
                     "id": {
@@ -807,7 +807,7 @@
                         "format": "text",
                         "type": "string",
                         "readOnly": true,
-                        "example": "Trøndelag"
+                        "example": "Bobleland"
                     },
                     "business_id": {
                         "description": "The business identifier of the area.",
@@ -815,14 +815,6 @@
                         "type": "string",
                         "readOnly": true,
                         "example": "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e"
-                    },
-                    "type": {
-                        "description": "The type of the area.",
-                        "format": "text",
-                        "type": "string",
-                        "nullable": true,
-                        "readOnly": true,
-                        "example": "flexibility_coordination"
                     },
                     "recorded_at": {
                         "description": "When the resource was recorded (created or updated) in the system.",
@@ -864,7 +856,7 @@
             },
             "area_member_response": {
                 "summary": "Response - Area Member",
-                "description": "Response schema - A substation, and optionally a line, that is part of an area in the grid model.",
+                "description": "Response schema - A substation, and optionally a line, that is part of a grid area.",
                 "type": "object",
                 "properties": {
                     "id": {
@@ -881,8 +873,8 @@
                         "readOnly": true,
                         "example": 1
                     },
-                    "substation_id": {
-                        "description": "The substation that is part of the area.",
+                    "substation_cluster_id": {
+                        "description": "The substation cluster that is part of the area.",
                         "format": "bigint",
                         "type": "integer",
                         "readOnly": true,
@@ -922,11 +914,11 @@
                         ],
                         "nullable": true
                     },
-                    "substation": {
-                        "description": "Embedded substation",
+                    "substation_cluster": {
+                        "description": "Embedded substation_cluster",
                         "oneOf": [
                             {
-                                "$ref": "#/components/schemas/substation_response"
+                                "$ref": "#/components/schemas/substation_cluster_response"
                             },
                             {
                                 "type": "null"
@@ -950,7 +942,7 @@
                 "required": [
                     "id",
                     "area_id",
-                    "substation_id",
+                    "substation_cluster_id",
                     "recorded_at",
                     "recorded_by"
                 ]
@@ -2124,15 +2116,6 @@
                         "description": "The business identifier of the area."
                     },
                     {
-                        "in": "query",
-                        "name": "type",
-                        "schema": {
-                            "type": "string"
-                        },
-                        "example": "eq.sometype",
-                        "description": "The type of the area."
-                    },
-                    {
                         "description": "Filtering Columns",
                         "in": "query",
                         "name": "select",
@@ -2453,8 +2436,8 @@
                             "pattern": "^eq\\.[0-9]+$"
                         },
                         "example": "eq.55",
-                        "description": "The substation that is part of the area.",
-                        "name": "substation_id"
+                        "description": "The substation cluster that is part of the area.",
+                        "name": "substation_cluster_id"
                     },
                     {
                         "in": "query",
@@ -2665,12 +2648,12 @@
                                 },
                                 "description": "The `area_id` value returned in the response can be used as the `id` parameter in `GET /area/{id}`."
                             },
-                            "substation_id": {
-                                "operationId": "read_substation",
+                            "substation_cluster_id": {
+                                "operationId": "read_substation_cluster",
                                 "parameters": {
-                                    "path.id": "$response.body#/substation_id"
+                                    "path.id": "$response.body#/substation_cluster_id"
                                 },
-                                "description": "The `substation_id` value returned in the response can be used as the `id` parameter in `GET /substation/{id}`."
+                                "description": "The `substation_cluster_id` value returned in the response can be used as the `id` parameter in `GET /substation_cluster/{id}`."
                             },
                             "line_id": {
                                 "operationId": "read_line",

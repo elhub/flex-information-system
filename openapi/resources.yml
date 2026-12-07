@@ -3510,18 +3510,6 @@ resources:
           en: Business ID
           nb: Forretnings-ID
           nn: Forretnings-ID
-      type:
-        description: The type of the area.
-        format: text
-        type: string
-        nullable: true
-        readOnly: true
-        x-filter: true
-        example: null
-        x-intl:
-          en: Type
-          nb: Type
-          nn: Type
 
   - id: area_member
     acronym: ARM
@@ -3569,21 +3557,21 @@ resources:
           en: Area
           nb: Område
           nn: Område
-      substation_id:
-        description: The substation that is part of the area.
+      substation_cluster_id:
+        description: The substation cluster that is part of the area.
         format: bigint
         type: integer
         readOnly: true
         x-filter: true
         x-foreign-key:
-          resource: substation
+          resource: substation_cluster
           field: id
           cardinality: many-to-one
         example: 1
         x-intl:
-          en: Substation
-          nb: Stasjon
-          nn: Stasjon
+          en: Substation cluster
+          nb: Stasjonsklynge
+          nn: Stasjonsklynge
       line_id:
         description: The line that is part of the area, if any.
         format: bigint

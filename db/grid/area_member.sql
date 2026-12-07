@@ -13,7 +13,7 @@ WITH (security_invoker = true) AS (
         recorded_by,
         lower(record_time_range) AS recorded_at,
         area_id,
-        substation_id,
+        substation_cluster_id,
         line_id
     FROM flex.area_member
 );

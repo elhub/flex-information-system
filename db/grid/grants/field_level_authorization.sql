@@ -474,7 +474,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -485,7 +484,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -496,7 +494,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -507,7 +504,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -518,7 +514,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -529,7 +524,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -540,7 +534,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -551,7 +544,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -562,7 +554,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -573,7 +564,6 @@ GRANT SELECT (
     id,
     name,
     business_id,
-    type,
     recorded_at,
     recorded_by
 ) ON TABLE
@@ -583,7 +573,7 @@ TO flex_entity;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -594,7 +584,7 @@ TO flex_balance_responsible_party;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -605,7 +595,7 @@ TO flex_energy_supplier;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -616,7 +606,7 @@ TO flex_end_user;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -627,7 +617,7 @@ TO flex_flexibility_information_system_operator;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -638,7 +628,7 @@ TO flex_market_operator;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -649,7 +639,7 @@ TO flex_system_operator;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -660,7 +650,7 @@ TO flex_service_provider;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -671,7 +661,7 @@ TO flex_third_party;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by
@@ -682,7 +672,7 @@ TO flex_organisation;
 GRANT SELECT (
     id,
     area_id,
-    substation_id,
+    substation_cluster_id,
     line_id,
     recorded_at,
     recorded_by

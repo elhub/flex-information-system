@@ -230,6 +230,7 @@ test-migrations revision="main":
     git worktree add "$WORKTREE_DIR" {{ revision }}
     ln -sf "$(pwd)/.bin" "$WORKTREE_DIR/.bin"
     ln -sf "$(pwd)/test/keys" "$WORKTREE_DIR/test/keys"
+    ln -sf "$(pwd)/db/unload.sh" "$WORKTREE_DIR/db/unload.sh"
 
     cleanup() {
         echo "Cleaning up worktree..."
@@ -240,10 +241,8 @@ test-migrations revision="main":
 
     # Run reset in the worktree
     echo "Running 'just reload' on {{ revision }}..."
-    UNLOAD_SCRIPT="$(pwd)/db/unload.sh"
     cd "$WORKTREE_DIR"
-    PGHOST=localhost "$UNLOAD_SCRIPT"
-    just load
+    just reload
 
     # Return to original directory and run load
     cd -

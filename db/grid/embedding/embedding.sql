@@ -120,37 +120,37 @@ grid.member(
 )
 TO flex_common, flex_entity;
 
--- changeset flex:area_member-substation_id-to-substation runOnChange:true endDelimiter:--
-CREATE OR REPLACE FUNCTION grid.substation(
+-- changeset flex:area_member-substation_cluster_id-to-substation_cluster runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION grid.substation_cluster(
     grid.area_member
 )
-RETURNS SETOF grid.substation ROWS 1 AS $$
+RETURNS SETOF grid.substation_cluster ROWS 1 AS $$
   select *
-  from grid.substation
-  where id = $1.substation_id
+  from grid.substation_cluster
+  where id = $1.substation_cluster_id
 $$ STABLE LANGUAGE sql;
 
--- changeset flex:area_member-substation_id-to-substation-grant runOnChange:true endDelimiter:--
+-- changeset flex:area_member-substation_cluster_id-to-substation_cluster-grant runOnChange:true endDelimiter:--
 GRANT EXECUTE ON FUNCTION
-grid.substation(
+grid.substation_cluster(
     grid.area_member
 )
 TO flex_common, flex_entity;
 
--- changeset flex:substation-id-to-area_member runOnChange:true endDelimiter:--
+-- changeset flex:substation_cluster-id-to-area_member runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION grid.area_member(
-    grid.substation
+    grid.substation_cluster
 )
 RETURNS SETOF grid.area_member AS $$
   select *
   from grid.area_member
-  where substation_id = $1.id
+  where substation_cluster_id = $1.id
 $$ STABLE LANGUAGE sql;
 
--- changeset flex:substation-id-to-area_member-grant runOnChange:true endDelimiter:--
+-- changeset flex:substation_cluster-id-to-area_member-grant runOnChange:true endDelimiter:--
 GRANT EXECUTE ON FUNCTION
 grid.area_member(
-    grid.substation
+    grid.substation_cluster
 )
 TO flex_common, flex_entity;
 

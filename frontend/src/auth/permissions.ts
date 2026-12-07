@@ -66,14 +66,13 @@ export type PermissionTarget =
   | "area.name"
   | "area.recorded_at"
   | "area.recorded_by"
-  | "area.type"
   | "area_member"
   | "area_member.area_id"
   | "area_member.id"
   | "area_member.line_id"
   | "area_member.recorded_at"
   | "area_member.recorded_by"
-  | "area_member.substation_id"
+  | "area_member.substation_cluster_id"
   | "controllable_unit"
   | "controllable_unit.accounting_point_id"
   | "controllable_unit.additional_information"
@@ -857,10 +856,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -885,7 +880,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -2762,10 +2757,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -2790,7 +2781,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -4504,10 +4495,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -4532,7 +4519,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -6475,10 +6462,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -6503,7 +6486,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -10101,10 +10084,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -10129,7 +10108,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -11731,10 +11710,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -11759,7 +11734,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -14867,10 +14842,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -14895,7 +14866,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -18158,10 +18129,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -18186,7 +18153,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -19547,10 +19514,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -19575,7 +19538,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {
@@ -20085,10 +20048,6 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area.type",
-      operation: "read",
-    },
-    {
       target: "area_member.area_id",
       operation: "read",
     },
@@ -20113,7 +20072,7 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
-      target: "area_member.substation_id",
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {

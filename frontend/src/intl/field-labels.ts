@@ -58,13 +58,12 @@ export type FieldLabel =
   | "area.name"
   | "area.recorded_at"
   | "area.recorded_by"
-  | "area.type"
   | "area_member.area_id"
   | "area_member.id"
   | "area_member.line_id"
   | "area_member.recorded_at"
   | "area_member.recorded_by"
-  | "area_member.substation_id"
+  | "area_member.substation_cluster_id"
   | "controllable_unit.accounting_point_id"
   | "controllable_unit.additional_information"
   | "controllable_unit.business_id"
@@ -1076,12 +1075,11 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "area.id": "ID",
     "area.name": "Name",
     "area.business_id": "Business ID",
-    "area.type": "Type",
     "area.recorded_at": "Recorded at",
     "area.recorded_by": "Recorded by",
     "area_member.id": "ID",
     "area_member.area_id": "Area",
-    "area_member.substation_id": "Substation",
+    "area_member.substation_cluster_id": "Substation cluster",
     "area_member.line_id": "Line",
     "area_member.recorded_at": "Recorded at",
     "area_member.recorded_by": "Recorded by",
@@ -1876,12 +1874,11 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "area.id": "ID",
     "area.name": "Navn",
     "area.business_id": "Forretnings-ID",
-    "area.type": "Type",
     "area.recorded_at": "Registrert",
     "area.recorded_by": "Registrert av",
     "area_member.id": "ID",
     "area_member.area_id": "Område",
-    "area_member.substation_id": "Stasjon",
+    "area_member.substation_cluster_id": "Stasjonsklynge",
     "area_member.line_id": "Linje",
     "area_member.recorded_at": "Registrert",
     "area_member.recorded_by": "Registrert av",
@@ -2676,12 +2673,11 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "area.id": "ID",
     "area.name": "Namn",
     "area.business_id": "Forretnings-ID",
-    "area.type": "Type",
     "area.recorded_at": "Registrert",
     "area.recorded_by": "Registrert av",
     "area_member.id": "ID",
     "area_member.area_id": "Område",
-    "area_member.substation_id": "Stasjon",
+    "area_member.substation_cluster_id": "Stasjonsklynge",
     "area_member.line_id": "Linje",
     "area_member.recorded_at": "Registrert",
     "area_member.recorded_by": "Registrert av",

@@ -28,7 +28,7 @@ object GeneratedGridApiRoutes {
         "area_member" to mapOf(
             "area" to "area",
             "line" to "line",
-            "substation" to "substation",
+            "substation_cluster" to "substation_cluster",
         ),
         "line" to mapOf(
             "area_member" to "area_member",
@@ -36,10 +36,10 @@ object GeneratedGridApiRoutes {
             "to_substation_cluster" to "substation_cluster",
         ),
         "substation" to mapOf(
-            "area_member" to "area_member",
             "substation_cluster" to "substation_cluster",
         ),
         "substation_cluster" to mapOf(
+            "area_member" to "area_member",
             "line" to "line",
             "substation" to "substation",
         ),

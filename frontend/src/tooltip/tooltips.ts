@@ -661,13 +661,13 @@ export const tooltips = {
   "area.id": "Unique surrogate identifier.",
   "area.name": "The name of the area.",
   "area.business_id": "The business identifier of the area.",
-  "area.type": "The type of the area.",
   "area.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "area.recorded_by": "The identity that recorded the resource.",
   "area_member.id": "Unique surrogate identifier.",
   "area_member.area_id": "The area that the substation (and line) belongs to.",
-  "area_member.substation_id": "The substation that is part of the area.",
+  "area_member.substation_cluster_id":
+    "The substation cluster that is part of the area.",
   "area_member.line_id": "The line that is part of the area, if any.",
   "area_member.recorded_at":
     "When the resource was recorded (created or updated) in the system.",

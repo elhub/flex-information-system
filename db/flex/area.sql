@@ -6,7 +6,6 @@ CREATE TABLE IF NOT EXISTS area (
     id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name text NOT NULL, -- noqa
     business_id text NOT NULL UNIQUE,
-    type text, -- noqa
     record_time_range tstzrange NOT NULL DEFAULT tstzrange(
         localtimestamp, null, '[)'
     ),

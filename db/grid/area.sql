@@ -13,7 +13,6 @@ WITH (security_invoker = true) AS (
         recorded_by,
         lower(record_time_range) AS recorded_at,
         name,
-        business_id,
-        type
+        business_id
     FROM flex.area
 );
