@@ -56,6 +56,15 @@ const dataProvider: DataProvider = {
       );
       return { ...response, data: newData };
     }),
+  // Forms send null for cleared optional fields (needed on update to clear a value).
+  // On create, omit them so database defaults apply.
+  create: (resource, params) =>
+    postgrestDataProvider.create(resource, {
+      ...params,
+      data: Object.fromEntries(
+        Object.entries(params.data).filter(([, v]) => v !== null),
+      ),
+    }),
 };
 
 const Layout = ({ children }: LayoutProps) => (

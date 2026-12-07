@@ -648,11 +648,11 @@ export const zNoticeStatus = z.enum(["active", "resolved"]);
  */
 export const zControllableUnitUpdateRequest = z.object({
   name: z.string().max(512).optional(),
-  start_date: z.iso.date().optional(),
+  start_date: z.iso.date().nullish(),
   status: zControllableUnitStatus.optional(),
   regulation_direction: zControllableUnitRegulationDirection.optional(),
   maximum_active_power: z.coerce.number().gte(0).lte(999999.999).optional(),
-  additional_information: z.string().optional(),
+  additional_information: z.string().nullish(),
 });
 
 /**
@@ -660,12 +660,12 @@ export const zControllableUnitUpdateRequest = z.object({
  */
 export const zControllableUnitCreateRequest = z.object({
   name: z.string().max(512),
-  start_date: z.iso.date().optional(),
+  start_date: z.iso.date().nullish(),
   status: zControllableUnitStatus.optional(),
   regulation_direction: zControllableUnitRegulationDirection,
   maximum_active_power: z.coerce.number().gte(0).lte(999999.999),
   accounting_point_id: z.coerce.number(),
-  additional_information: z.string().optional(),
+  additional_information: z.string().nullish(),
 });
 
 /**
@@ -706,8 +706,8 @@ export const zControllableUnitSuspensionCommentCreateRequest = z.object({
  */
 export const zControllableUnitServiceProviderUpdateRequest = z.object({
   contract_reference: z.string().max(128).optional(),
-  valid_from: z.iso.datetime({ offset: true }).optional(),
-  valid_to: z.iso.datetime({ offset: true }).optional(),
+  valid_from: z.iso.datetime({ offset: true }).nullish(),
+  valid_to: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
@@ -718,8 +718,8 @@ export const zControllableUnitServiceProviderCreateRequest = z.object({
   service_provider_id: z.coerce.number(),
   end_user_id: z.coerce.number(),
   contract_reference: z.string().max(128),
-  valid_from: z.iso.datetime({ offset: true }).optional(),
-  valid_to: z.iso.datetime({ offset: true }).optional(),
+  valid_from: z.iso.datetime({ offset: true }).nullish(),
+  valid_to: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
@@ -729,8 +729,8 @@ export const zServiceProvidingGroupUpdateRequest = z.object({
   name: z.string().max(128).optional(),
   bidding_zone: zServiceProvidingGroupBiddingZone.optional(),
   status: zServiceProvidingGroupStatus.optional(),
-  additional_information: z.string().optional(),
-  business_id: z.string().optional(),
+  additional_information: z.string().nullish(),
+  business_id: z.string().nullish(),
   business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
 });
 
@@ -742,8 +742,8 @@ export const zServiceProvidingGroupCreateRequest = z.object({
   service_provider_id: z.coerce.number(),
   bidding_zone: zServiceProvidingGroupBiddingZone,
   status: zServiceProvidingGroupStatus.optional(),
-  additional_information: z.string().optional(),
-  business_id: z.string().optional(),
+  additional_information: z.string().nullish(),
+  business_id: z.string().nullish(),
   business_id_type: zServiceProvidingGroupBusinessIdType.nullish(),
 });
 
@@ -752,7 +752,7 @@ export const zServiceProvidingGroupCreateRequest = z.object({
  */
 export const zServiceProvidingGroupMembershipUpdateRequest = z.object({
   valid_from: z.iso.datetime({ offset: true }).optional(),
-  valid_to: z.iso.datetime({ offset: true }).optional(),
+  valid_to: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
@@ -762,7 +762,7 @@ export const zServiceProvidingGroupMembershipCreateRequest = z.object({
   controllable_unit_id: z.coerce.number(),
   service_providing_group_id: z.coerce.number(),
   valid_from: z.iso.datetime({ offset: true }),
-  valid_to: z.iso.datetime({ offset: true }).optional(),
+  valid_to: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
@@ -771,7 +771,7 @@ export const zServiceProvidingGroupMembershipCreateRequest = z.object({
 export const zServiceProvidingGroupGridPrequalificationUpdateRequest = z.object(
   {
     status: zServiceProvidingGroupGridPrequalificationStatus.optional(),
-    prequalified_at: z.iso.datetime({ offset: true }).optional(),
+    prequalified_at: z.iso.datetime({ offset: true }).nullish(),
   },
 );
 
@@ -783,7 +783,7 @@ export const zServiceProvidingGroupGridPrequalificationCreateRequest = z.object(
     service_providing_group_id: z.coerce.number(),
     impacted_system_operator_id: z.coerce.number(),
     status: zServiceProvidingGroupGridPrequalificationStatus.optional(),
-    prequalified_at: z.iso.datetime({ offset: true }).optional(),
+    prequalified_at: z.iso.datetime({ offset: true }).nullish(),
   },
 );
 
@@ -880,15 +880,15 @@ export const zEntityCreateRequest = z.object({
  * Request schema for update operations - Client linked to an entity for JWT grant authentication methods.
  */
 export const zEntityClientUpdateRequest = z.object({
-  name: z.string().max(256).optional(),
-  party_id: z.coerce.number().optional(),
+  name: z.string().max(256).nullish(),
+  party_id: z.coerce.number().nullish(),
   scopes: z.array(zAuthScope).optional(),
   public_key: z
     .string()
     .regex(
       /^-----BEGIN PUBLIC KEY-----\nMIIB[-A-Za-z0-9+\/\n]*={0,3}\n-----END PUBLIC KEY-----$/,
     )
-    .optional(),
+    .nullish(),
 });
 
 /**
@@ -896,15 +896,15 @@ export const zEntityClientUpdateRequest = z.object({
  */
 export const zEntityClientCreateRequest = z.object({
   entity_id: z.coerce.number(),
-  name: z.string().max(256).optional(),
-  party_id: z.coerce.number().optional(),
+  name: z.string().max(256).nullish(),
+  party_id: z.coerce.number().nullish(),
   scopes: z.array(zAuthScope),
   public_key: z
     .string()
     .regex(
       /^-----BEGIN PUBLIC KEY-----\nMIIB[-A-Za-z0-9+\/\n]*={0,3}\n-----END PUBLIC KEY-----$/,
     )
-    .optional(),
+    .nullish(),
 });
 
 /**
@@ -968,11 +968,11 @@ export const zTechnicalResourceUpdateRequest = z.object({
   technology: z.array(zTechnology).min(1).optional(),
   maximum_active_power: z.coerce.number().gte(0).lte(999999.999).optional(),
   device_type: zDeviceType.optional(),
-  make: z.string().max(128).optional(),
-  model: z.string().max(128).optional(),
-  business_id: z.string().max(256).optional(),
+  make: z.string().max(128).nullish(),
+  model: z.string().max(128).nullish(),
+  business_id: z.string().max(256).nullish(),
   business_id_type: zTechnicalResourceBusinessIdType.nullish(),
-  additional_information: z.string().optional(),
+  additional_information: z.string().nullish(),
 });
 
 /**
@@ -984,11 +984,11 @@ export const zTechnicalResourceCreateRequest = z.object({
   technology: z.array(zTechnology).min(1),
   maximum_active_power: z.coerce.number().gte(0).lte(999999.999),
   device_type: zDeviceType,
-  make: z.string().max(128).optional(),
-  model: z.string().max(128).optional(),
-  business_id: z.string().max(256).optional(),
+  make: z.string().max(128).nullish(),
+  model: z.string().max(128).nullish(),
+  business_id: z.string().max(256).nullish(),
   business_id_type: zTechnicalResourceBusinessIdType.nullish(),
-  additional_information: z.string().optional(),
+  additional_information: z.string().nullish(),
 });
 
 /**
@@ -1011,7 +1011,7 @@ export const zAccountingPointGridLocationUpdateRequest = z.object({
     .optional(),
   name: z.string().max(512).optional(),
   nominal_voltage: z.coerce.number().gte(0).lte(999999.999).optional(),
-  additional_information: z.string().optional(),
+  additional_information: z.string().nullish(),
   quality: zAccountingPointGridLocationQuality.optional(),
 });
 
@@ -1028,7 +1028,7 @@ export const zAccountingPointGridLocationCreateRequest = z.object({
     ),
   name: z.string().max(512),
   nominal_voltage: z.coerce.number().gte(0).lte(999999.999),
-  additional_information: z.string().optional(),
+  additional_information: z.string().nullish(),
   quality: zAccountingPointGridLocationQuality,
 });
 
@@ -1054,7 +1054,7 @@ export const zSystemOperatorProductTypeCreateRequest = z.object({
 export const zServiceProviderProductApplicationUpdateRequest = z.object({
   product_type_ids: z.array(z.coerce.number()).optional(),
   status: zServiceProviderProductApplicationStatus.optional(),
-  qualified_at: z.iso.datetime({ offset: true }).optional(),
+  qualified_at: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
@@ -1065,7 +1065,7 @@ export const zServiceProviderProductApplicationCreateRequest = z.object({
   system_operator_id: z.coerce.number(),
   product_type_ids: z.array(z.coerce.number()),
   status: zServiceProviderProductApplicationStatus.optional(),
-  qualified_at: z.iso.datetime({ offset: true }).optional(),
+  qualified_at: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
@@ -1132,14 +1132,14 @@ export const zServiceProvidingGroupProductApplicationUpdateRequest = z.object({
     .gte(0)
     .lte(999999.999)
     .optional(),
-  additional_information: z.string().max(512).optional(),
-  prequalified_at: z.iso.datetime({ offset: true }).optional(),
-  verified_at: z.iso.datetime({ offset: true }).optional(),
+  additional_information: z.string().max(512).nullish(),
+  prequalified_at: z.iso.datetime({ offset: true }).nullish(),
+  verified_at: z.iso.datetime({ offset: true }).nullish(),
   ramping_capability:
     zServiceProvidingGroupProductApplicationRampingCapability.nullish(),
-  ramping_description: z.string().optional(),
-  complete_at: z.iso.datetime({ offset: true }).optional(),
-  requested_at: z.iso.datetime({ offset: true }).optional(),
+  ramping_description: z.string().nullish(),
+  complete_at: z.iso.datetime({ offset: true }).nullish(),
+  requested_at: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
@@ -1152,14 +1152,14 @@ export const zServiceProvidingGroupProductApplicationCreateRequest = z.object({
   status: zServiceProvidingGroupProductApplicationStatus.optional(),
   maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
   maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
-  additional_information: z.string().max(512).optional(),
-  prequalified_at: z.iso.datetime({ offset: true }).optional(),
-  verified_at: z.iso.datetime({ offset: true }).optional(),
+  additional_information: z.string().max(512).nullish(),
+  prequalified_at: z.iso.datetime({ offset: true }).nullish(),
+  verified_at: z.iso.datetime({ offset: true }).nullish(),
   ramping_capability:
     zServiceProvidingGroupProductApplicationRampingCapability.nullish(),
-  ramping_description: z.string().optional(),
-  complete_at: z.iso.datetime({ offset: true }).optional(),
-  requested_at: z.iso.datetime({ offset: true }).optional(),
+  ramping_description: z.string().nullish(),
+  complete_at: z.iso.datetime({ offset: true }).nullish(),
+  requested_at: z.iso.datetime({ offset: true }).nullish(),
 });
 
 /**
