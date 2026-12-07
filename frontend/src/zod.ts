@@ -28,19 +28,24 @@ const customErrorHandler = (schema: ZodRawShape, issue: $ZodRawIssue) => {
 // React admin does not support required fields in the schema, so we need to untype the resolver
 export const unTypedZodResolver = (schema: Schema) => {
   const fields = getFields(schema.shape);
-  // We want to normalize optional fields so we don't have to handle both null and undefined in forms.
-  // For optional fields, null and empty strings are converted to undefined.
+  // For optional fields, null and empty strings are normalized to null when the field is
+  // nullable, so a cleared field is sent as an explicit null on update (an undefined value
+  // would be dropped from the PATCH body and leave the old value in place). Optional fields
+  // that are not nullable are normalized to undefined. The data provider strips nulls on create.
   const normalizedSchema = z.object(
     Object.fromEntries(
-      Object.entries(fields).map(([key, value]) => [
-        key,
-        value.required
-          ? schema.shape[value.source]
-          : z.preprocess(
-              (value) => (value === null || value === "" ? undefined : value),
-              schema.shape[value.source],
-            ),
-      ]),
+      Object.entries(fields).map(([key, value]) => {
+        const fieldSchema = schema.shape[value.source];
+        if (value.required) return [key, fieldSchema];
+        const empty = isNullable(fieldSchema) ? null : undefined;
+        return [
+          key,
+          z.preprocess(
+            (v) => (v === null || v === "" ? empty : v),
+            fieldSchema,
+          ),
+        ];
+      }),
     ),
   );
 
@@ -48,6 +53,12 @@ export const unTypedZodResolver = (schema: Schema) => {
     error: (issue) => customErrorHandler(schema.shape, issue),
   }) as Resolver<FieldValues>;
 };
+
+const isNullable = (schema: unknown) =>
+  typeof schema === "object" &&
+  schema !== null &&
+  "safeParse" in schema &&
+  (schema as ZodType<unknown>).safeParse(null).success;
 
 // Use Zod schema to get the keys of the fields and if they are required.
 export const getFields = <T extends ZodRawShape>(schema: T) => {
