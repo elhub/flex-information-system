@@ -8,6 +8,10 @@ import no.elhub.flex.api.routes.ApiRoute
 /** The routes and embed relations of the grid API, generated from the OpenAPI document. */
 object GeneratedGridApiRoutes {
     val routes: List<ApiRoute> = listOf(
+        ApiRoute(HttpMethod.Get, "/area"),
+        ApiRoute(HttpMethod.Get, "/area/{id}"),
+        ApiRoute(HttpMethod.Get, "/area_member"),
+        ApiRoute(HttpMethod.Get, "/area_member/{id}"),
         ApiRoute(HttpMethod.Get, "/line"),
         ApiRoute(HttpMethod.Get, "/line/{id}"),
         ApiRoute(HttpMethod.Get, "/openapi.json"),
@@ -18,11 +22,21 @@ object GeneratedGridApiRoutes {
     )
 
     val embedRelations: Map<String, Map<String, String>> = mapOf(
+        "area" to mapOf(
+            "member" to "area_member",
+        ),
+        "area_member" to mapOf(
+            "area" to "area",
+            "line" to "line",
+            "substation" to "substation",
+        ),
         "line" to mapOf(
+            "area_member" to "area_member",
             "from_substation_cluster" to "substation_cluster",
             "to_substation_cluster" to "substation_cluster",
         ),
         "substation" to mapOf(
+            "area_member" to "area_member",
             "substation_cluster" to "substation_cluster",
         ),
         "substation_cluster" to mapOf(

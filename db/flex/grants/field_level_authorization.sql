@@ -2409,19 +2409,83 @@ TO flex_internal_event_notification;
 
 GRANT SELECT ON TABLE
 flex.substation_cluster
+TO flex_balance_responsible_party;
+
+GRANT SELECT ON TABLE
+flex.substation_cluster
+TO flex_energy_supplier;
+
+GRANT SELECT ON TABLE
+flex.substation_cluster
+TO flex_end_user;
+
+GRANT SELECT ON TABLE
+flex.substation_cluster
 TO flex_flexibility_information_system_operator;
+
+GRANT SELECT ON TABLE
+flex.substation_cluster
+TO flex_market_operator;
 
 GRANT SELECT ON TABLE
 flex.substation_cluster
 TO flex_system_operator;
 
 GRANT SELECT ON TABLE
+flex.substation_cluster
+TO flex_service_provider;
+
+GRANT SELECT ON TABLE
+flex.substation_cluster
+TO flex_third_party;
+
+GRANT SELECT ON TABLE
+flex.substation_cluster
+TO flex_organisation;
+
+GRANT SELECT ON TABLE
+flex.substation_cluster
+TO flex_entity;
+
+GRANT SELECT ON TABLE
+flex.substation
+TO flex_balance_responsible_party;
+
+GRANT SELECT ON TABLE
+flex.substation
+TO flex_energy_supplier;
+
+GRANT SELECT ON TABLE
+flex.substation
+TO flex_end_user;
+
+GRANT SELECT ON TABLE
 flex.substation
 TO flex_flexibility_information_system_operator;
 
 GRANT SELECT ON TABLE
 flex.substation
+TO flex_market_operator;
+
+GRANT SELECT ON TABLE
+flex.substation
 TO flex_system_operator;
+
+GRANT SELECT ON TABLE
+flex.substation
+TO flex_service_provider;
+
+GRANT SELECT ON TABLE
+flex.substation
+TO flex_third_party;
+
+GRANT SELECT ON TABLE
+flex.substation
+TO flex_organisation;
+
+GRANT SELECT ON TABLE
+flex.substation
+TO flex_entity;
 
 GRANT SELECT ON TABLE
 flex.substation
@@ -2429,8 +2493,120 @@ TO flex_internal_data;
 
 GRANT SELECT ON TABLE
 flex.line
+TO flex_balance_responsible_party;
+
+GRANT SELECT ON TABLE
+flex.line
+TO flex_energy_supplier;
+
+GRANT SELECT ON TABLE
+flex.line
+TO flex_end_user;
+
+GRANT SELECT ON TABLE
+flex.line
 TO flex_flexibility_information_system_operator;
 
 GRANT SELECT ON TABLE
 flex.line
+TO flex_market_operator;
+
+GRANT SELECT ON TABLE
+flex.line
 TO flex_system_operator;
+
+GRANT SELECT ON TABLE
+flex.line
+TO flex_service_provider;
+
+GRANT SELECT ON TABLE
+flex.line
+TO flex_third_party;
+
+GRANT SELECT ON TABLE
+flex.line
+TO flex_organisation;
+
+GRANT SELECT ON TABLE
+flex.line
+TO flex_entity;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_balance_responsible_party;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_energy_supplier;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_end_user;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_market_operator;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_service_provider;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_third_party;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_organisation;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_entity;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_balance_responsible_party;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_energy_supplier;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_end_user;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_market_operator;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_service_provider;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_third_party;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_organisation;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_entity;

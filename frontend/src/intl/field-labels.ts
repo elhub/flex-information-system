@@ -53,6 +53,18 @@ export type FieldLabel =
   | "accounting_point_metering_grid_area.metering_grid_area_id"
   | "accounting_point_metering_grid_area.valid_from"
   | "accounting_point_metering_grid_area.valid_to"
+  | "area.business_id"
+  | "area.id"
+  | "area.name"
+  | "area.recorded_at"
+  | "area.recorded_by"
+  | "area.type"
+  | "area_member.area_id"
+  | "area_member.id"
+  | "area_member.line_id"
+  | "area_member.recorded_at"
+  | "area_member.recorded_by"
+  | "area_member.substation_id"
   | "controllable_unit.accounting_point_id"
   | "controllable_unit.additional_information"
   | "controllable_unit.business_id"
@@ -1061,6 +1073,18 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "line.status": "Status",
     "line.recorded_at": "Recorded at",
     "line.recorded_by": "Recorded by",
+    "area.id": "ID",
+    "area.name": "Name",
+    "area.business_id": "Business ID",
+    "area.type": "Type",
+    "area.recorded_at": "Recorded at",
+    "area.recorded_by": "Recorded by",
+    "area_member.id": "ID",
+    "area_member.area_id": "Area",
+    "area_member.substation_id": "Substation",
+    "area_member.line_id": "Line",
+    "area_member.recorded_at": "Recorded at",
+    "area_member.recorded_by": "Recorded by",
     "accounting_point_grid_location.id": "ID",
     "accounting_point_grid_location.accounting_point_id": "Accounting point",
     "accounting_point_grid_location.object_type": "Object type",
@@ -1849,6 +1873,18 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "line.status": "Status",
     "line.recorded_at": "Registrert",
     "line.recorded_by": "Registrert av",
+    "area.id": "ID",
+    "area.name": "Navn",
+    "area.business_id": "Forretnings-ID",
+    "area.type": "Type",
+    "area.recorded_at": "Registrert",
+    "area.recorded_by": "Registrert av",
+    "area_member.id": "ID",
+    "area_member.area_id": "Område",
+    "area_member.substation_id": "Stasjon",
+    "area_member.line_id": "Linje",
+    "area_member.recorded_at": "Registrert",
+    "area_member.recorded_by": "Registrert av",
     "accounting_point_grid_location.id": "ID",
     "accounting_point_grid_location.accounting_point_id": "Avregningspunkt",
     "accounting_point_grid_location.object_type": "Objekttype",
@@ -2637,6 +2673,18 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "line.status": "Status",
     "line.recorded_at": "Registrert",
     "line.recorded_by": "Registrert av",
+    "area.id": "ID",
+    "area.name": "Namn",
+    "area.business_id": "Forretnings-ID",
+    "area.type": "Type",
+    "area.recorded_at": "Registrert",
+    "area.recorded_by": "Registrert av",
+    "area_member.id": "ID",
+    "area_member.area_id": "Område",
+    "area_member.substation_id": "Stasjon",
+    "area_member.line_id": "Linje",
+    "area_member.recorded_at": "Registrert",
+    "area_member.recorded_by": "Registrert av",
     "accounting_point_grid_location.id": "ID",
     "accounting_point_grid_location.accounting_point_id": "Avregningspunkt",
     "accounting_point_grid_location.object_type": "Objekttype",

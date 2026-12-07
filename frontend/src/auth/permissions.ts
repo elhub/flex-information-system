@@ -60,6 +60,20 @@ export type PermissionTarget =
   | "accounting_point_metering_grid_area.metering_grid_area_id"
   | "accounting_point_metering_grid_area.valid_from"
   | "accounting_point_metering_grid_area.valid_to"
+  | "area"
+  | "area.business_id"
+  | "area.id"
+  | "area.name"
+  | "area.recorded_at"
+  | "area.recorded_by"
+  | "area.type"
+  | "area_member"
+  | "area_member.area_id"
+  | "area_member.id"
+  | "area_member.line_id"
+  | "area_member.recorded_at"
+  | "area_member.recorded_by"
+  | "area_member.substation_id"
   | "controllable_unit"
   | "controllable_unit.accounting_point_id"
   | "controllable_unit.additional_information"
@@ -819,6 +833,62 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
+      operation: "read",
+    },
+    {
       target: "controllable_unit.accounting_point_id",
       operation: "read",
     },
@@ -1289,6 +1359,50 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
+      operation: "read",
+    },
+    {
       target: "metering_grid_area.business_id",
       operation: "read",
     },
@@ -2221,6 +2335,98 @@ const rawPermissions: Record<
     },
     {
       target: "service_providing_group_summary.technical_resource",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
       operation: "read",
     },
     {
@@ -2532,6 +2738,62 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
+      operation: "read",
+    },
+    {
       target: "controllable_unit.accounting_point_id",
       operation: "read",
     },
@@ -2836,6 +3098,50 @@ const rawPermissions: Record<
     },
     {
       target: "identity",
+      operation: "read",
+    },
+    {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
       operation: "read",
     },
     {
@@ -3774,6 +4080,98 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
+      operation: "read",
+    },
+    {
       target: "system_operator_product_type.id",
       operation: "read",
     },
@@ -4079,6 +4477,62 @@ const rawPermissions: Record<
     },
     {
       target: "accounting_point_metering_grid_area.valid_to",
+      operation: "read",
+    },
+    {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
       operation: "read",
     },
     {
@@ -4482,6 +4936,50 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
+      operation: "read",
+    },
+    {
       target: "metering_grid_area.business_id",
       operation: "read",
     },
@@ -5414,6 +5912,98 @@ const rawPermissions: Record<
     },
     {
       target: "service_providing_group_summary.technical_resource",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
       operation: "read",
     },
     {
@@ -5858,6 +6448,62 @@ const rawPermissions: Record<
     },
     {
       target: "accounting_point_metering_grid_area.valid_to",
+      operation: "read",
+    },
+    {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
       operation: "read",
     },
     {
@@ -9431,6 +10077,62 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
+      operation: "read",
+    },
+    {
       target: "controllable_unit_summary.controllable_unit_id",
       operation: "read",
     },
@@ -9619,6 +10321,50 @@ const rawPermissions: Record<
     },
     {
       target: "identity",
+      operation: "read",
+    },
+    {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
       operation: "read",
     },
     {
@@ -10557,6 +11303,98 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
+      operation: "read",
+    },
+    {
       target: "system_operator_product_type.id",
       operation: "read",
     },
@@ -10866,6 +11704,62 @@ const rawPermissions: Record<
     },
     {
       target: "accounting_point_metering_grid_area.valid_to",
+      operation: "read",
+    },
+    {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
       operation: "read",
     },
     {
@@ -13949,6 +14843,62 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
+      operation: "read",
+    },
+    {
       target: "controllable_unit.accounting_point_id",
       operation: "create",
     },
@@ -14553,6 +15503,50 @@ const rawPermissions: Record<
     },
     {
       target: "identity",
+      operation: "read",
+    },
+    {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
       operation: "read",
     },
     {
@@ -16652,6 +17646,98 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
+      operation: "read",
+    },
+    {
       target: "system_operator_product_type.id",
       operation: "read",
     },
@@ -17048,6 +18134,62 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
+      operation: "read",
+    },
+    {
       target: "controllable_unit_summary.controllable_unit_id",
       operation: "read",
     },
@@ -17236,6 +18378,50 @@ const rawPermissions: Record<
     },
     {
       target: "identity",
+      operation: "read",
+    },
+    {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
       operation: "read",
     },
     {
@@ -18174,6 +19360,98 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
+      operation: "read",
+    },
+    {
       target: "system_operator_product_type.id",
       operation: "read",
     },
@@ -18244,6 +19522,62 @@ const rawPermissions: Record<
     },
   ],
   flex_organisation: [
+    {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
+      operation: "read",
+    },
     {
       target: "entity.business_id",
       operation: "read",
@@ -18393,6 +19727,50 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
+      operation: "read",
+    },
+    {
       target: "party.business_id",
       operation: "read",
     },
@@ -18588,8 +19966,156 @@ const rawPermissions: Record<
       target: "party_membership_history.scopes",
       operation: "read",
     },
+    {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
+      operation: "read",
+    },
   ],
   flex_entity: [
+    {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area.type",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_id",
+      operation: "read",
+    },
     {
       target: "entity.business_id",
       operation: "read",
@@ -18735,6 +20261,50 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "line.business_id",
+      operation: "read",
+    },
+    {
+      target: "line.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "line.from_substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "line.id",
+      operation: "read",
+    },
+    {
+      target: "line.line",
+      operation: "read",
+    },
+    {
+      target: "line.name",
+      operation: "read",
+    },
+    {
+      target: "line",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "line.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "line.status",
+      operation: "read",
+    },
+    {
+      target: "line.to_substation_cluster_id",
+      operation: "read",
+    },
+    {
       target: "party.business_id",
       operation: "read",
     },
@@ -18900,6 +20470,98 @@ const rawPermissions: Record<
     },
     {
       target: "party_membership_history.scopes",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation.id",
+      operation: "read",
+    },
+    {
+      target: "substation.kind",
+      operation: "read",
+    },
+    {
+      target: "substation.name",
+      operation: "read",
+    },
+    {
+      target: "substation.position",
+      operation: "read",
+    },
+    {
+      target: "substation.primary_concessionaire",
+      operation: "read",
+    },
+    {
+      target: "substation",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation.status",
+      operation: "read",
+    },
+    {
+      target: "substation.substation_cluster_id",
+      operation: "read",
+    },
+    {
+      target: "substation.voltage_levels",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.area",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.averaged_position",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.business_id_type",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.id",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.name",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "substation_cluster.status",
       operation: "read",
     },
   ],

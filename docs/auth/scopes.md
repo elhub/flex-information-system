@@ -114,6 +114,8 @@ Resources of the main data API (`/api/`).
 Read-only grid topology (substations, lines, ...).
 
 - `read:grid`
+- `read:grid:area`
+- `read:grid:area_member`
 - `read:grid:line`
 - `read:grid:substation`
 - `read:grid:substation_cluster`
