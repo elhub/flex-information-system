@@ -240,8 +240,10 @@ test-migrations revision="main":
 
     # Run reset in the worktree
     echo "Running 'just reload' on {{ revision }}..."
+    UNLOAD_SCRIPT="$(pwd)/db/unload.sh"
     cd "$WORKTREE_DIR"
-    just reload
+    PGHOST=localhost "$UNLOAD_SCRIPT"
+    just load
 
     # Return to original directory and run load
     cd -
