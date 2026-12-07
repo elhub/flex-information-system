@@ -6,6 +6,8 @@ const schema = z.object({
   name: z.string(),
   note: z.string().nullish(),
   status: z.enum(["a", "b"]).optional(),
+  amount: z.coerce.number().optional(),
+  nullableAmount: z.coerce.number().nullish(),
 });
 
 const resolve = async (values: Record<string, unknown>) =>
@@ -27,6 +29,19 @@ describe("unTypedZodResolver", () => {
     const { values, errors } = await resolve({ name: "x", status: null });
     expect(errors).toEqual({});
     expect(values.status).toBeUndefined();
+  });
+
+  it("does not turn cleared optional coerced numbers into 0", async () => {
+    for (const cleared of ["", null]) {
+      const { values, errors } = await resolve({ name: "x", amount: cleared });
+      expect(errors).toEqual({});
+      expect(values.amount).toBeUndefined();
+    }
+  });
+
+  it("keeps cleared nullable coerced numbers as null", async () => {
+    const { values } = await resolve({ name: "x", nullableAmount: "" });
+    expect(values.nullableAmount).toBeNull();
   });
 
   it("keeps values", async () => {

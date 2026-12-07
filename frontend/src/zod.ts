@@ -54,11 +54,14 @@ export const unTypedZodResolver = (schema: Schema) => {
   }) as Resolver<FieldValues>;
 };
 
-const isNullable = (schema: unknown) =>
-  typeof schema === "object" &&
-  schema !== null &&
-  "safeParse" in schema &&
-  (schema as ZodType<unknown>).safeParse(null).success;
+// A schema is nullable only if it keeps null as null. Checking for success alone is not enough,
+// since e.g. z.coerce.number().optional() parses null to 0.
+const isNullable = (schema: unknown) => {
+  if (typeof schema !== "object" || schema === null || !("safeParse" in schema))
+    return false;
+  const result = (schema as ZodType<unknown>).safeParse(null);
+  return result.success && result.data === null;
+};
 
 // Use Zod schema to get the keys of the fields and if they are required.
 export const getFields = <T extends ZodRawShape>(schema: T) => {
