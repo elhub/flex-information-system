@@ -1,6 +1,6 @@
 ---
 name: resource-list-layout
-description: Build or migrate a top-level resource list page in frontend/src using ResourceListLayout, ListInterface and useResourceList. Use when migrating a list from the react-admin List/Datagrid, when creating a new list page, or when you need to know how a list page should be structured.
+description: Build or migrate a top-level resource list page in frontend/src using ResourceListLayout, ListInterface and a useXxxList hook. Use when migrating a list from the react-admin List/Datagrid, when creating a new list page, or when you need to know how a list page should be structured.
 metadata:
   version: "1.0.0"
 ---
@@ -23,8 +23,9 @@ Background: `docs-dev/ui.md`, section "List page layout".
 - `frontend/src/controllable_unit/ControllableUnitList.tsx` and
   `useControllableUnitList.ts` - default filters, embeds, role-dependent
   filters, CSV export, create actions.
-- `frontend/src/service_providing_group/ServiceProvidingGroupList.tsx` - simple
-  list, `expandedContent`, inline `useResourceList` call.
+- `frontend/src/service_providing_group/ServiceProvidingGroupList.tsx` and
+  `useServiceProvidingGroupList.ts` - simple list, `expandedContent`, hook built
+  on `useResourceList`.
 
 Building blocks live in `frontend/src/components/list/`:
 `ResourceListLayout`, `ListFilters`, `ListTable`, `ListPagination`,
@@ -36,32 +37,32 @@ types in `types.ts`.
 | File                 | Purpose                                                                          |
 |----------------------|----------------------------------------------------------------------------------|
 | `XxxList.tsx`        | Defines filters, columns and actions, renders `ResourceListLayout`.              |
-| `useXxxList.ts`      | Only if `useResourceList` is not enough: returns `{ list: ListInterface<T> }`.   |
+| `useXxxList.ts`      | Supplies the request to `useResourceList`: returns `{ list: ListInterface<T> }`. |
 | `useXxxList.test.ts` | Tests for the hook (see "Tests").                                                |
 | `xxxStatus.ts`       | Status to `StatusVariant` map, reused for the status filter and column.          |
 
 Keep them next to each other in the resource folder. Register `XxxList` as the
 `list` of the `Resource` in `resources/xxxResources.tsx` (usually already so).
 
-# The list data: `useResourceList` or `useXxxList`
+# The hook: `useXxxList`
 
-Call `useResourceList` in `XxxList.tsx`. It owns the list state (sorted on `id`
-descending by default), the query and the `ListInterface`; you only supply the
-request:
+`useResourceList` owns the list state (sorted on `id` descending by default),
+the query and the `ListInterface`; the hook only supplies the request:
 
 ```typescript
-const { list } = useResourceList<Xxx>({
-  queryKey: "<resource>",
-  fetchPage: (query, filters) =>
-    listXxx({
-      query: { ...query, embed: "..." } as Query,
-      headers: { Prefer: "count=exact" },
-    }).then(getCountAndData),
-});
+export const useXxxList = () =>
+  useResourceList<Xxx>({
+    queryKey: "<resource>",
+    fetchPage: (query, filters) =>
+      listXxx({
+        query: { ...query, embed: "..." } as Query,
+        headers: { Prefer: "count=exact" },
+      }).then(getCountAndData),
+  });
 ```
 
-When the list needs default filters, an export or other extra state, write a
-`useXxxList` hook instead:
+When the list needs default filters, an export or other extra state, fetch the
+data in the hook yourself instead (see `useControllableUnitList`):
 
 ```typescript
 export const useXxxList = () => {
@@ -255,9 +256,8 @@ When migrating, remove what the react-admin list used and nothing else uses:
 
 # Tests
 
-Test a custom `useXxxList` hook, or a helper such as `buildEmbed`, when it has
-non-trivial logic (default filters, embed building, export), and any wrapper
-hook that adds extra rows (e.g. when
+Test the `useXxxList` hook when it has non-trivial logic (default filters,
+embed building, export), and any wrapper hook that adds extra rows (e.g. when
 drafts are hidden by page or filters). Follow the `test-frontend-hooks` skill. The shared
 parts (`useListState`, `buildListQuery`) already have tests, so do not repeat them.
 
@@ -279,7 +279,7 @@ navigation restores the list.
 
 1. Read the old list and note its filters, columns, actions, default sort and any special behaviour. Also read the show page to find which column supplies its title (gets `weight="semibold"`).
 2. Ask the user about filters, defaults, columns and sortable columns.
-3. Call `useResourceList` in `XxxList.tsx`, or create `useXxxList.ts` if you need default filters or an export.
+3. Create `useXxxList.ts`, built on `useResourceList` unless you need default filters or an export.
 4. Rewrite `XxxList.tsx` with `ResourceListLayout`.
 5. Add translations (en + nb).
 6. Remove unused old code.
