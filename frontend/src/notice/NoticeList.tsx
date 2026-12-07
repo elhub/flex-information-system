@@ -60,6 +60,10 @@ export const NoticeList = () => {
             source={noticeFields.party_id.source}
             label="field.notice.party_id"
             noTypeFilter
+            filter={{
+              "type@in":
+                "system_operator,service_provider,flexibility_information_system_operator",
+            }}
             key="party"
             inputClassName="w-[24rem]"
           />,
