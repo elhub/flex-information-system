@@ -1,0 +1,28 @@
+.content {
+  min-width: 0;
+  flex: 1;
+}
+
+.content :global(.eds-tabs__tab[aria-selected="true"]) {
+  box-shadow: inset 0 calc(-1 * var(--eds-size-1)) 0 0
+    var(--eds-tabs-color-active);
+}
+
+.content :global(.eds-tabs__tab) {
+  padding-left: var(--eds-size-4);
+}
+
+.content :global(.eds-tabs__tablist) {
+  width: 99%;
+  box-shadow: inset 0 calc(-1 * var(--eds-size-0-25)) 0 0
+    var(--eds-tabs-underline-color);
+}
+
+.content :global(.eds-tabs__tabpanel) {
+  padding-top: var(--eds-size-4);
+}
+
+.content :global(.eds-tabs__tab-inner) {
+  font-size: var(--eds-font-body-size-medium);
+  line-height: var(--eds-font-body-line-height-medium);
+}
