@@ -2,33 +2,20 @@ import { Link as RouterLink } from "react-router-dom";
 import { usePermissions, useTranslate } from "ra-core";
 import { IconPlus } from "@elhub/ds-icons";
 import { ResourceListLayout } from "../components/list/ResourceListLayout";
-import { useResourceList } from "../components/list/useResourceList";
 import type { ListColumn, ListFilterDef } from "../components/list/types";
 import { StatusBadge } from "../components/StatusBadge";
 import { BodyText, Button } from "../components/ui";
 import { Permissions } from "../auth/permissions";
 import { zServiceProvidingGroupBiddingZone } from "../generated-client/zod.gen";
-import { listServiceProvidingGroup } from "../generated-client";
 import type { ServiceProvidingGroup } from "../generated-client";
-import { getCountAndData } from "../util";
 import { spgStatusVariantMap } from "./serviceProvidingGroupStatus";
 import { ServiceProvidingGroupExpandedRow } from "./ServiceProvidingGroupExpandedRow";
-
-type Query = NonNullable<
-  Parameters<typeof listServiceProvidingGroup>[0]
->["query"];
+import { useServiceProvidingGroupList } from "./useServiceProvidingGroupList";
 
 export const ServiceProvidingGroupList = () => {
   const { permissions } = usePermissions<Permissions>();
   const translate = useTranslate();
-  const { list } = useResourceList<ServiceProvidingGroup>({
-    queryKey: "service_providing_group",
-    fetchPage: (query) =>
-      listServiceProvidingGroup({
-        query: { ...query, embed: "service_provider" } as Query,
-        headers: { Prefer: "count=exact" },
-      }).then(getCountAndData),
-  });
+  const { list } = useServiceProvidingGroupList();
 
   const canCreate = permissions?.allow("service_providing_group", "create");
 
