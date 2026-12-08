@@ -158,8 +158,11 @@ export const fetchJSON = async <T>(url: string): Promise<T[]> => {
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error(
-      `API request failed (${response.status} ${response.statusText})${detail ? `: ${detail}` : ""}`,
+    throw new ApiError(
+      {
+        message: `API request failed (${response.status} ${response.statusText})${detail ? `: ${detail}` : ""}`,
+      },
+      response.status,
     );
   }
 

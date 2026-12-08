@@ -29,16 +29,14 @@ export async function handleAuthError(
   if (!isAuthError(error)) return;
   if (loggingOut) return;
 
+  loggingOut = true;
   try {
     await auth.checkError(error);
   } catch {
-    loggingOut = true;
-    try {
-      await auth.logout({});
-      onLogout?.();
-      window.location.hash = "#/login";
-    } finally {
-      loggingOut = false;
-    }
+    await auth.logout({});
+    onLogout?.();
+    window.location.hash = "#/login";
+  } finally {
+    loggingOut = false;
   }
 }

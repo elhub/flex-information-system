@@ -29,6 +29,18 @@ describe("handleAuthError", () => {
     expect(window.location.hash).toBe("");
   });
 
+  it("logs out once for concurrent auth errors", async () => {
+    const auth = makeAuth(true);
+    const onLogout = vi.fn();
+    await Promise.all([
+      handleAuthError({ status: 401 }, auth, onLogout),
+      handleAuthError({ status: 401 }, auth, onLogout),
+      handleAuthError({ status: 401 }, auth, onLogout),
+    ]);
+    expect(auth.logout).toHaveBeenCalledTimes(1);
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores other errors", async () => {
     const auth = makeAuth(true);
     await handleAuthError({ status: 500 }, auth);
