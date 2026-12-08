@@ -230,6 +230,7 @@ test-migrations revision="main":
     git worktree add "$WORKTREE_DIR" {{ revision }}
     ln -sf "$(pwd)/.bin" "$WORKTREE_DIR/.bin"
     ln -sf "$(pwd)/test/keys" "$WORKTREE_DIR/test/keys"
+    ln -sf "$(pwd)/db/unload.sh" "$WORKTREE_DIR/db/unload.sh"
 
     cleanup() {
         echo "Cleaning up worktree..."
