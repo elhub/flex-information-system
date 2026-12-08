@@ -779,7 +779,7 @@ export type ControllableUnitUpdateRequest = {
   /**
    * The usage date when the controllable unit is first active.
    */
-  start_date?: string;
+  start_date?: string | null;
   status?: ControllableUnitStatus;
   regulation_direction?: ControllableUnitRegulationDirection;
   /**
@@ -789,7 +789,7 @@ export type ControllableUnitUpdateRequest = {
   /**
    * Free text field for extra information about the controllable unit if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
 };
 
 /**
@@ -803,7 +803,7 @@ export type ControllableUnitCreateRequest = {
   /**
    * The usage date when the controllable unit is first active.
    */
-  start_date?: string;
+  start_date?: string | null;
   status?: ControllableUnitStatus;
   regulation_direction: ControllableUnitRegulationDirection;
   /**
@@ -817,7 +817,7 @@ export type ControllableUnitCreateRequest = {
   /**
    * Free text field for extra information about the controllable unit if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
 };
 
 /**
@@ -1029,11 +1029,11 @@ export type ControllableUnitServiceProviderUpdateRequest = {
   /**
    * The date from which the relation between the controllable unit and the service provider is valid. Midnight aligned on Norwegian timezone.
    */
-  valid_from?: string;
+  valid_from?: string | null;
   /**
    * The date until which the relation between the controllable unit and the service provider is valid. Midnight aligned on Norwegian timezone.
    */
-  valid_to?: string;
+  valid_to?: string | null;
 };
 
 /**
@@ -1059,11 +1059,11 @@ export type ControllableUnitServiceProviderCreateRequest = {
   /**
    * The date from which the relation between the controllable unit and the service provider is valid. Midnight aligned on Norwegian timezone.
    */
-  valid_from?: string;
+  valid_from?: string | null;
   /**
    * The date until which the relation between the controllable unit and the service provider is valid. Midnight aligned on Norwegian timezone.
    */
-  valid_to?: string;
+  valid_to?: string | null;
 };
 
 /**
@@ -1285,11 +1285,11 @@ export type ServiceProvidingGroupUpdateRequest = {
   /**
    * Free text field for extra information about the service providing group if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
   /**
    * The business identifier of the service providing group. Format depends on `business_id_type`.
    */
-  business_id?: string;
+  business_id?: string | null;
   business_id_type?: ServiceProvidingGroupBusinessIdType | null;
 };
 
@@ -1310,11 +1310,11 @@ export type ServiceProvidingGroupCreateRequest = {
   /**
    * Free text field for extra information about the service providing group if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
   /**
    * The business identifier of the service providing group. Format depends on `business_id_type`.
    */
-  business_id?: string;
+  business_id?: string | null;
   business_id_type?: ServiceProvidingGroupBusinessIdType | null;
 };
 
@@ -1402,7 +1402,7 @@ export type ServiceProvidingGroupMembershipUpdateRequest = {
   /**
    * The date until which the relation between the controllable unit and the service providing group is valid. Midnight aligned on Norwegian timezone.
    */
-  valid_to?: string;
+  valid_to?: string | null;
 };
 
 /**
@@ -1424,7 +1424,7 @@ export type ServiceProvidingGroupMembershipCreateRequest = {
   /**
    * The date until which the relation between the controllable unit and the service providing group is valid. Midnight aligned on Norwegian timezone.
    */
-  valid_to?: string;
+  valid_to?: string | null;
 };
 
 /**
@@ -1477,7 +1477,7 @@ export type ServiceProvidingGroupGridPrequalificationUpdateRequest = {
   /**
    * When the current grid prequalification was last approved.
    */
-  prequalified_at?: string;
+  prequalified_at?: string | null;
 };
 
 /**
@@ -1496,7 +1496,7 @@ export type ServiceProvidingGroupGridPrequalificationCreateRequest = {
   /**
    * When the current grid prequalification was last approved.
    */
-  prequalified_at?: string;
+  prequalified_at?: string | null;
 };
 
 /**
@@ -1838,11 +1838,11 @@ export type EntityClientUpdateRequest = {
   /**
    * Name of the client.
    */
-  name?: string;
+  name?: string | null;
   /**
    * Reference to the party this client allows to assume. A null value means the client cannot assume any party.
    */
-  party_id?: number;
+  party_id?: number | null;
   /**
    * List of scopes granted to the user when it logs in as an entity or when it acts as the party. When assuming a party through party membership, the least privileged set of scopes will be kept.
    * Scopes are inspired from OAuth 2.0 and allow refinement of access control and privilege delegation mechanisms.
@@ -1851,7 +1851,7 @@ export type EntityClientUpdateRequest = {
   /**
    * The public key of the entity (X.509 SubjectPublicKeyInfo). For use with JWT grant authentication method.
    */
-  public_key?: string;
+  public_key?: string | null;
 };
 
 /**
@@ -1865,11 +1865,11 @@ export type EntityClientCreateRequest = {
   /**
    * Name of the client.
    */
-  name?: string;
+  name?: string | null;
   /**
    * Reference to the party this client allows to assume. A null value means the client cannot assume any party.
    */
-  party_id?: number;
+  party_id?: number | null;
   /**
    * List of scopes granted to the user when it logs in as an entity or when it acts as the party. When assuming a party through party membership, the least privileged set of scopes will be kept.
    * Scopes are inspired from OAuth 2.0 and allow refinement of access control and privilege delegation mechanisms.
@@ -1878,7 +1878,7 @@ export type EntityClientCreateRequest = {
   /**
    * The public key of the entity (X.509 SubjectPublicKeyInfo). For use with JWT grant authentication method.
    */
-  public_key?: string;
+  public_key?: string | null;
 };
 
 /**
@@ -2150,20 +2150,20 @@ export type TechnicalResourceUpdateRequest = {
   /**
    * The manufacturer of the device. Required if model or business id is provided.
    */
-  make?: string;
+  make?: string | null;
   /**
    * The model of the device.
    */
-  model?: string;
+  model?: string | null;
   /**
    * Business identifier of the device, such as a serial number or MAC address.
    */
-  business_id?: string;
+  business_id?: string | null;
   business_id_type?: TechnicalResourceBusinessIdType | null;
   /**
    * Free text field for extra information about the technical resource if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
 };
 
 /**
@@ -2193,20 +2193,20 @@ export type TechnicalResourceCreateRequest = {
   /**
    * The manufacturer of the device. Required if model or business id is provided.
    */
-  make?: string;
+  make?: string | null;
   /**
    * The model of the device.
    */
-  model?: string;
+  model?: string | null;
   /**
    * Business identifier of the device, such as a serial number or MAC address.
    */
-  business_id?: string;
+  business_id?: string | null;
   business_id_type?: TechnicalResourceBusinessIdType | null;
   /**
    * Free text field for extra information about the technical resource if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
 };
 
 /**
@@ -2608,7 +2608,7 @@ export type AccountingPointGridLocationUpdateRequest = {
   /**
    * Free text field for extra information about the grid location if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
   quality?: AccountingPointGridLocationQuality;
 };
 
@@ -2636,7 +2636,7 @@ export type AccountingPointGridLocationCreateRequest = {
   /**
    * Free text field for extra information about the grid location if needed.
    */
-  additional_information?: string;
+  additional_information?: string | null;
   quality: AccountingPointGridLocationQuality;
 };
 
@@ -2784,7 +2784,7 @@ export type ServiceProviderProductApplicationUpdateRequest = {
   /**
    * When the product application was last validated.
    */
-  qualified_at?: string;
+  qualified_at?: string | null;
 };
 
 /**
@@ -2807,7 +2807,7 @@ export type ServiceProviderProductApplicationCreateRequest = {
   /**
    * When the product application was last validated.
    */
-  qualified_at?: string;
+  qualified_at?: string | null;
 };
 
 /**
@@ -3080,28 +3080,28 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
    */
-  additional_information?: string;
+  additional_information?: string | null;
   /**
    * When the product application was last prequalified.
    */
-  prequalified_at?: string;
+  prequalified_at?: string | null;
   /**
    * When the product application was last verified.
    */
-  verified_at?: string;
+  verified_at?: string | null;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
    */
-  ramping_description?: string;
+  ramping_description?: string | null;
   /**
    * When the application was last marked complete by the procuring system operator.
    */
-  complete_at?: string;
+  complete_at?: string | null;
   /**
    * When the product application was put to requested.
    */
-  requested_at?: string;
+  requested_at?: string | null;
 };
 
 /**
@@ -3132,28 +3132,28 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
    */
-  additional_information?: string;
+  additional_information?: string | null;
   /**
    * When the product application was last prequalified.
    */
-  prequalified_at?: string;
+  prequalified_at?: string | null;
   /**
    * When the product application was last verified.
    */
-  verified_at?: string;
+  verified_at?: string | null;
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
    */
-  ramping_description?: string;
+  ramping_description?: string | null;
   /**
    * When the application was last marked complete by the procuring system operator.
    */
-  complete_at?: string;
+  complete_at?: string | null;
   /**
    * When the product application was put to requested.
    */
-  requested_at?: string;
+  requested_at?: string | null;
 };
 
 /**

@@ -5,6 +5,7 @@ import { Alert, BodyText, Button, Dropdown, Heading, Panel, Tabs } from "./ui";
 import { StatusBadge, StatusVariant } from "./StatusBadge";
 import { LabelValue, LabelValueProps } from "./LabelValue";
 import { IconChevronDown } from "@elhub/ds-icons";
+import styles from "./ResourceShowLayout.module.css";
 
 export type AlertType = {
   severity: "info" | "success" | "warning" | "error";
@@ -265,7 +266,7 @@ const ResourceBody = ({
       <ResourceSummaryPanel fields={summary} />
       {displayControls}
     </div>
-    <div className="min-w-0 flex-1" data-testid="resource-show-content">
+    <div className={`${styles.content}`} data-testid="resource-show-content">
       {content}
     </div>
   </div>

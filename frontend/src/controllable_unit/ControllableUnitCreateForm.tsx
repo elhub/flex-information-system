@@ -41,7 +41,8 @@ const zControllableUnitCreateForm = z.object({
     zControllableUnitServiceProviderCreateRequest.shape.contract_reference,
   // We want to ensure that the start date is not a future date so the user has access to change its values after creation.
   start_date: zControllableUnitCreateRequest.shape.start_date
-    .nonoptional()
+    .unwrap()
+    .unwrap()
     .refine((date) => isPast(date), {
       message: "Start date must be today or a past date",
     }),
