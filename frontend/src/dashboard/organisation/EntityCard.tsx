@@ -1,4 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui";
+import { useRedirect, useTranslate } from "ra-core";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui";
 import type { Entity } from "../../generated-client/types.gen";
 import { Link } from "react-router-dom";
 
@@ -7,6 +14,13 @@ type Props = {
 };
 
 export const EntityCard = ({ entity }: Props) => {
+  const redirect = useRedirect();
+  const translate = useTranslate();
+
+  function handleAssumeParty() {
+    redirect("/login/assumeParty");
+  }
+
   return (
     <Card className="mb-6">
       <CardHeader>
@@ -34,6 +48,19 @@ export const EntityCard = ({ entity }: Props) => {
           <dd>Manage entity clients for the organisation.</dd>
           <dt className="mt-2 font-semibold">Organisation representatives</dt>
           <dd>Add and remove representatives for the organisation.</dd>
+          <dt className="mt-2 font-semibold">
+            Act on behalf of a market party
+          </dt>
+          <dd className="flex justify-between ">
+            <div>
+              To act on behalf of a market party, click the button &quot;Assume
+              another party&quot; or select it from the menu in the top-right
+              corner
+            </div>
+            <Button onClick={handleAssumeParty}>
+              {translate("text.user_dropdown_assume_another_party")}
+            </Button>
+          </dd>
         </dl>
       </CardContent>
     </Card>
