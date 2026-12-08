@@ -45,6 +45,7 @@ export type TextKey =
   | "notification_settings.email_notifications"
   | "notification_settings.load_error"
   | "notification_settings.update_error"
+  | "notification_settings.no_memberships"
   | "no"
   | "delete_confirm"
   | "dashboard.application"
@@ -617,12 +618,14 @@ export const text: Record<string, Record<TextKey, string>> = {
       "System operator product type",
     "notification_settings.title": "Notification settings",
     "notification_settings.description":
-      "Here you choose which notifications you receive when you act on behalf of %{party}. The settings only apply to you and to this party. Other parties you are a member of have their own settings.",
+      "Choose for each party you are a member of whether you want to receive email notifications. The settings only apply to you. You change them before you assume a party.",
     "notification_settings.email_notifications": "Email notifications",
     "notification_settings.load_error":
       "Could not load your notification settings, please try again later.",
     "notification_settings.update_error":
       "Could not save your notification settings, please try again later.",
+    "notification_settings.no_memberships":
+      "You are not a member of any party.",
     no: "No",
     delete_confirm:
       "Are you sure you want to delete this item? This action cannot be undone.",
@@ -1177,12 +1180,13 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Systemoperatørens produkttype",
     "notification_settings.title": "Varselinnstillinger",
     "notification_settings.description":
-      "Her velger du hvilke varsler du mottar når du handler på vegne av %{party}. Innstillingene gjelder bare deg og denne aktøren. Andre aktører du er medlem av har egne innstillinger.",
+      "Velg for hver aktør du er medlem av om du vil motta e-postvarsler. Innstillingene gjelder bare deg. Du endrer dem før du velger aktør.",
     "notification_settings.email_notifications": "E-postvarsler",
     "notification_settings.load_error":
       "Kunne ikke laste varselinnstillingene dine, prøv igjen senere.",
     "notification_settings.update_error":
       "Kunne ikke lagre varselinnstillingene dine, prøv igjen senere.",
+    "notification_settings.no_memberships": "Du er ikke medlem av noen aktør.",
     delete_confirm:
       "Er du sikker på at du vil slette dette elementet? Denne handlingen kan ikke angres.",
     service_providing_group: "Fleksibilitetsgruppe",

@@ -4254,7 +4254,7 @@
                 "description": "Request schema for update operations - Personal settings of an entity for its membership of a party.\nOne record exists per party membership and is created together with it.",
                 "type": "object",
                 "properties": {
-                    "email_notifications": {
+                    "email_notifications_enabled": {
                         "description": "Whether the entity wants to receive email notifications on behalf of the party.",
                         "format": "boolean",
                         "type": "boolean",
@@ -4281,7 +4281,7 @@
                         "type": "integer",
                         "example": 12
                     },
-                    "email_notifications": {
+                    "email_notifications_enabled": {
                         "description": "Whether the entity wants to receive email notifications on behalf of the party.",
                         "format": "boolean",
                         "type": "boolean",
@@ -4318,7 +4318,7 @@
                 "required": [
                     "id",
                     "party_membership_id",
-                    "email_notifications",
+                    "email_notifications_enabled",
                     "recorded_at",
                     "recorded_by"
                 ]

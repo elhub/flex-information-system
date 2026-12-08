@@ -14,6 +14,6 @@ public data class PartyMembershipSettingUpdateRequest(
   /**
    * Whether the entity wants to receive email notifications on behalf of the party.
    */
-  @SerialName("email_notifications")
-  public val emailNotifications: Boolean = true,
+  @SerialName("email_notifications_enabled")
+  public val emailNotificationsEnabled: Boolean = true,
 )

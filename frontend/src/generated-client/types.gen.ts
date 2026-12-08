@@ -2105,7 +2105,7 @@ export type PartyMembershipSettingUpdateRequest = {
   /**
    * Whether the entity wants to receive email notifications on behalf of the party.
    */
-  email_notifications?: boolean;
+  email_notifications_enabled?: boolean;
 };
 
 /**
@@ -2124,7 +2124,7 @@ export type PartyMembershipSetting = {
   /**
    * Whether the entity wants to receive email notifications on behalf of the party.
    */
-  email_notifications: boolean;
+  email_notifications_enabled: boolean;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -5524,7 +5524,7 @@ export type PartyMembershipSettingWritable = {
   /**
    * Whether the entity wants to receive email notifications on behalf of the party.
    */
-  email_notifications: boolean;
+  email_notifications_enabled: boolean;
   /**
    * Embedded party_membership
    */

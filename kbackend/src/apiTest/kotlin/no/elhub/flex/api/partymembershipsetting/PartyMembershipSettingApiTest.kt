@@ -20,7 +20,7 @@ import no.elhub.flex.token
 private const val PATH = "/party_membership_setting"
 
 /** The update requests are written as JSON, since the generated request class leaves out the default value `true`. */
-private fun emailNotifications(enabled: Boolean) = """{"email_notifications": $enabled}"""
+private fun emailNotificationsEnabled(enabled: Boolean) = """{"email_notifications_enabled": $enabled}"""
 
 private suspend fun ApiClient.settingOf(membershipId: Long, token: String): PartyMembershipSettingResponse? =
     get(PATH, token, "party_membership_id" to "eq.$membershipId")
@@ -55,90 +55,124 @@ class PartyMembershipSettingApiTest :
                 val membership = seed { insertPartyMembership(sp, insertPersonEntity("Other member")) }
                 val setting = api.settingOf(membership, fiso.token())!!
 
-                val response = api.request(HttpMethod.Patch, "$PATH/${setting.id}", fiso.token(), emailNotifications(false))
+                val response = api.request(HttpMethod.Patch, "$PATH/${setting.id}", fiso.token(), emailNotificationsEnabled(false))
 
                 response.status.isSuccess() shouldBe false
-                api.settingOf(membership, fiso.token())!!.emailNotifications shouldBe true
+                api.settingOf(membership, fiso.token())!!.emailNotificationsEnabled shouldBe true
             }
         }
 
-        // RLS: PTYMS-COM001
-        context("a party of any role") {
-            for (role in TestPartyRole.rolesWithDataGrants) {
-                test("${role.type} can read and update the setting of its own membership of the party") {
-                    val actor = seed { insertActor(role, member = false) }
-                    val membership = seed { insertPartyMembership(actor.partyId!!, actor.entityId) }
-                    val setting = api.settingOf(membership, actor.token())!!
-                    setting.emailNotifications shouldBe true
+        // RLS: PTYMS-ENT001
+        context("an entity that has not assumed a party") {
+            test("can read and update the settings of its own party memberships, independently per party") {
+                val entity = seed { insertEntityActor() }
+                val first = seed { insertPartyMembership(insertServiceProvider("First party"), entity.entityId) }
+                val second = seed { insertPartyMembership(insertServiceProvider("Second party"), entity.entityId) }
+                val firstSetting = api.settingOf(first, entity.token())!!
+                firstSetting.emailNotificationsEnabled shouldBe true
 
-                    val disabled = api.request(HttpMethod.Patch, "$PATH/${setting.id}", actor.token(), emailNotifications(false))
-                    disabled.status shouldBe HttpStatusCode.OK
-                    disabled.body<PartyMembershipSettingResponse>().emailNotifications shouldBe false
-                    api.get("$PATH/${setting.id}", actor.token()).body<PartyMembershipSettingResponse>()
-                        .emailNotifications shouldBe false
+                val disabled = api.request(HttpMethod.Patch, "$PATH/${firstSetting.id}", entity.token(), emailNotificationsEnabled(false))
+                disabled.status shouldBe HttpStatusCode.OK
+                disabled.body<PartyMembershipSettingResponse>().emailNotificationsEnabled shouldBe false
 
-                    val enabled = api.request(HttpMethod.Patch, "$PATH/${setting.id}", actor.token(), emailNotifications(true))
-                    enabled.status shouldBe HttpStatusCode.OK
-                    enabled.body<PartyMembershipSettingResponse>().emailNotifications shouldBe true
-                }
+                api.settingOf(first, entity.token())!!.emailNotificationsEnabled shouldBe false
+                api.settingOf(second, entity.token())!!.emailNotificationsEnabled shouldBe true
+
+                val enabled = api.request(HttpMethod.Patch, "$PATH/${firstSetting.id}", entity.token(), emailNotificationsEnabled(true))
+                enabled.status shouldBe HttpStatusCode.OK
+                enabled.body<PartyMembershipSettingResponse>().emailNotificationsEnabled shouldBe true
             }
 
-            for (role in TestPartyRole.withoutRla) {
-                test("${role.type} sees only the setting of its own membership of the party it acts for") {
-                    val actor = seed { insertActor(role, member = false) }
-                    val own = seed { insertPartyMembership(actor.partyId!!, actor.entityId) }
-                    seed { insertPartyMembership(insertServiceProvider("Other party"), actor.entityId) }
-                    seed { insertPartyMembership(actor.partyId!!, insertPersonEntity("Colleague")) }
-                    seed { insertPartyMembership(insertServiceProvider("Foreign party"), insertPersonEntity("Foreigner")) }
-
-                    val visible = api.get(PATH, actor.token()).body<List<PartyMembershipSettingResponse>>()
-
-                    visible.map { it.partyMembershipId } shouldBe listOf(own)
+            test("sees the settings of all its memberships, also in organisation parties, and no others") {
+                val entity = seed { insertEntityActor() }
+                val serviceProvider = seed { insertPartyMembership(insertServiceProvider("SP"), entity.entityId) }
+                val organisation = seed {
+                    val owner = insertOrganisationEntity("Organisation owner")
+                    insertPartyMembership(insertParty(owner, "Org party", "organisation", "flex_organisation"), entity.entityId)
                 }
+                seed { insertPartyMembership(insertServiceProvider("Foreign party"), insertPersonEntity("Foreigner")) }
+
+                val visible = api.get(PATH, entity.token()).body<List<PartyMembershipSettingResponse>>()
+
+                visible.map { it.partyMembershipId } shouldContainExactlyInAnyOrder listOf(serviceProvider, organisation)
             }
 
-            test("cannot update the setting of a colleague in the same party") {
-                val actor = seed { insertActor(TestPartyRole.SP) }
-                val colleague = seed { insertPartyMembership(actor.partyId!!, insertPersonEntity("Colleague")) }
+            test("can read the settings embedded in its memberships") {
+                val entity = seed { insertEntityActor() }
+                val membership = seed { insertPartyMembership(insertServiceProvider("SP"), entity.entityId) }
+
+                val response = api.get("/party_membership", entity.token(), "id" to "eq.$membership", "embed" to "setting")
+
+                response.status shouldBe HttpStatusCode.OK
+                response.body<List<PartyMembershipResponse>>().single().setting!!.emailNotificationsEnabled shouldBe true
+            }
+
+            test("cannot update the setting of another entity") {
+                val entity = seed { insertEntityActor() }
+                val other = seed { insertPartyMembership(insertServiceProvider("SP"), insertPersonEntity("Other")) }
                 val fiso = seed { insertActor(TestPartyRole.FISO) }
-                val setting = api.settingOf(colleague, fiso.token())!!
+                val setting = api.settingOf(other, fiso.token())!!
 
-                val response = api.request(HttpMethod.Patch, "$PATH/${setting.id}", actor.token(), emailNotifications(false))
+                val response = api.request(HttpMethod.Patch, "$PATH/${setting.id}", entity.token(), emailNotificationsEnabled(false))
 
                 response.status.isSuccess() shouldBe false
-                api.settingOf(colleague, fiso.token())!!.emailNotifications shouldBe true
+                api.settingOf(other, fiso.token())!!.emailNotificationsEnabled shouldBe true
             }
 
             test("cannot update the party membership that the setting belongs to") {
-                val actor = seed { insertActor(TestPartyRole.SP, member = false) }
-                val membership = seed { insertPartyMembership(actor.partyId!!, actor.entityId) }
-                val other = seed { insertPartyMembership(actor.partyId!!, insertPersonEntity("Colleague")) }
-                val setting = api.settingOf(membership, actor.token())!!
+                val entity = seed { insertEntityActor() }
+                val sp = seed { insertServiceProvider("SP") }
+                val membership = seed { insertPartyMembership(sp, entity.entityId) }
+                val other = seed { insertPartyMembership(sp, insertPersonEntity("Colleague")) }
+                val setting = api.settingOf(membership, entity.token())!!
 
                 val response = api.request(
                     HttpMethod.Patch,
                     "$PATH/${setting.id}",
-                    actor.token(),
+                    entity.token(),
                     """{"party_membership_id": $other}""",
                 )
 
                 response.status.isSuccess() shouldBe false
-                api.settingOf(membership, actor.token())!!.id shouldBe setting.id
+                api.settingOf(membership, entity.token())!!.id shouldBe setting.id
             }
 
             test("cannot create or delete settings") {
-                val actor = seed { insertActor(TestPartyRole.SP, member = false) }
-                val membership = seed { insertPartyMembership(actor.partyId!!, actor.entityId) }
-                val setting = api.settingOf(membership, actor.token())!!
+                val entity = seed { insertEntityActor() }
+                val membership = seed { insertPartyMembership(insertServiceProvider("SP"), entity.entityId) }
+                val setting = api.settingOf(membership, entity.token())!!
 
                 api.request(
                     HttpMethod.Post,
                     PATH,
-                    actor.token(),
-                    """{"party_membership_id": $membership, "email_notifications": false}""",
+                    entity.token(),
+                    """{"party_membership_id": $membership, "email_notifications_enabled": false}""",
                 ).status.isSuccess() shouldBe false
-                api.request(HttpMethod.Delete, "$PATH/${setting.id}", actor.token(), "{}").status.isSuccess() shouldBe false
-                api.settingOf(membership, actor.token())!!.id shouldBe setting.id
+                api.request(HttpMethod.Delete, "$PATH/${setting.id}", entity.token(), "{}").status.isSuccess() shouldBe false
+                api.settingOf(membership, entity.token())!!.id shouldBe setting.id
+            }
+
+            test("can be an entity client, which may update the settings of its entity") {
+                val (actor, membership) = seed {
+                    val entityId = insertPersonEntity("Client owner")
+                    val client = insertEntityClient(entityId)
+                    insertEntityActor(entityId, client.id) to insertPartyMembership(insertServiceProvider("SP"), entityId)
+                }
+                val setting = api.settingOf(membership, actor.token())!!
+
+                api.request(HttpMethod.Patch, "$PATH/${setting.id}", actor.token(), emailNotificationsEnabled(false))
+                    .status shouldBe HttpStatusCode.OK
+                api.settingOf(membership, actor.token())!!.emailNotificationsEnabled shouldBe false
+            }
+        }
+
+        context("a party of any role other than the FISO") {
+            for (role in TestPartyRole.entries - TestPartyRole.FISO) {
+                test("${role.type} cannot list settings, also not its own, once it has assumed a party") {
+                    val actor = seed { insertActor(role) }
+
+                    api.get(PATH, actor.token()).status shouldBe HttpStatusCode.Forbidden
+                }
             }
         }
 
@@ -157,41 +191,12 @@ class PartyMembershipSettingApiTest :
                 val membershipId = created.body<PartyMembershipResponse>().id!!
 
                 val setting = api.settingOf(membershipId, fiso.token())!!
-                setting.emailNotifications shouldBe true
+                setting.emailNotificationsEnabled shouldBe true
 
                 api.delete("/party_membership/$membershipId", fiso.token()).status shouldBe HttpStatusCode.NoContent
                 api.get(PATH, fiso.token(), "id" to "eq.${setting.id}")
                     .body<List<PartyMembershipSettingResponse>>() shouldBe emptyList()
             }
-
-            test("exist once per membership of the same entity in different parties, and are independent") {
-                val actor = seed { insertActor(TestPartyRole.SP, member = false) }
-                val first = seed { insertPartyMembership(actor.partyId!!, actor.entityId) }
-                val second = seed { insertPartyMembership(insertServiceProvider("Second party"), actor.entityId) }
-                val fiso = seed { insertActor(TestPartyRole.FISO) }
-                val firstSetting = api.settingOf(first, fiso.token())!!
-
-                api.request(HttpMethod.Patch, "$PATH/${firstSetting.id}", actor.token(), emailNotifications(false))
-                    .status shouldBe HttpStatusCode.OK
-
-                api.settingOf(first, fiso.token())!!.emailNotifications shouldBe false
-                api.settingOf(second, fiso.token())!!.emailNotifications shouldBe true
-                api.get(PATH, fiso.token(), "party_membership_id" to "in.($first,$second)")
-                    .body<List<PartyMembershipSettingResponse>>().map { it.partyMembershipId } shouldContainExactlyInAnyOrder
-                    listOf(first, second)
-            }
-        }
-
-        test("an organisation cannot list settings, because the view has no grant for its role") {
-            val org = seed { insertActor(TestPartyRole.ORG) }
-
-            api.get(PATH, org.token()).status shouldBe HttpStatusCode.Forbidden
-        }
-
-        test("an entity that has not assumed a party cannot list settings") {
-            val entity = seed { insertEntityActor() }
-
-            api.get(PATH, entity.token()).status shouldBe HttpStatusCode.Forbidden
         }
 
         test("an anonymous caller cannot list settings") {

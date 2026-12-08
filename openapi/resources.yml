@@ -2015,7 +2015,7 @@ resources:
           en: Party membership
           nb: Aktørmedlemskap
           nn: Aktørmedlemskap
-      email_notifications:
+      email_notifications_enabled:
         description: >-
           Whether the entity wants to receive email notifications
           on behalf of the party.

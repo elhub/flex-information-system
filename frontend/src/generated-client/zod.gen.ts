@@ -967,7 +967,7 @@ export const zPartyMembershipCreateRequest = z.object({
  * One record exists per party membership and is created together with it.
  */
 export const zPartyMembershipSettingUpdateRequest = z.object({
-  email_notifications: z.boolean().optional(),
+  email_notifications_enabled: z.boolean().optional(),
 });
 
 /**
@@ -1818,7 +1818,7 @@ export const zPartyMembership = z.object({
 export const zPartyMembershipSetting = z.object({
   id: z.coerce.number().readonly(),
   party_membership_id: z.coerce.number(),
-  email_notifications: z.boolean(),
+  email_notifications_enabled: z.boolean(),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   party_membership: zPartyMembership.nullish(),
@@ -3042,7 +3042,7 @@ export const zPartyMembershipWritable = z.object({
  */
 export const zPartyMembershipSettingWritable = z.object({
   party_membership_id: z.coerce.number(),
-  email_notifications: z.boolean(),
+  email_notifications_enabled: z.boolean(),
   party_membership: zPartyMembershipWritable.nullish(),
 });
 

@@ -25,8 +25,8 @@ public data class PartyMembershipSettingResponse(
   /**
    * Whether the entity wants to receive email notifications on behalf of the party.
    */
-  @SerialName("email_notifications")
-  public val emailNotifications: Boolean,
+  @SerialName("email_notifications_enabled")
+  public val emailNotificationsEnabled: Boolean,
   /**
    * When the resource was recorded (created or updated) in the system.
    */

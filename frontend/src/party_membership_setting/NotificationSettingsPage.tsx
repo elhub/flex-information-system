@@ -5,35 +5,24 @@ import {
   updatePartyMembershipSetting,
 } from "../generated-client";
 import { throwOnError } from "../util";
-import {
-  Alert,
-  FormItem,
-  Heading,
-  Loader,
-  Panel,
-  Switch,
-} from "../components/ui";
+import { Alert, Heading, Panel, Switch } from "../components/ui";
+import { ColumnOf, SimpleTable } from "../components/SimpleTable";
 import { FlexIdentity } from "../auth";
 import { Permissions } from "../auth/permissions";
 
-const useOwnMembershipSetting = (identity: FlexIdentity | undefined) => {
-  const partyId = identity?.partyID;
-  const entityId = identity?.entityID;
-  return useQuery({
-    queryKey: ["party_membership_setting", { partyId, entityId }],
+const useOwnMemberships = (entityId: number | undefined) =>
+  useQuery({
+    queryKey: ["party_membership_setting", { entityId }],
     queryFn: () =>
       listPartyMembership({
         query: {
-          party_id: `eq.${partyId}`,
           entity_id: `eq.${entityId}`,
-          embed: "setting",
+          embed: "party,setting",
+          order: "id.asc",
         },
-      })
-        .then(throwOnError)
-        .then((memberships) => memberships[0]?.setting ?? null),
-    enabled: !!partyId && !!entityId,
+      }).then(throwOnError),
+    enabled: !!entityId,
   });
-};
 
 export const NotificationSettingsPage = () => {
   const translate = useTranslate();
@@ -41,26 +30,70 @@ export const NotificationSettingsPage = () => {
   const { permissions } = usePermissions<Permissions>();
   const { data: rawIdentity } = useGetIdentity();
   const identity = rawIdentity as FlexIdentity | undefined;
-  const { data: setting, isPending, error } = useOwnMembershipSetting(identity);
+  const { data, isLoading, error } = useOwnMemberships(identity?.entityID);
 
   const canUpdate = !!permissions?.allow(
-    "party_membership_setting.email_notifications",
+    "party_membership_setting.email_notifications_enabled",
     "update",
   );
 
   const {
     mutate,
     isPending: isUpdating,
+    variables,
     error: updateError,
   } = useMutation({
-    mutationFn: (emailNotifications: boolean) =>
+    mutationFn: ({
+      settingId,
+      enabled,
+    }: {
+      settingId: number;
+      enabled: boolean;
+    }) =>
       updatePartyMembershipSetting({
-        path: { id: setting!.id },
-        body: { email_notifications: emailNotifications },
+        path: { id: settingId },
+        body: { email_notifications_enabled: enabled },
       }).then(throwOnError),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["party_membership_setting"] }),
   });
+
+  const columns: ColumnOf<typeof data>[] = [
+    {
+      key: "party",
+      header: translate("field.party_membership.party_id"),
+      render: (_, row) => row.party?.name ?? row.party_id,
+    },
+    {
+      key: "party_id",
+      header: translate("field.party.type"),
+      render: (_, row) =>
+        row.party?.type ? translate(`enum.party.type.${row.party.type}`) : "",
+    },
+    {
+      key: "setting",
+      header: translate(
+        "field.party_membership_setting.email_notifications_enabled",
+      ),
+      render: (_, row) =>
+        row.setting ? (
+          <Switch
+            size="small"
+            aria-label={translate(
+              "text.notification_settings.email_notifications",
+            )}
+            checked={row.setting.email_notifications_enabled}
+            disabled={
+              !canUpdate ||
+              (isUpdating && variables?.settingId === row.setting.id)
+            }
+            onChange={(e) =>
+              mutate({ settingId: row.setting!.id, enabled: e.target.checked })
+            }
+          />
+        ) : null,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-2 max-w-7xl w-full mx-auto">
@@ -69,40 +102,29 @@ export const NotificationSettingsPage = () => {
           {translate("text.notification_settings.title")}
         </Heading>
         <p className="text-semantic-text-subtle">
-          {translate("text.notification_settings.description", {
-            party: identity?.partyName ?? "",
-          })}
+          {translate("text.notification_settings.description")}
         </p>
       </div>
       <Panel border className="flex flex-col gap-5">
-        {isPending ? (
-          <Loader size="medium" />
-        ) : error || !setting ? (
+        {updateError && (
           <Alert variant="error">
-            {translate("text.notification_settings.load_error")}
+            {updateError instanceof Error
+              ? updateError.message
+              : translate("text.notification_settings.update_error")}
           </Alert>
-        ) : (
-          <>
-            {updateError && (
-              <Alert variant="error">
-                {updateError instanceof Error
-                  ? updateError.message
-                  : translate("text.notification_settings.update_error")}
-              </Alert>
-            )}
-            <FormItem id="party-membership-setting-email-notifications">
-              <Switch
-                size="small"
-                position="right"
-                checked={setting.email_notifications}
-                disabled={!canUpdate || isUpdating}
-                onChange={(e) => mutate(e.target.checked)}
-              >
-                {translate("text.notification_settings.email_notifications")}
-              </Switch>
-            </FormItem>
-          </>
         )}
+        <SimpleTable
+          data={data ?? []}
+          columns={columns}
+          rowKey={(row) => row.id}
+          loading={isLoading}
+          empty={
+            error
+              ? translate("text.notification_settings.load_error")
+              : translate("text.notification_settings.no_memberships")
+          }
+          className="w-full"
+        />
       </Panel>
     </div>
   );

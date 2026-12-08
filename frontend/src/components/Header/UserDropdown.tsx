@@ -95,7 +95,7 @@ const UserDropdown = () => {
     },
   ];
   const dropDownEntityItems = [
-    ...(identity?.partyID &&
+    ...(!identity?.partyID &&
     permissions?.allow("party_membership_setting", "read")
       ? [
           {

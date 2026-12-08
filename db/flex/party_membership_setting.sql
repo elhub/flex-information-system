@@ -5,7 +5,7 @@
 CREATE TABLE IF NOT EXISTS party_membership_setting (
     id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     party_membership_id bigint NOT NULL,
-    email_notifications boolean NOT NULL DEFAULT true,
+    email_notifications_enabled boolean NOT NULL DEFAULT true,
     record_time_range tstzrange NOT NULL DEFAULT tstzrange(
         localtimestamp, null, '[)'
     ),

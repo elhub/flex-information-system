@@ -482,7 +482,7 @@ export const tooltips = {
   "party_membership_setting.id": "Unique surrogate identifier.",
   "party_membership_setting.party_membership_id":
     "Reference to the party membership that the settings belong to.",
-  "party_membership_setting.email_notifications":
+  "party_membership_setting.email_notifications_enabled":
     "Whether the entity wants to receive email notifications on behalf of the party.",
   "party_membership_setting.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
