@@ -2,6 +2,8 @@ package no.elhub.flex.jobs.syncgridmodel
 
 import arrow.core.Either
 import io.github.oshai.kotlinlogging.KotlinLogging
+import no.elhub.flex.shared.adapter.generated.models.Area
+import no.elhub.flex.shared.adapter.generated.models.AreaMember
 import no.elhub.flex.shared.adapter.generated.models.Line
 import no.elhub.flex.shared.adapter.generated.models.Substation
 import no.elhub.flex.shared.adapter.generated.models.SubstationCluster
@@ -14,7 +16,7 @@ import org.koin.core.annotation.Single
 import java.sql.Connection
 
 interface GridModelRepository {
-    /** Empties the three grid model staging tables (substation cluster, substation, line), ready for a new load. */
+    /** Empties the grid model staging tables (substation cluster, substation, line, area, area member), ready for a new load. */
     context(principal: FlexPrincipal)
     suspend fun prepareStaging(): Either<RepositoryError, Unit>
 
@@ -30,7 +32,15 @@ interface GridModelRepository {
     context(principal: FlexPrincipal)
     suspend fun batchInsertStagingLines(lines: List<Line>): Either<RepositoryError, Unit>
 
-    /** Runs the safety checks and merges the three grid model staging tables into the `flex` schema. */
+    /** Inserts [areas] into `staging.area`. */
+    context(principal: FlexPrincipal)
+    suspend fun batchInsertStagingAreas(areas: List<Area>): Either<RepositoryError, Unit>
+
+    /** Inserts [areaMembers] into `staging.area_member`. */
+    context(principal: FlexPrincipal)
+    suspend fun batchInsertStagingAreaMembers(areaMembers: List<AreaMember>): Either<RepositoryError, Unit>
+
+    /** Runs the safety checks and merges the grid model staging tables into the `flex` schema. */
     context(principal: FlexPrincipal)
     suspend fun finaliseStaging(): Either<RepositoryError, Unit>
 }
@@ -120,6 +130,41 @@ class GridModelRepositoryImpl : GridModelRepository {
         }
 
     context(principal: FlexPrincipal)
+    override suspend fun batchInsertStagingAreas(areas: List<Area>): Either<RepositoryError, Unit> =
+        inStagingTransaction("insert areas into staging") { conn ->
+            logger.info { "Inserting ${areas.size} rows into staging.area" }
+            conn.prepareNamed(
+                """
+                INSERT INTO staging.area (mrid, name)
+                SELECT * FROM unnest(:mrid::text[], :name::text[])
+                """,
+                mapOf(
+                    "mrid" to conn.textArray(areas.map { it.mrid.toString() }),
+                    "name" to conn.textArray(areas.map { it.name }),
+                ),
+            ).use { it.execute() }
+        }
+
+    context(principal: FlexPrincipal)
+    override suspend fun batchInsertStagingAreaMembers(
+        areaMembers: List<AreaMember>,
+    ): Either<RepositoryError, Unit> =
+        inStagingTransaction("insert area members into staging") { conn ->
+            logger.info { "Inserting ${areaMembers.size} rows into staging.area_member" }
+            conn.prepareNamed(
+                """
+                INSERT INTO staging.area_member (area_mrid, substation_cluster_mrid, line_mrid)
+                SELECT * FROM unnest(:areaMrid::text[], :substationClusterMrid::text[], :lineMrid::text[])
+                """,
+                mapOf(
+                    "areaMrid" to conn.textArray(areaMembers.map { it.areaMrid.toString() }),
+                    "substationClusterMrid" to conn.textArray(areaMembers.map { it.substationClusterMrid.toString() }),
+                    "lineMrid" to conn.nullableTextArray(areaMembers.map { it.lineMrid?.toString() }),
+                ),
+            ).use { it.execute() }
+        }
+
+    context(principal: FlexPrincipal)
     override suspend fun finaliseStaging(): Either<RepositoryError, Unit> =
         inStagingTransaction("finalise grid model staging") { conn ->
             logger.info { "Finalising grid model staging - running sanity checks and merge" }
@@ -139,5 +184,7 @@ class GridModelRepositoryImpl : GridModelRepository {
 }
 
 private fun Connection.textArray(values: List<String>) = createArrayOf("text", values.toTypedArray())
+
+private fun Connection.nullableTextArray(values: List<String?>) = createArrayOf("text", values.toTypedArray())
 
 private fun Connection.numericArray(values: List<Double>) = createArrayOf("numeric", values.toTypedArray())

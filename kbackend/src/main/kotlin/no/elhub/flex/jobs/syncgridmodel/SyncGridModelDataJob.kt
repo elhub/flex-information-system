@@ -43,6 +43,8 @@ class SyncGridModelDataJob(
                         gridModelRepository.batchInsertStagingSubstationClusters(gridModel.substationClusters).bind()
                         gridModelRepository.batchInsertStagingSubstations(gridModel.substations).bind()
                         gridModelRepository.batchInsertStagingLines(gridModel.lines).bind()
+                        gridModelRepository.batchInsertStagingAreas(gridModel.areas).bind()
+                        gridModelRepository.batchInsertStagingAreaMembers(gridModel.areaMembers).bind()
                         if (finalise) gridModelRepository.finaliseStaging().bind()
                     }.mapLeft { JobError.DatabaseError(it.message) }
                 }.bind()
