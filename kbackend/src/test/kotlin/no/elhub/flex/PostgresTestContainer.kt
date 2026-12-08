@@ -75,6 +75,7 @@ object PostgresTestContainer {
     init {
         container.start()
         applyMigrations()
+        unscheduleCronJobs()
         database = Database.connect(
             url = jdbcUrl,
             driver = "org.postgresql.Driver",
@@ -140,6 +141,18 @@ object PostgresTestContainer {
             val resourceAccessor = DirectoryResourceAccessor(dbDir)
             Liquibase(changelogFile, resourceAccessor, database).use { liquibase ->
                 liquibase.update("")
+            }
+        }
+    }
+
+    /**
+     * The migrations schedule pg_cron jobs that sync data in the background. They take locks that
+     * can deadlock with the `TRUNCATE` statements of the tests, so none of them may run.
+     */
+    private fun unscheduleCronJobs() {
+        DriverManager.getConnection(jdbcUrl, "postgres", "postgres").use { conn ->
+            conn.createStatement().use {
+                it.execute("SELECT cron.unschedule(jobid) FROM cron.job")
             }
         }
     }
