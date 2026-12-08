@@ -17,11 +17,6 @@ CREATE TABLE IF NOT EXISTS party_membership_setting (
     UNIQUE (party_membership_id)
 );
 
--- changeset flex:party-membership-setting-drop-create-setting runOnChange:true endDelimiter:--
--- Replaced by party_membership_create_settings
-DROP TRIGGER IF EXISTS party_membership_create_setting ON party_membership;
-DROP FUNCTION IF EXISTS party_membership_create_setting();
-
 -- changeset flex:party-membership-setting-create-function runOnChange:true endDelimiter:--
 -- Security definer since the one adding the membership is not allowed to
 -- write settings. Every party membership has exactly one settings record.
