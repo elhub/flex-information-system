@@ -142,3 +142,9 @@ ADD CONSTRAINT check_service_providing_group_business_id_type CHECK (
     business_id_type IS NULL
     OR business_id_type IN ('nno_ro')
 );
+
+-- changeset flex:service-providing-group-unique-business-id runOnChange:false endDelimiter:;
+--preconditions onFail:MARK_RAN
+--precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM pg_catalog.pg_constraint WHERE conname = 'service_providing_group_business_id_key'
+ALTER TABLE flex.service_providing_group
+ADD CONSTRAINT service_providing_group_business_id_key UNIQUE (business_id);
