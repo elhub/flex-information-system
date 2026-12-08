@@ -2,8 +2,6 @@ import { getStorage, HttpError } from "react-admin";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fetchJsonWithRefresh,
-  isNotAcceptableError,
-  isReadMethod,
   fetchWithRefresh,
   refreshSession,
 } from "./refresh";
@@ -298,28 +296,6 @@ describe("session refresh", () => {
 
       expect(failure.status).toBe(403);
       expect(fetchMock).toHaveBeenCalledTimes(1);
-    });
-
-    it("tags a 406 with the method, and words it for the user", async () => {
-      fetchMock.mockImplementation(async () =>
-        json({ code: "PGRST116", message: "x" }, 406),
-      );
-
-      const read = await fetchJsonWithRefresh("http://x/api/v1/a/1").catch(
-        (e) => e,
-      );
-      const write = await fetchJsonWithRefresh("http://x/api/v1/a/1", {
-        method: "patch",
-      }).catch((e) => e);
-
-      expect(isNotAcceptableError(read) && isReadMethod(read.method)).toBe(
-        true,
-      );
-      expect(isNotAcceptableError(write) && isReadMethod(write.method)).toBe(
-        false,
-      );
-      expect(write.message).toMatch(/could not be saved/);
-      expect(calls(fetchMock).some(isRefresh)).toBe(false);
     });
   });
 });

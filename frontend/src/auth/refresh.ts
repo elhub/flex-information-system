@@ -137,39 +137,9 @@ export async function fetchJsonWithRefresh(
     try {
       return await fetchUtils.fetchJson(url, options);
     } catch (error) {
-      if (error instanceof HttpError && error.status === 406) {
-        throw describeNotAcceptable(error, options?.method);
-      }
       const unauthorized = error instanceof HttpError && error.status === 401;
       if (!unauthorized || refreshes >= MAX_REFRESHES) throw error;
       if ((await refreshSession()) !== "refreshed") throw error;
     }
   }
-}
-
-export type NotAcceptableError = HttpError & { method: string };
-
-export const isNotAcceptableError = (
-  error: unknown,
-): error is NotAcceptableError =>
-  error instanceof HttpError &&
-  error.status === 406 &&
-  typeof (error as Partial<NotAcceptableError>).method === "string";
-
-export const isReadMethod = (method: string) =>
-  method === "GET" || method === "HEAD";
-
-// The API answers 406 when a single object is requested and the row is not
-// visible to the current identity: it was removed, or the session now belongs
-// to another party (e.g. after assuming a party in another tab). The request
-// method is kept so that the auth provider can tell reads from writes.
-function describeNotAcceptable(
-  error: HttpError,
-  method: string = "GET",
-): NotAcceptableError {
-  const upper = method.toUpperCase();
-  error.message = isReadMethod(upper)
-    ? "This resource no longer exists, or is not available to your current party."
-    : "This change could not be saved: the resource no longer exists, or is not available to your current party. Your session may have changed in another tab.";
-  return Object.assign(error, { method: upper });
 }
