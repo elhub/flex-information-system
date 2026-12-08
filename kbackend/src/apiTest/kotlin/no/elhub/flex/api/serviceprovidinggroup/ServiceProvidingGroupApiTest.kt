@@ -109,6 +109,36 @@ class ServiceProvidingGroupApiTest :
                 ).status shouldBe HttpStatusCode.BadRequest
             }
 
+            test("cannot create a group with a business id that is already used") {
+                val fiso = seed { insertActor(TestPartyRole.FISO) }
+                val sp = seed { insertParty(TestPartyRole.SP) }
+                val request = createRequest(sp).copy(
+                    businessId = "NOAB12345",
+                    businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO,
+                )
+                api.post("/service_providing_group", fiso.token(), request).status shouldBe HttpStatusCode.Created
+
+                api.post("/service_providing_group", fiso.token(), request.copy(name = "Duplicate"))
+                    .status shouldBe HttpStatusCode.Conflict
+            }
+
+            test("cannot update a group to a business id that is already used") {
+                val fiso = seed { insertActor(TestPartyRole.FISO) }
+                val sp = seed { insertParty(TestPartyRole.SP) }
+                val first = api.post(
+                    "/service_providing_group",
+                    fiso.token(),
+                    createRequest(sp).copy(businessId = "NOAB12345", businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO),
+                ).body<ServiceProvidingGroupResponse>()
+                val second = seed { insertServiceProvidingGroup(sp) }
+
+                api.patch(
+                    "/service_providing_group/$second",
+                    fiso.token(),
+                    updateRequest(businessId = first.businessId, businessIdType = ServiceProvidingGroupBusinessIdType.NNO_RO),
+                ).status shouldBe HttpStatusCode.Conflict
+            }
+
             // SPG-VAL001
             test("can terminate a group and activate it again, when it has a member") {
                 val fiso = seed { insertActor(TestPartyRole.FISO) }
