@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode, useMemo, useState } from "react";
 import { useTranslate } from "ra-core";
 import { BodyText, Table, type SortState } from "./ui";
 import { Tooltip } from "../components/ui";
@@ -13,10 +13,49 @@ export type Column<T> = {
   header: ReactNode;
   headerTooltip?: string;
   render?: (value: T[keyof T], row: T) => ReactNode;
-  // makes the header sortable; requires `sort` and `onSortChange` on the table
+  // makes the header sortable; sorts by the cell value unless `sortValue` is given
   sortable?: boolean;
-  sortType?: "string" | "number" | "date";
+  sortType?: SortType;
+  sortValue?: (row: T) => SortValue;
 };
+
+type SortType = "string" | "number" | "date";
+type SortValue = number | string | undefined;
+
+const toSortValue = (value: unknown, sortType?: SortType): SortValue => {
+  if (value === null || value === undefined || value === "") return undefined;
+  if (sortType === "date") {
+    const time = new Date(String(value)).getTime();
+    return Number.isNaN(time) ? undefined : time;
+  }
+  if (sortType === "number" || typeof value === "number") return Number(value);
+  return String(value);
+};
+
+// rows without a value always go last, regardless of direction
+function sortRows<T>(data: T[], columns: Column<T>[], sort?: SortState): T[] {
+  const column = columns.find(
+    (col) => sort && String(col.key) === String(sort.orderBy),
+  );
+  if (!sort || !column?.sortable) return data;
+  const factor = sort.direction === "ascending" ? 1 : -1;
+
+  const values = data.map((row) => ({
+    row,
+    value: column.sortValue
+      ? column.sortValue(row)
+      : toSortValue(row[column.key], column.sortType),
+  }));
+  const withValue = values
+    .filter((v) => v.value !== undefined)
+    .sort((a, b) =>
+      typeof a.value === "number" && typeof b.value === "number"
+        ? factor * (a.value - b.value)
+        : factor * String(a.value).localeCompare(String(b.value)),
+    );
+  const withoutValue = values.filter((v) => v.value === undefined);
+  return [...withValue, ...withoutValue].map((v) => v.row);
+}
 
 type SimpleTableProps<T extends { id?: string | number }> = {
   columns: Column<T>[];
@@ -33,9 +72,8 @@ type SimpleTableProps<T extends { id?: string | number }> = {
   rowClick?: (record: T) => void;
   loading?: boolean;
   loadingRows?: number;
-  // controlled sorting: the caller sorts `data` in response to `onSortChange`
-  sort?: SortState;
-  onSortChange?: (sort?: SortState) => void;
+  // initial sort only; the user changes it from the column headers
+  defaultSort?: SortState;
 };
 
 export const SimpleTable = <T extends { id?: string | number }>({
@@ -53,10 +91,14 @@ export const SimpleTable = <T extends { id?: string | number }>({
   rowClick,
   loading,
   loadingRows = 5,
-  sort,
-  onSortChange,
+  defaultSort,
 }: SimpleTableProps<T>) => {
   const translate = useTranslate();
+  const [sort, setSort] = useState<SortState | undefined>(defaultSort);
+  const sortedData = useMemo(
+    () => sortRows(data, columns, sort),
+    [data, columns, sort],
+  );
   const hasRowClick = rowClick !== undefined;
   const handleRowClick = (
     e: React.MouseEvent<HTMLTableRowElement>,
@@ -74,13 +116,13 @@ export const SimpleTable = <T extends { id?: string | number }>({
   };
 
   if (!data.length && !loading) {
-    if (empty === undefined)
-      return <BodyText>{translate("text.simple_table.no_results")}</BodyText>;
     if (empty === null) return null;
-    return typeof empty === "string" ? (
-      <BodyText>{empty}</BodyText>
+    const content =
+      empty === undefined ? translate("text.simple_table.no_results") : empty;
+    return typeof content === "string" ? (
+      <BodyText>{content}</BodyText>
     ) : (
-      <>{empty}</>
+      <>{content}</>
     );
   }
 
@@ -99,7 +141,7 @@ export const SimpleTable = <T extends { id?: string | number }>({
       size={size}
       aria-busy={loading || undefined}
       sort={sort}
-      onSortChange={onSortChange}
+      onSortChange={setSort}
     >
       <Table.Header>
         <Table.Row>
@@ -151,56 +193,47 @@ export const SimpleTable = <T extends { id?: string | number }>({
         <Table.Skeleton rows={loadingRows} columns={columnCount} />
       ) : (
         <Table.Body>
-          {data.map((row, i) =>
-            expandPanel ? (
+          {sortedData.map((row, i) => {
+            const key = rowKey ? rowKey(row) : String(row.id ?? i);
+            const cells = (
+              <>
+                {checkbox && (
+                  <Table.DataCell>{checkbox.render(row)}</Table.DataCell>
+                )}
+                {columns.map((col) => (
+                  <Table.DataCell key={String(col.key)}>
+                    {col.render
+                      ? col.render(row[col.key], row)
+                      : String(row[col.key] ?? "")}
+                  </Table.DataCell>
+                ))}
+                {action && (
+                  <Table.DataCell>{action.render(row)}</Table.DataCell>
+                )}
+                {hasAnyAction && (
+                  <Table.DataCell>{rowActions!(row)}</Table.DataCell>
+                )}
+              </>
+            );
+            return expandPanel ? (
               <Table.ExpandableRow
-                key={rowKey ? rowKey(row) : String(row.id ?? i)}
+                key={key}
                 style={hasRowClick ? { cursor: "pointer" } : undefined}
                 content={expandPanel(row)}
                 onOpenChange={(isOpen: boolean) => onExpand?.(row, isOpen)}
               >
-                {checkbox && (
-                  <Table.DataCell>{checkbox.render(row)}</Table.DataCell>
-                )}
-                {columns.map((col) => (
-                  <Table.DataCell key={String(col.key)}>
-                    {col.render
-                      ? col.render(row[col.key], row)
-                      : String(row[col.key] ?? "")}
-                  </Table.DataCell>
-                ))}
-                {action && (
-                  <Table.DataCell>{action.render(row)}</Table.DataCell>
-                )}
-                {hasAnyAction && (
-                  <Table.DataCell>{rowActions!(row)}</Table.DataCell>
-                )}
+                {cells}
               </Table.ExpandableRow>
             ) : (
               <Table.Row
-                key={rowKey ? rowKey(row) : String(row.id ?? i)}
+                key={key}
                 onClick={(e) => handleRowClick(e, row)}
                 className={rowClick ? "cursor-pointer" : undefined}
               >
-                {checkbox && (
-                  <Table.DataCell>{checkbox.render(row)}</Table.DataCell>
-                )}
-                {columns.map((col) => (
-                  <Table.DataCell key={String(col.key)}>
-                    {col.render
-                      ? col.render(row[col.key], row)
-                      : String(row[col.key] ?? "")}
-                  </Table.DataCell>
-                ))}
-                {action && (
-                  <Table.DataCell>{action.render(row)}</Table.DataCell>
-                )}
-                {hasAnyAction && (
-                  <Table.DataCell>{rowActions!(row)}</Table.DataCell>
-                )}
+                {cells}
               </Table.Row>
-            ),
-          )}
+            );
+          })}
         </Table.Body>
       )}
     </Table>

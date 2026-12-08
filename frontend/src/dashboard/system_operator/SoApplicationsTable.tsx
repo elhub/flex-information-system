@@ -12,7 +12,7 @@ import {
 import { DashboardItem } from "../hooks/useDashboardApplications";
 import { toDateTimeString } from "../../util";
 import { StatusBadge } from "../../components/StatusBadge";
-import { ToggleGroup, type SortState } from "../../components/ui";
+import { ToggleGroup } from "../../components/ui";
 
 type Props = {
   label?: string;
@@ -31,23 +31,9 @@ const STATUS_ORDER = [
   "prequalification",
 ];
 
-const DATE_KEYS = new Set<string>(["timestamp", "completeAt", "deadline"]);
-
 const statusRank = (status: string) => {
   const index = STATUS_ORDER.indexOf(status);
   return index === -1 ? STATUS_ORDER.length : index;
-};
-
-const sortValue = (item: DashboardItem, key: string): number | undefined => {
-  if (key === "status") {
-    const index = STATUS_ORDER.indexOf(item.status);
-    return index === -1 ? undefined : index;
-  }
-  if (DATE_KEYS.has(key)) {
-    const value = item[key as "timestamp" | "completeAt" | "deadline"];
-    return value ? new Date(value).getTime() : undefined;
-  }
-  return undefined;
 };
 
 export const SOApplicationsTable = ({
@@ -78,30 +64,6 @@ export const SOApplicationsTable = ({
     [items, hiddenStatuses],
   );
 
-  // oldest first by default, so the table reads as a queue
-  const [sort, setSort] = useState<SortState | undefined>({
-    orderBy: "timestamp",
-    direction: "ascending",
-  });
-
-  const sortedItems = useMemo(() => {
-    if (!sort) return filteredItems;
-    const key = String(sort.orderBy);
-    const factor = sort.direction === "ascending" ? 1 : -1;
-
-    const rows = filteredItems.map((item) => ({
-      item,
-      value: sortValue(item, key),
-    }));
-    const withValue = rows.filter((row) => row.value !== undefined);
-    const withoutValue = rows.filter((row) => row.value === undefined);
-
-    withValue.sort((a, b) => factor * (a.value! - b.value!));
-
-    // rows without a value always go last, regardless of direction
-    return [...withValue, ...withoutValue].map((row) => row.item);
-  }, [filteredItems, sort]);
-
   const columns: Column<DashboardItem>[] = [
     {
       key: "label",
@@ -128,6 +90,10 @@ export const SOApplicationsTable = ({
       key: "status",
       header: "Status",
       sortable: true,
+      sortValue: (row) => {
+        const index = STATUS_ORDER.indexOf(row.status);
+        return index === -1 ? undefined : index;
+      },
       render: (_, row) => {
         const variant = getStatusVariant(row.kind, row.status);
         const tooltipLabel = getDescriptionEnumLabel(row.kind, row.status);
@@ -205,9 +171,9 @@ export const SOApplicationsTable = ({
       )}
       <SimpleTable
         columns={columns}
-        data={sortedItems}
-        sort={sort}
-        onSortChange={setSort}
+        data={filteredItems}
+        // oldest first by default, so the table reads as a queue
+        defaultSort={{ orderBy: "timestamp", direction: "ascending" }}
         // when the filter hides every row, show the default "no results" text
         empty={items.length > 0 ? undefined : empty}
         className="w-full"

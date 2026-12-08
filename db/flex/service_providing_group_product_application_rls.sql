@@ -62,6 +62,7 @@ CREATE OR REPLACE FUNCTION exists_spgpa_linking_spg_and_so(
 )
 RETURNS boolean
 SECURITY DEFINER
+STABLE
 LANGUAGE sql
 AS $$
 SELECT EXISTS (
@@ -102,6 +103,7 @@ CREATE OR REPLACE FUNCTION exists_spggp_linking_spg_and_so(
 )
 RETURNS boolean
 SECURITY DEFINER
+STABLE
 LANGUAGE sql
 AS $$
 SELECT EXISTS (

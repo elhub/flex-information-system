@@ -2,23 +2,38 @@ import { Link as RouterLink } from "react-router-dom";
 import { usePermissions, useTranslate } from "ra-core";
 import { IconPlus } from "@elhub/ds-icons";
 import { ResourceListLayout } from "../components/list/ResourceListLayout";
+import { useResourceList } from "../components/list/useResourceList";
 import type { ListColumn, ListFilterDef } from "../components/list/types";
 import { ProductTypeArrayField } from "../components/ProductTypeArrayField";
 import { StatusBadge } from "../components/StatusBadge";
 import { BodyText, Button } from "../components/ui";
 import { Permissions } from "../auth/permissions";
 import { usePartyOptions } from "../hooks/partyOptions";
-import { toDateTimeString } from "../util";
+import { getCountAndData, toDateTimeString } from "../util";
+import { listServiceProviderProductApplication } from "../generated-client";
 import type { ServiceProviderProductApplication } from "../generated-client";
 import { sppaStatusVariantMap } from "./sppaStatus";
-import { useServiceProviderProductApplicationList } from "./useServiceProviderProductApplicationList";
+
+type Query = NonNullable<
+  Parameters<typeof listServiceProviderProductApplication>[0]
+>["query"];
 
 const Dash = () => <BodyText size="small">-</BodyText>;
 
 export const ServiceProviderProductApplicationList = () => {
   const { permissions } = usePermissions<Permissions>();
   const translate = useTranslate();
-  const { list } = useServiceProviderProductApplicationList();
+  const { list } = useResourceList<ServiceProviderProductApplication>({
+    queryKey: "service_provider_product_application",
+    fetchPage: (query) =>
+      listServiceProviderProductApplication({
+        query: {
+          ...query,
+          embed: "service_provider,system_operator",
+        } as Query,
+        headers: { Prefer: "count=exact" },
+      }).then(getCountAndData),
+  });
   const serviceProviders = usePartyOptions("service_provider");
   const systemOperators = usePartyOptions("system_operator");
 
