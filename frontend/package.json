@@ -72,13 +72,14 @@
         "vite-plugin-checker": "1.1.0"
     },
     "//overrides": {
-        "cross-spawn": "Vulnerable up to 7.0.6, which @hey-api/shared pins exactly. Remove when @hey-api/openapi-ts depends on a fixed cross-spawn.",
+        "js-yaml": "Vulnerable below 4.3.2, but @hey-api/json-schema-ref-parser pins 4.2.0 exactly. Remove when @hey-api/openapi-ts depends on a fixed js-yaml.",
+        "react-router": "react-router-dom 7 pins react-router 7.18.7 exactly. Forces a single react-router 8 copy so react-admin and react-router-dom share one router context. Remove when react-router-dom is no longer used.",
+        "cross-spawn": "Vulnerable below 7.1.1, but @hey-api/shared pins 7.0.6 exactly. Remove when @hey-api/openapi-ts depends on a fixed cross-spawn.",
         "postcss-selector-parser": "Vulnerable below 6.1.5, but @tailwindcss/typography pins 6.0.10. Remove when typography depends on a fixed version.",
-        "glob": "Vulnerable from 9.0.0 to 13.0.7, but @elhub/ds-tokens (via style-dictionary) asks for ^10.3.10. Remove when ds-tokens updates style-dictionary."
+        "glob": "Vulnerable up to 14.0.5, but @elhub/ds-tokens (via style-dictionary) asks for ^10.3.10. Remove when ds-tokens updates style-dictionary."
     },
     "overrides": {
         "js-yaml": "5.5.0",
-        "brace-expansion": "5.1.2",
         "react-router": "8.5.3",
         "cross-spawn": "8.0.0",
         "postcss-selector-parser": "7.2.1",
