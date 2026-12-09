@@ -4,7 +4,7 @@
 -- changeset flex:service-providing-group-create runOnChange:true endDelimiter:--
 CREATE TABLE IF NOT EXISTS service_providing_group (
     id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    business_id text,
+    business_id text UNIQUE,
     business_id_type text REFERENCES business_id_type (name),
     name text NOT NULL, -- noqa
     service_provider_id bigint NOT NULL,

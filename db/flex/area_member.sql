@@ -11,13 +11,13 @@ CREATE TABLE IF NOT EXISTS area_member (
         localtimestamp, null, '[)'
     ),
     recorded_by bigint NOT NULL DEFAULT current_identity(),
-    CONSTRAINT fk_area_member_area FOREIGN KEY (
+    CONSTRAINT area_member_area_id_fkey FOREIGN KEY (
         area_id
     ) REFERENCES area (id) ON DELETE CASCADE,
-    CONSTRAINT fk_area_member_substation_cluster FOREIGN KEY (
+    CONSTRAINT area_member_substation_cluster_id_fkey FOREIGN KEY (
         substation_cluster_id
     ) REFERENCES substation_cluster (id),
-    CONSTRAINT fk_area_member_line FOREIGN KEY (
+    CONSTRAINT area_member_line_id_fkey FOREIGN KEY (
         line_id
     ) REFERENCES line (id)
 );

@@ -125,7 +125,8 @@ from.
 | `ListTable`          | Sortable table from column definitions. Handles error, loading and empty states. Rows can link to a show page, expand or have an actions column. |
 | `ListPagination`     | Page selector and page size.                                                                                                                     |
 | `useListState`       | Filter, sort and paging state, kept in the URL search params.                                                                                    |
-| `useResourceList`    | Fetches a page with `useQuery` and returns a `ListInterface`. Resources needing more (default filters, export) have their own `useXxxList`.      |
+| `useResourceList`    | Fetches a page with `useQuery` and returns a `ListInterface`. Used by the per-resource hooks.                                                    |
+| `useXxxList`         | Per-resource hook (for example `useEventList`) that passes the request to `useResourceList`. Does its own fetching if it needs more.             |
 
 `buildListQuery` in `components/list/postgrest.ts` translates the list state
 into a PostgREST query, and is used by `useResourceList` and the per-resource

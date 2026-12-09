@@ -23,18 +23,37 @@ export type Response<T> =
   | {
       data: T;
       error: undefined;
-      response?: { headers: Headers };
+      response?: { headers: Headers; status?: number };
     }
   | {
       data: undefined;
-      response?: { headers: Headers };
+      response?: { headers: Headers; status?: number };
       error: ErrorMessage | EmptyObject;
     };
+
+// Error thrown for failed API calls. Keeps the HTTP status, so that auth errors
+// (401/403) can be recognised, and the fields of the error body.
+export class ApiError extends Error {
+  status?: number;
+  code?: string;
+  details?: string | null;
+  hint?: string | null;
+
+  constructor(body: Partial<ErrorMessage> | EmptyObject, status?: number) {
+    const { code, details, hint, message } = body as Partial<ErrorMessage>;
+    super(message ?? "Request failed");
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+    this.hint = hint;
+  }
+}
 
 export const throwOnError = <T>(response: Response<T>): NonNullable<T> => {
   const { data, error } = response;
   if (error) {
-    throw error;
+    throw new ApiError(error, response.response?.status);
   }
   if (data === undefined || data === null) {
     throw new Error("Unexpected empty response");
@@ -139,8 +158,11 @@ export const fetchJSON = async <T>(url: string): Promise<T[]> => {
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error(
-      `API request failed (${response.status} ${response.statusText})${detail ? `: ${detail}` : ""}`,
+    throw new ApiError(
+      {
+        message: `API request failed (${response.status} ${response.statusText})${detail ? `: ${detail}` : ""}`,
+      },
+      response.status,
     );
   }
 

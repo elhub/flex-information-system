@@ -568,12 +568,23 @@ openapi-client-frontend:
     # The header is injected globally by the request interceptor in index.tsx, so it must not
     # appear as a required field on every generated SDK function's Options type.
     # Also remove _response suffix from all response schemas to get cleaner type names.
+    # Also, in create/update request schemas, convert `nullable: true` to OAS 3.1 `type: [<type>, "null"]`, since the generator
+    # ignores `nullable` and would otherwise emit `.optional()` instead of `.nullish()`.
+    # Without this, forms cannot send null to clear optional fields on update.
     jq 'del(.components.parameters.ApiVersion)
         | .paths[][]
           |= if type == "object" and has("parameters")
              then .parameters |= map(select(.["$ref"] != "#/components/parameters/ApiVersion"))
              else .
-             end' kbackend/data/static/openapi.json \
+             end
+        | .components.schemas |= with_entries(
+            if (.key | test("_(create|update)_request$"))
+            then .value |= walk(if type == "object" and .nullable == true and (.type | type) == "string"
+                                then .type = [.type, "null"] | del(.nullable)
+                                else .
+                                end)
+            else .
+            end)' kbackend/data/static/openapi.json \
     | sed 's/_response//g' > kbackend/data/static/.openapi-frontend-client.json
 
     cd frontend

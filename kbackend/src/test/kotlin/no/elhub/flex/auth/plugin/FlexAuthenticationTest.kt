@@ -79,6 +79,20 @@ class FlexAuthenticationTest : FunSpec({
 
     context("responses") {
 
+        test("answers 401, not 406, when a single object is requested, as the portal does on writes") {
+            val app = testApp()
+
+            val response = app.client.get("/whoami") {
+                header(HttpHeaders.Accept, "application/vnd.pgrst.object+json")
+                header(HttpHeaders.Authorization, "Bearer not.a.jwt")
+            }
+
+            response.status shouldBe HttpStatusCode.Unauthorized
+            response.headers[HttpHeaders.WWWAuthenticate] shouldBe INVALID_TOKEN_CHALLENGE
+            response.bodyAsText() shouldEqualJson INVALID_TOKEN_BODY
+            app.stop()
+        }
+
         test("no token: 401 with a Bearer challenge") {
             val app = testApp()
 

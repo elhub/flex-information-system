@@ -193,7 +193,6 @@ const DropdownNav = (group: {
         className={className({ isActive: !!match })}
         icon={IconChevronDown}
         variant="invisible"
-        size="small"
       >
         {group.label}
       </Button>
@@ -240,7 +239,6 @@ const RegularLink = ({ label, to }: { label: string; to: string }) => {
       to={to}
       end={false}
       className={className({ isActive: !!match })}
-      size="small"
     >
       {label}
     </Button>
