@@ -244,6 +244,11 @@ export type FieldLabel =
   | "party_membership_history.replaced_at"
   | "party_membership_history.replaced_by"
   | "party_membership_history.scopes"
+  | "party_membership_setting.email_notifications_enabled"
+  | "party_membership_setting.id"
+  | "party_membership_setting.party_membership_id"
+  | "party_membership_setting.recorded_at"
+  | "party_membership_setting.recorded_by"
   | "product_type.business_id"
   | "product_type.id"
   | "product_type.name"
@@ -954,6 +959,12 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "party_membership_history.party_membership_id": "Party Membership",
     "party_membership_history.replaced_at": "Replaced at",
     "party_membership_history.replaced_by": "Replaced by",
+    "party_membership_setting.id": "ID",
+    "party_membership_setting.party_membership_id": "Party membership",
+    "party_membership_setting.email_notifications_enabled":
+      "Email notifications",
+    "party_membership_setting.recorded_at": "Recorded at",
+    "party_membership_setting.recorded_by": "Recorded by",
     "identity.id": "ID",
     "identity.entity_id": "Entity",
     "identity.entity_name": "Entity name",
@@ -1755,6 +1766,11 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "party_membership_history.party_membership_id": "Aktørmedlemskap",
     "party_membership_history.replaced_at": "Erstattet",
     "party_membership_history.replaced_by": "Erstattet av",
+    "party_membership_setting.id": "ID",
+    "party_membership_setting.party_membership_id": "Aktørmedlemskap",
+    "party_membership_setting.email_notifications_enabled": "E-postvarsler",
+    "party_membership_setting.recorded_at": "Registrert",
+    "party_membership_setting.recorded_by": "Registrert av",
     "identity.id": "ID",
     "identity.entity_id": "Entitet",
     "identity.entity_name": "Entitetsnavn",
@@ -2554,6 +2570,11 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "party_membership_history.party_membership_id": "Aktørmedlemskap",
     "party_membership_history.replaced_at": "Erstattet",
     "party_membership_history.replaced_by": "Erstattet av",
+    "party_membership_setting.id": "ID",
+    "party_membership_setting.party_membership_id": "Aktørmedlemskap",
+    "party_membership_setting.email_notifications_enabled": "E-postvarsel",
+    "party_membership_setting.recorded_at": "Registrert",
+    "party_membership_setting.recorded_by": "Registrert av",
     "identity.id": "ID",
     "identity.entity_id": "Entitet",
     "identity.entity_name": "Entitetsnamn",

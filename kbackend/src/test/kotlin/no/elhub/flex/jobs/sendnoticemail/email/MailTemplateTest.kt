@@ -30,6 +30,14 @@ class MailTemplateTest : FunSpec({
         mail.subject shouldBe "Du har varsler i Statnetts fleksregister"
         mail.content shouldContain "Du har åpne varsler"
         mail.content shouldContain "Hei Ola,"
+        mail.content shouldContain "Notification settings"
+        mail.content shouldNotContain "{{"
+    }
+
+    test("rejected application template renders with a user name") {
+        val mail = MailTemplate.SPGPA_REJECTED.render("a@b.no", mapOf("userName" to "Ola"))
+        mail.content shouldContain "Hei Ola,"
+        mail.content shouldContain "Notification settings"
         mail.content shouldNotContain "{{"
     }
 })

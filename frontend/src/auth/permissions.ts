@@ -274,6 +274,12 @@ export type PermissionTarget =
   | "party_membership_history.replaced_at"
   | "party_membership_history.replaced_by"
   | "party_membership_history.scopes"
+  | "party_membership_setting"
+  | "party_membership_setting.email_notifications_enabled"
+  | "party_membership_setting.id"
+  | "party_membership_setting.party_membership_id"
+  | "party_membership_setting.recorded_at"
+  | "party_membership_setting.recorded_by"
   | "product_type"
   | "product_type.business_id"
   | "product_type.id"
@@ -7014,6 +7020,30 @@ const rawPermissions: Record<
     },
     {
       target: "party_membership_history.scopes",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.email_notifications_enabled",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.id",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.party_membership_id",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.recorded_by",
       operation: "read",
     },
     {
@@ -19018,6 +19048,38 @@ const rawPermissions: Record<
     {
       target: "party_membership_history.scopes",
       operation: "read",
+    },
+    {
+      target: "party_membership_setting.email_notifications_enabled",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.email_notifications_enabled",
+      operation: "update",
+    },
+    {
+      target: "party_membership_setting.id",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.party_membership_id",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "party_membership_setting",
+      operation: "update",
     },
   ],
 };

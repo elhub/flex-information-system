@@ -40,6 +40,12 @@ export type TextKey =
   | "notification.source.service_providing_group_product_application"
   | "notification.source.service_providing_group_product_suspension"
   | "notification.source.system_operator_product_type"
+  | "notification_settings.title"
+  | "notification_settings.description"
+  | "notification_settings.email_notifications"
+  | "notification_settings.load_error"
+  | "notification_settings.update_error"
+  | "notification_settings.no_memberships"
   | "no"
   | "delete_confirm"
   | "dashboard.application"
@@ -349,6 +355,7 @@ export type TextKey =
   | "user_dropdown_assume_party"
   | "user_dropdown_my_entity"
   | "user_dropdown_user"
+  | "user_dropdown_notification_settings"
   | "user_dropdown_organisation_administrator"
   | "header_nav_dashboard"
   | "header_nav_controllable_units"
@@ -609,6 +616,16 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Product suspension",
     "notification.source.system_operator_product_type":
       "System operator product type",
+    "notification_settings.title": "Notification settings",
+    "notification_settings.description":
+      "Choose for each party you are a member of whether you want to receive email notifications. The settings only apply to you. You change them before you assume a party.",
+    "notification_settings.email_notifications": "Email notifications",
+    "notification_settings.load_error":
+      "Could not load your notification settings, please try again later.",
+    "notification_settings.update_error":
+      "Could not save your notification settings, please try again later.",
+    "notification_settings.no_memberships":
+      "You are not a member of any party.",
     no: "No",
     delete_confirm:
       "Are you sure you want to delete this item? This action cannot be undone.",
@@ -887,6 +904,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     user_dropdown_assume_party: "Assume party",
     user_dropdown_my_entity: "My entity",
     user_dropdown_user: "User",
+    user_dropdown_notification_settings: "Notification settings",
     user_dropdown_organisation_administrator: "Organisation administrator",
     header_nav_dashboard: "Dashboard",
     header_nav_controllable_units: "Controllable units",
@@ -1160,6 +1178,15 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Produktsuspensjon",
     "notification.source.system_operator_product_type":
       "Systemoperatørens produkttype",
+    "notification_settings.title": "Varselinnstillinger",
+    "notification_settings.description":
+      "Velg for hver aktør du er medlem av om du vil motta e-postvarsler. Innstillingene gjelder bare deg. Du endrer dem før du velger aktør.",
+    "notification_settings.email_notifications": "E-postvarsler",
+    "notification_settings.load_error":
+      "Kunne ikke laste varselinnstillingene dine, prøv igjen senere.",
+    "notification_settings.update_error":
+      "Kunne ikke lagre varselinnstillingene dine, prøv igjen senere.",
+    "notification_settings.no_memberships": "Du er ikke medlem av noen aktør.",
     delete_confirm:
       "Er du sikker på at du vil slette dette elementet? Denne handlingen kan ikke angres.",
     service_providing_group: "Fleksibilitetsgruppe",
@@ -1449,6 +1476,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     user_dropdown_assume_party: "Velg part",
     user_dropdown_my_entity: "Min entitet",
     user_dropdown_user: "Bruker",
+    user_dropdown_notification_settings: "Varselinnstillinger",
     user_dropdown_organisation_administrator: "Organisasjonsadministrator",
     header_nav_dashboard: "Oversikt",
     header_nav_controllable_units: "Kontrollerbare enheter",

@@ -44,6 +44,7 @@ export type AuthScope =
   | "manage:data:notification"
   | "manage:data:party"
   | "manage:data:party_membership"
+  | "manage:data:party_membership_setting"
   | "manage:data:service_provider_product_application"
   | "manage:data:service_provider_product_application_comment"
   | "manage:data:service_provider_product_suspension"
@@ -93,6 +94,7 @@ export type AuthScope =
   | "read:data:party_history"
   | "read:data:party_membership"
   | "read:data:party_membership_history"
+  | "read:data:party_membership_setting"
   | "read:data:product_type"
   | "read:data:service_provider_product_application"
   | "read:data:service_provider_product_application_comment"
@@ -2091,6 +2093,52 @@ export type PartyMembership = {
    * Embedded entity
    */
   entity?: Entity | null;
+  /**
+   * Embedded party_membership_setting
+   */
+  setting?: PartyMembershipSetting | null;
+};
+
+/**
+ * Request schema for update operations - Personal settings of an entity for its membership of a party.
+ * One record exists per party membership and is created together with it.
+ */
+export type PartyMembershipSettingUpdateRequest = {
+  /**
+   * Whether the entity wants to receive email notifications on behalf of the party.
+   */
+  email_notifications_enabled?: boolean;
+};
+
+/**
+ * Response schema - Personal settings of an entity for its membership of a party.
+ * One record exists per party membership and is created together with it.
+ */
+export type PartyMembershipSetting = {
+  /**
+   * Unique surrogate identifier.
+   */
+  readonly id: number;
+  /**
+   * Reference to the party membership that the settings belong to.
+   */
+  party_membership_id: number;
+  /**
+   * Whether the entity wants to receive email notifications on behalf of the party.
+   */
+  email_notifications_enabled: boolean;
+  /**
+   * When the resource was recorded (created or updated) in the system.
+   */
+  readonly recorded_at: string;
+  /**
+   * The identity that recorded the resource.
+   */
+  readonly recorded_by: number;
+  /**
+   * Embedded party_membership
+   */
+  party_membership?: PartyMembership | null;
 };
 
 /**
@@ -5460,6 +5508,29 @@ export type PartyMembershipWritable = {
    * Embedded entity
    */
   entity?: EntityWritable | null;
+  /**
+   * Embedded party_membership_setting
+   */
+  setting?: PartyMembershipSettingWritable | null;
+};
+
+/**
+ * Response schema - Personal settings of an entity for its membership of a party.
+ * One record exists per party membership and is created together with it.
+ */
+export type PartyMembershipSettingWritable = {
+  /**
+   * Reference to the party membership that the settings belong to.
+   */
+  party_membership_id: number;
+  /**
+   * Whether the entity wants to receive email notifications on behalf of the party.
+   */
+  email_notifications_enabled: boolean;
+  /**
+   * Embedded party_membership
+   */
+  party_membership?: PartyMembershipWritable | null;
 };
 
 /**
@@ -13079,6 +13150,200 @@ export type ReadPartyMembershipHistoryResponses = {
 
 export type ReadPartyMembershipHistoryResponse =
   ReadPartyMembershipHistoryResponses[keyof ReadPartyMembershipHistoryResponses];
+
+export type ListPartyMembershipSettingData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Unique surrogate identifier.
+     */
+    id?: string;
+    /**
+     * Reference to the party membership that the settings belong to.
+     */
+    party_membership_id?: string;
+    /**
+     * Filtering Columns
+     */
+    select?: string;
+    /**
+     * Ordering
+     */
+    order?: string;
+    /**
+     * Limiting and Pagination
+     */
+    offset?: string;
+    /**
+     * Limiting and Pagination
+     */
+    limit?: string;
+    /**
+     * Comma-separated list of related resources to embed in the response.
+     */
+    embed?: string;
+  };
+  url: "/party_membership_setting";
+};
+
+export type ListPartyMembershipSettingErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorMessage;
+  /**
+   * Unauthorized
+   */
+  401: ErrorMessage;
+  /**
+   * Forbidden
+   */
+  403: ErrorMessage;
+  /**
+   * Not Found
+   */
+  404: ErrorMessage | EmptyObject;
+  /**
+   * Not Acceptable
+   */
+  406: ErrorMessage;
+  /**
+   * Range Not Satisfiable
+   */
+  416: ErrorMessage;
+  /**
+   * Internal Server Error
+   */
+  500: ErrorMessage;
+};
+
+export type ListPartyMembershipSettingError =
+  ListPartyMembershipSettingErrors[keyof ListPartyMembershipSettingErrors];
+
+export type ListPartyMembershipSettingResponses = {
+  /**
+   * OK
+   */
+  200: Array<PartyMembershipSetting>;
+  /**
+   * Partial Content
+   */
+  206: Array<PartyMembershipSetting>;
+};
+
+export type ListPartyMembershipSettingResponse =
+  ListPartyMembershipSettingResponses[keyof ListPartyMembershipSettingResponses];
+
+export type ReadPartyMembershipSettingData = {
+  body?: never;
+  path: {
+    id: number;
+  };
+  query?: {
+    /**
+     * Comma-separated list of related resources to embed in the response.
+     */
+    embed?: string;
+  };
+  url: "/party_membership_setting/{id}";
+};
+
+export type ReadPartyMembershipSettingErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorMessage;
+  /**
+   * Unauthorized
+   */
+  401: ErrorMessage;
+  /**
+   * Forbidden
+   */
+  403: ErrorMessage;
+  /**
+   * Not Found
+   */
+  404: ErrorMessage | EmptyObject;
+  /**
+   * Not Acceptable
+   */
+  406: ErrorMessage;
+  /**
+   * Internal Server Error
+   */
+  500: ErrorMessage;
+};
+
+export type ReadPartyMembershipSettingError =
+  ReadPartyMembershipSettingErrors[keyof ReadPartyMembershipSettingErrors];
+
+export type ReadPartyMembershipSettingResponses = {
+  /**
+   * OK
+   */
+  200: PartyMembershipSetting;
+};
+
+export type ReadPartyMembershipSettingResponse =
+  ReadPartyMembershipSettingResponses[keyof ReadPartyMembershipSettingResponses];
+
+export type UpdatePartyMembershipSettingData = {
+  /**
+   * party_membership_setting
+   */
+  body: PartyMembershipSettingUpdateRequest;
+  path: {
+    id: number;
+  };
+  query?: never;
+  url: "/party_membership_setting/{id}";
+};
+
+export type UpdatePartyMembershipSettingErrors = {
+  /**
+   * Bad Request
+   */
+  400: ErrorMessage;
+  /**
+   * Unauthorized
+   */
+  401: ErrorMessage;
+  /**
+   * Forbidden
+   */
+  403: ErrorMessage;
+  /**
+   * Not Found
+   */
+  404: ErrorMessage | EmptyObject;
+  /**
+   * Not Acceptable
+   */
+  406: ErrorMessage;
+  /**
+   * Conflict
+   */
+  409: ErrorMessage;
+};
+
+export type UpdatePartyMembershipSettingError =
+  UpdatePartyMembershipSettingErrors[keyof UpdatePartyMembershipSettingErrors];
+
+export type UpdatePartyMembershipSettingResponses = {
+  /**
+   * OK
+   */
+  200: PartyMembershipSetting;
+  /**
+   * No Content
+   */
+  204: void;
+};
+
+export type UpdatePartyMembershipSettingResponse =
+  UpdatePartyMembershipSettingResponses[keyof UpdatePartyMembershipSettingResponses];
 
 export type ListIdentityData = {
   body?: never;

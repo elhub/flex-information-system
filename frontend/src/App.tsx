@@ -16,6 +16,7 @@ import { handleAuthError, retryUnlessAuthError } from "./auth/handleAuthError";
 import { elhubTheme } from "./theme";
 import { LoginPage } from "./LoginPage";
 import { AssumePartyPage } from "./AssumePartyPage";
+import { NotificationSettingsPage } from "./party_membership_setting/NotificationSettingsPage";
 import { PrivacyPolicyPage } from "./privacy-policy/PrivacyPolicyPage";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
@@ -128,6 +129,10 @@ export const App = () => {
                       <AssumePartyPage />
                     </ResourceContextProvider>
                   }
+                />
+                <Route
+                  path="/notification-settings"
+                  element={<NotificationSettingsPage />}
                 />
               </CustomRoutes>
             </Admin>

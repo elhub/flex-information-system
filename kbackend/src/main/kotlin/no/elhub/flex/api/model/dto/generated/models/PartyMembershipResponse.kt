@@ -69,4 +69,10 @@ public data class PartyMembershipResponse(
    */
   @SerialName("entity")
   public val entity: EntityResponse? = null,
+  /**
+   * Response schema - Personal settings of an entity for its membership of a party.
+   * One record exists per party membership and is created together with it.
+   */
+  @SerialName("setting")
+  public val setting: PartyMembershipSettingResponse? = null,
 )

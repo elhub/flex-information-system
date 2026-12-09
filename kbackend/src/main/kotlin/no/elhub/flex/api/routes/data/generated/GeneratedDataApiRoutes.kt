@@ -84,6 +84,9 @@ object GeneratedDataApiRoutes {
         ApiRoute(HttpMethod.Patch, "/party_membership/{id}"),
         ApiRoute(HttpMethod.Get, "/party_membership_history"),
         ApiRoute(HttpMethod.Get, "/party_membership_history/{id}"),
+        ApiRoute(HttpMethod.Get, "/party_membership_setting"),
+        ApiRoute(HttpMethod.Get, "/party_membership_setting/{id}"),
+        ApiRoute(HttpMethod.Patch, "/party_membership_setting/{id}"),
         ApiRoute(HttpMethod.Get, "/product_type"),
         ApiRoute(HttpMethod.Get, "/product_type/{id}"),
         ApiRoute(HttpMethod.Get, "/service_provider_product_application"),
@@ -306,9 +309,13 @@ object GeneratedDataApiRoutes {
         "party_membership" to mapOf(
             "entity" to "entity",
             "party" to "party",
+            "setting" to "party_membership_setting",
         ),
         "party_membership_history" to mapOf(
             "party_history" to "party_history",
+        ),
+        "party_membership_setting" to mapOf(
+            "party_membership" to "party_membership",
         ),
         "product_type" to mapOf(
             "system_operator_product_type" to "system_operator_product_type",

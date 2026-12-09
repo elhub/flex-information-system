@@ -206,6 +206,9 @@ import type {
   ListPartyMembershipHistoryErrors,
   ListPartyMembershipHistoryResponses,
   ListPartyMembershipResponses,
+  ListPartyMembershipSettingData,
+  ListPartyMembershipSettingErrors,
+  ListPartyMembershipSettingResponses,
   ListPartyResponses,
   ListProductTypeData,
   ListProductTypeErrors,
@@ -386,6 +389,9 @@ import type {
   ReadPartyMembershipHistoryErrors,
   ReadPartyMembershipHistoryResponses,
   ReadPartyMembershipResponses,
+  ReadPartyMembershipSettingData,
+  ReadPartyMembershipSettingErrors,
+  ReadPartyMembershipSettingResponses,
   ReadPartyResponses,
   ReadProductTypeData,
   ReadProductTypeErrors,
@@ -527,6 +533,9 @@ import type {
   UpdatePartyMembershipData,
   UpdatePartyMembershipErrors,
   UpdatePartyMembershipResponses,
+  UpdatePartyMembershipSettingData,
+  UpdatePartyMembershipSettingErrors,
+  UpdatePartyMembershipSettingResponses,
   UpdatePartyResponses,
   UpdateServiceProviderProductApplicationCommentData,
   UpdateServiceProviderProductApplicationCommentErrors,
@@ -2969,6 +2978,82 @@ export const readPartyMembershipHistory = <
     security: [{ scheme: "bearer", type: "http" }],
     url: "/party_membership_history/{id}",
     ...options,
+  });
+
+/**
+ * List Party Membership Setting
+ *
+ * List [Party Membership Setting](https://elhub.github.io/flex-information-system/resources/party_membership_setting/)
+ */
+export const listPartyMembershipSetting = <
+  ThrowOnError extends boolean = false,
+>(
+  options?: Options<ListPartyMembershipSettingData, ThrowOnError>,
+): RequestResult<
+  ListPartyMembershipSettingResponses,
+  ListPartyMembershipSettingErrors,
+  ThrowOnError
+> =>
+  (options?.client ?? client).get<
+    ListPartyMembershipSettingResponses,
+    ListPartyMembershipSettingErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/party_membership_setting",
+    ...options,
+  });
+
+/**
+ * Read Party Membership Setting
+ *
+ * Read [Party Membership Setting](https://elhub.github.io/flex-information-system/resources/party_membership_setting/)
+ */
+export const readPartyMembershipSetting = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<ReadPartyMembershipSettingData, ThrowOnError>,
+): RequestResult<
+  ReadPartyMembershipSettingResponses,
+  ReadPartyMembershipSettingErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).get<
+    ReadPartyMembershipSettingResponses,
+    ReadPartyMembershipSettingErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/party_membership_setting/{id}",
+    ...options,
+  });
+
+/**
+ * Update Party Membership Setting
+ *
+ * Update [Party Membership Setting](https://elhub.github.io/flex-information-system/resources/party_membership_setting/)
+ */
+export const updatePartyMembershipSetting = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<UpdatePartyMembershipSettingData, ThrowOnError>,
+): RequestResult<
+  UpdatePartyMembershipSettingResponses,
+  UpdatePartyMembershipSettingErrors,
+  ThrowOnError
+> =>
+  (options.client ?? client).patch<
+    UpdatePartyMembershipSettingResponses,
+    UpdatePartyMembershipSettingErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/party_membership_setting/{id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 
 /**

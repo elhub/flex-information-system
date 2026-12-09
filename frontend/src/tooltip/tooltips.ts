@@ -479,6 +479,15 @@ export const tooltips = {
   "party_membership_history.replaced_at": "When the resource was replaced.",
   "party_membership_history.replaced_by":
     "The identity that replaced the resource.",
+  "party_membership_setting.id": "Unique surrogate identifier.",
+  "party_membership_setting.party_membership_id":
+    "Reference to the party membership that the settings belong to.",
+  "party_membership_setting.email_notifications_enabled":
+    "Whether the entity wants to receive email notifications on behalf of the party.",
+  "party_membership_setting.recorded_at":
+    "When the resource was recorded (created or updated) in the system.",
+  "party_membership_setting.recorded_by":
+    "The identity that recorded the resource.",
   "identity.id": "Unique surrogate identifier.",
   "identity.entity_id": "Reference to the entity using the identity.",
   "identity.entity_name": "Name of the entity using the identity.",

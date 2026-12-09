@@ -971,6 +971,32 @@ TO flex_entity;
 
 GRANT SELECT (
     id,
+    party_membership_id,
+    email_notifications_enabled,
+    recorded_at,
+    recorded_by
+) ON TABLE
+api.party_membership_setting
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT (
+    id,
+    party_membership_id,
+    email_notifications_enabled,
+    recorded_at,
+    recorded_by
+) ON TABLE
+api.party_membership_setting
+TO flex_entity;
+
+GRANT UPDATE (
+    email_notifications_enabled
+) ON TABLE
+api.party_membership_setting
+TO flex_entity;
+
+GRANT SELECT (
+    id,
     business_id,
     name,
     regulation_direction,

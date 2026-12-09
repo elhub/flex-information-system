@@ -127,6 +127,9 @@ databaseChangeLog:
       file: ./party_membership.sql
       relativeToChangelogFile: true
   - include:
+      file: ./party_membership_setting.sql
+      relativeToChangelogFile: true
+  - include:
       file: ./grid_node.sql
       relativeToChangelogFile: true
   - include:
@@ -345,6 +348,9 @@ databaseChangeLog:
       relativeToChangelogFile: true
   - include:
       file: ./party_membership_migrations.sql
+      relativeToChangelogFile: true
+  - include:
+      file: ./party_membership_setting_migrations.sql
       relativeToChangelogFile: true
   - include:
       file: ./entity_client_migrations.sql

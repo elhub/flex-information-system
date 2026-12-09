@@ -40,6 +40,12 @@ party_membership;party_id;api;;R;R;R;RC;R;R;R;R;RC;R;;
 party_membership;scopes;api;;R;R;R;RCU;R;R;R;R;RCU;R;;
 party_membership;recorded_at;api;;R;R;R;R;R;R;R;R;R;R;;
 party_membership;recorded_by;api;;R;R;R;R;R;R;R;R;R;R;;
+party_membership_setting;;api;;;;;;;;;;;;;
+party_membership_setting;id;api;;;;;R;;;;;;R;;
+party_membership_setting;party_membership_id;api;;;;;R;;;;;;R;;
+party_membership_setting;email_notifications_enabled;api;;;;;R;;;;;;RU;;
+party_membership_setting;recorded_at;api;;;;;R;;;;;;R;;
+party_membership_setting;recorded_by;api;;;;;R;;;;;;R;;
 controllable_unit;;api;;;;;L;;;L;;;;R;R
 controllable_unit;id;api;;R;R;R;R;;R;R;;;;;
 controllable_unit;business_id;api;;R;R;R;R;;R;R;;;;;

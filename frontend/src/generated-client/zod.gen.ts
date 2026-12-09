@@ -30,6 +30,7 @@ export const zAuthScope = z.enum([
   "manage:data:notification",
   "manage:data:party",
   "manage:data:party_membership",
+  "manage:data:party_membership_setting",
   "manage:data:service_provider_product_application",
   "manage:data:service_provider_product_application_comment",
   "manage:data:service_provider_product_suspension",
@@ -79,6 +80,7 @@ export const zAuthScope = z.enum([
   "read:data:party_history",
   "read:data:party_membership",
   "read:data:party_membership_history",
+  "read:data:party_membership_setting",
   "read:data:product_type",
   "read:data:service_provider_product_application",
   "read:data:service_provider_product_application_comment",
@@ -963,6 +965,14 @@ export const zPartyMembershipCreateRequest = z.object({
 });
 
 /**
+ * Request schema for update operations - Personal settings of an entity for its membership of a party.
+ * One record exists per party membership and is created together with it.
+ */
+export const zPartyMembershipSettingUpdateRequest = z.object({
+  email_notifications_enabled: z.boolean().optional(),
+});
+
+/**
  * Request schema for update operations - Technical unit being part of a controllable unit.
  */
 export const zTechnicalResourceUpdateRequest = z.object({
@@ -1800,6 +1810,20 @@ export const zPartyMembership = z.object({
   recorded_by: z.coerce.number().readonly(),
   party: zParty.nullish(),
   entity: zEntity.nullish(),
+  setting: z.lazy((): any => zPartyMembershipSetting).nullish(),
+});
+
+/**
+ * Response schema - Personal settings of an entity for its membership of a party.
+ * One record exists per party membership and is created together with it.
+ */
+export const zPartyMembershipSetting = z.object({
+  id: z.coerce.number().readonly(),
+  party_membership_id: z.coerce.number(),
+  email_notifications_enabled: z.boolean(),
+  recorded_at: z.iso.datetime({ offset: true }).readonly(),
+  recorded_by: z.coerce.number().readonly(),
+  party_membership: zPartyMembership.nullish(),
 });
 
 /**
@@ -3011,6 +3035,17 @@ export const zPartyMembershipWritable = z.object({
   scopes: z.array(zAuthScope),
   party: zPartyWritable.nullish(),
   entity: zEntityWritable.nullish(),
+  setting: z.lazy((): any => zPartyMembershipSettingWritable).nullish(),
+});
+
+/**
+ * Response schema - Personal settings of an entity for its membership of a party.
+ * One record exists per party membership and is created together with it.
+ */
+export const zPartyMembershipSettingWritable = z.object({
+  party_membership_id: z.coerce.number(),
+  email_notifications_enabled: z.boolean(),
+  party_membership: zPartyMembershipWritable.nullish(),
 });
 
 /**
@@ -5461,6 +5496,55 @@ export const zUpdatePartyMembershipPath = z.object({
 
 export const zUpdatePartyMembershipResponse = z.union([
   zPartyMembership,
+  z.void(),
+]);
+
+export const zListPartyMembershipSettingQuery = z.object({
+  id: z
+    .string()
+    .regex(/^eq\.[0-9]+$/)
+    .optional(),
+  party_membership_id: z
+    .string()
+    .regex(/^eq\.[0-9]+$/)
+    .optional(),
+  select: z.string().optional(),
+  order: z.string().optional(),
+  offset: z.string().optional(),
+  limit: z.string().optional(),
+  embed: z.string().optional(),
+});
+
+export const zListPartyMembershipSettingResponse = z.union([
+  z.array(zPartyMembershipSetting),
+  z.array(zPartyMembershipSetting),
+]);
+
+export const zReadPartyMembershipSettingPath = z.object({
+  id: z.coerce.number(),
+});
+
+export const zReadPartyMembershipSettingQuery = z.object({
+  embed: z.string().optional(),
+});
+
+/**
+ * OK
+ */
+export const zReadPartyMembershipSettingResponse = zPartyMembershipSetting;
+
+/**
+ * party_membership_setting
+ */
+export const zUpdatePartyMembershipSettingBody =
+  zPartyMembershipSettingUpdateRequest;
+
+export const zUpdatePartyMembershipSettingPath = z.object({
+  id: z.coerce.number(),
+});
+
+export const zUpdatePartyMembershipSettingResponse = z.union([
+  zPartyMembershipSetting,
   z.void(),
 ]);
 

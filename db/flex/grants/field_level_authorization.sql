@@ -328,6 +328,18 @@ flex.party_membership_history
 TO flex_entity;
 
 GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT ON TABLE
+flex.party_membership_setting
+TO flex_entity;
+
+GRANT UPDATE ON TABLE
+flex.party_membership_setting
+TO flex_entity;
+
+GRANT SELECT ON TABLE
 flex.controllable_unit
 TO flex_balance_responsible_party;
 
