@@ -70,6 +70,7 @@ class AdapterHttpClient(
         install(ContentNegotiation) {
             json(
                 Json {
+                    ignoreUnknownKeys = true
                     serializersModule = SerializersModule {
                         contextual(UUID::class, UUIDSerializer)
                     }
