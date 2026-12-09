@@ -40,9 +40,10 @@ interface GridModelRepository {
     context(principal: FlexPrincipal)
     suspend fun batchInsertStagingAreaMembers(areaMembers: List<AreaMember>): Either<RepositoryError, Unit>
 
-    /** Runs the safety checks and merges the grid model staging tables into the `flex` schema. */
+    /** Runs the safety checks and merges the grid model staging tables into the `flex` schema.
+     * Area and area member data is only merged when [syncAreas] is true. */
     context(principal: FlexPrincipal)
-    suspend fun finaliseStaging(): Either<RepositoryError, Unit>
+    suspend fun finaliseStaging(syncAreas: Boolean = true): Either<RepositoryError, Unit>
 }
 
 private val logger = KotlinLogging.logger {}
@@ -165,10 +166,13 @@ class GridModelRepositoryImpl : GridModelRepository {
         }
 
     context(principal: FlexPrincipal)
-    override suspend fun finaliseStaging(): Either<RepositoryError, Unit> =
+    override suspend fun finaliseStaging(syncAreas: Boolean): Either<RepositoryError, Unit> =
         inStagingTransaction("finalise grid model staging") { conn ->
             logger.info { "Finalising grid model staging - running sanity checks and merge" }
-            conn.prepareStatement("SELECT staging.substation_finalise()").use { it.execute() }
+            conn.prepareStatement("SELECT staging.substation_finalise(?)").use {
+                it.setBoolean(1, syncAreas)
+                it.execute()
+            }
         }
 
     context(principal: FlexPrincipal)

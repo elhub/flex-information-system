@@ -11,6 +11,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -78,6 +79,11 @@ class SyncGridModelDataJobTest : FunSpec({
                 },
             ).toString(),
         )
+    }
+
+    fun stubScenarioWithout(vararg fields: String) {
+        val scenario = Json.parseToJsonElement(scenarioJson()).jsonObject
+        stubAdapter(JsonObject(scenario + fields.associateWith { JsonNull }).toString())
     }
 
     beforeSpec { FlexTransaction.init(PostgresTestContainer.stagingDatabase) }
@@ -336,6 +342,60 @@ class SyncGridModelDataJobTest : FunSpec({
 
         areas() shouldBe emptyList()
         areaMembers() shouldBe emptyList()
+    }
+
+    test("null areas and area members skip their sync, the rest is still loaded") {
+        stubScenarioWithout("areas", "area_members")
+
+        job().run().shouldBeRight()
+
+        clusters().size shouldBe 3
+        substations().size shouldBe 7
+        lines().size shouldBe 2
+        areas() shouldBe emptyList()
+        areaMembers() shouldBe emptyList()
+        query("SELECT count(*) FROM staging.area") { it.getInt(1) } shouldBe listOf(0)
+    }
+
+    test("null areas only skips the whole area sync") {
+        stubScenarioWithout("areas")
+
+        job().run().shouldBeRight()
+
+        substations().size shouldBe 7
+        areas() shouldBe emptyList()
+        areaMembers() shouldBe emptyList()
+    }
+
+    test("null area members only skips the whole area sync") {
+        stubScenarioWithout("area_members")
+
+        job().run().shouldBeRight()
+
+        substations().size shouldBe 7
+        areas() shouldBe emptyList()
+        areaMembers() shouldBe emptyList()
+    }
+
+    test("null areas and area members leave previously synced areas untouched") {
+        stubScenario()
+        job().run().shouldBeRight()
+
+        stubScenarioWithout("areas", "area_members")
+        job().run().shouldBeRight()
+
+        areas() shouldBe listOf(BOBLELAND to "Bobleland", FRUKTLAND to "Fruktland")
+        areaMembers() shouldBe scenarioMembers
+    }
+
+    test("empty (non-null) areas and area members are rejected as too few") {
+        stubScenario()
+        job().run().shouldBeRight()
+
+        stubScenarioWith(areas = emptyList(), areaMembers = emptyList())
+        job().run().shouldBeLeft().shouldBeInstanceOf<JobError.DatabaseError>()
+
+        areas() shouldBe listOf(BOBLELAND to "Bobleland", FRUKTLAND to "Fruktland")
     }
 
     test("an adapter failure is returned as an error and flex is left untouched") {

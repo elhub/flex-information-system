@@ -388,9 +388,14 @@ END;
 $$;
 
 -- finalise function to run checks + all updates in the correct order
+-- changeset flex:substation-staging-finalise-drop runOnChange:true endDelimiter:--
+DROP FUNCTION IF EXISTS staging.substation_finalise();
+
+-- areas and area members are optional in the data source so the boolean
+-- controls whether to focus on these resources
 -- changeset flex:substation-staging-finalise runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION
-staging.substation_finalise()
+staging.substation_finalise(in_sync_areas boolean DEFAULT TRUE)
 RETURNS void
 SECURITY DEFINER
 LANGUAGE plpgsql
@@ -440,28 +445,30 @@ BEGIN
             MESSAGE = 'The number of lines in staging is lower than 80% of the current active amount, aborting update';
     END IF;
 
-    -- safety check: area count
-    SELECT COUNT(*) INTO l_staging_count
-    FROM staging.area;
+    IF in_sync_areas THEN
+        -- safety check: area count
+        SELECT COUNT(*) INTO l_staging_count
+        FROM staging.area;
 
-    SELECT COUNT(*) INTO l_flex_count
-    FROM flex.area;
+        SELECT COUNT(*) INTO l_flex_count
+        FROM flex.area;
 
-    IF l_flex_count > 0 AND l_staging_count::numeric / l_flex_count < 0.8 THEN
-        RAISE EXCEPTION USING
-            MESSAGE = 'The number of areas in staging is lower than 80% of the current amount, aborting update';
-    END IF;
+        IF l_flex_count > 0 AND l_staging_count::numeric / l_flex_count < 0.8 THEN
+            RAISE EXCEPTION USING
+                MESSAGE = 'The number of areas in staging is lower than 80% of the current amount, aborting update';
+        END IF;
 
-    -- safety check: area member count
-    SELECT COUNT(*) INTO l_staging_count
-    FROM staging.area_member;
+        -- safety check: area member count
+        SELECT COUNT(*) INTO l_staging_count
+        FROM staging.area_member;
 
-    SELECT COUNT(*) INTO l_flex_count
-    FROM flex.area_member;
+        SELECT COUNT(*) INTO l_flex_count
+        FROM flex.area_member;
 
-    IF l_flex_count > 0 AND l_staging_count::numeric / l_flex_count < 0.8 THEN
-        RAISE EXCEPTION USING
-            MESSAGE = 'The number of area members in staging is lower than 80% of the current amount, aborting update';
+        IF l_flex_count > 0 AND l_staging_count::numeric / l_flex_count < 0.8 THEN
+            RAISE EXCEPTION USING
+                MESSAGE = 'The number of area members in staging is lower than 80% of the current amount, aborting update';
+        END IF;
     END IF;
 
     -- apply upserts, in dependency order (roots first) so that FK references
@@ -469,8 +476,11 @@ BEGIN
     PERFORM staging.substation_cluster_update();
     PERFORM staging.substation_update();
     PERFORM staging.line_update();
-    PERFORM staging.area_update();
-    PERFORM staging.area_member_update();
+
+    IF in_sync_areas THEN
+        PERFORM staging.area_update();
+        PERFORM staging.area_member_update();
+    END IF;
 END;
 $$;
 
