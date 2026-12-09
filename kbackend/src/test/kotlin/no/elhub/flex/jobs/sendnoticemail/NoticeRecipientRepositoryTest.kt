@@ -102,4 +102,44 @@ class NoticeRecipientRepositoryTest : FunSpec({
         with(principal) { repo.getActiveRecipients() }
             .shouldBeRight().map { it.email } shouldContainExactlyInAnyOrder listOf("a@example.com")
     }
+
+    test("ignores members that turned off email notifications for the party") {
+        seed {
+            val party = insertEndUserParty(status = "active")
+            insertPartyMember(party, "a@example.com")
+            insertPartyMember(party, "b@example.com", emailNotificationsEnabled = false)
+            insertNotice(party, "active")
+        }
+
+        with(principal) { repo.getActiveRecipients() }
+            .shouldBeRight().map { it.email } shouldContainExactlyInAnyOrder listOf("a@example.com")
+    }
+
+    test("returns an entity once when one of its parties with active notices has email notifications enabled") {
+        seed {
+            val entity = insertPerson("a@example.com")
+            val disabled = insertEndUserParty(status = "active")
+            val enabled = insertEndUserParty(status = "active")
+            setEmailNotificationsEnabled(insertPartyMembership(disabled, entity), false)
+            insertPartyMembership(enabled, entity)
+            insertNotice(disabled, "active", "key-1")
+            insertNotice(enabled, "active", "key-2")
+        }
+
+        with(principal) { repo.getActiveRecipients() }
+            .shouldBeRight().map { it.email } shouldContainExactlyInAnyOrder listOf("a@example.com")
+    }
+
+    test("ignores an entity when its active notices are only in parties where it turned off email notifications") {
+        seed {
+            val entity = insertPerson("a@example.com")
+            val withNotice = insertEndUserParty(status = "active")
+            val withoutNotice = insertEndUserParty(status = "active")
+            setEmailNotificationsEnabled(insertPartyMembership(withNotice, entity), false)
+            insertPartyMembership(withoutNotice, entity)
+            insertNotice(withNotice, "active")
+        }
+
+        with(principal) { repo.getActiveRecipients() }.shouldBeRight().shouldBeEmpty()
+    }
 })

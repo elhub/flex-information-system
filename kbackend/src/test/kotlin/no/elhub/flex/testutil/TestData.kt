@@ -1404,9 +1404,33 @@ class SeedScope(private val conn: Connection) {
         }
     }
 
-    /** Creates a person entity with the given business id and makes it a member of [partyId]. */
-    fun insertPartyMember(partyId: Long, businessId: String, businessIdType: String = "email", name: String = "Person $businessId") {
-        insertPartyMembership(partyId, insertPerson(businessId, businessIdType, name))
+    /**
+     * Creates a person entity with the given business id and makes it a member of [partyId], with email
+     * notifications turned off for the party if [emailNotificationsEnabled] is false.
+     */
+    fun insertPartyMember(
+        partyId: Long,
+        businessId: String,
+        businessIdType: String = "email",
+        name: String = "Person $businessId",
+        emailNotificationsEnabled: Boolean = true,
+    ) {
+        val membership = insertPartyMembership(partyId, insertPerson(businessId, businessIdType, name))
+        if (!emailNotificationsEnabled) setEmailNotificationsEnabled(membership, false)
+    }
+
+    /**
+     * Sets the email notification setting of a membership. The setting is created together with the membership
+     * by a trigger, so it is inserted here when the seed runs with triggers off.
+     */
+    fun setEmailNotificationsEnabled(membershipId: Long, enabled: Boolean) {
+        execute(
+            "INSERT INTO flex.party_membership_setting (party_membership_id, email_notifications_enabled) " +
+                "VALUES (?, ?) ON CONFLICT (party_membership_id) DO UPDATE " +
+                "SET email_notifications_enabled = EXCLUDED.email_notifications_enabled",
+            membershipId,
+            enabled,
+        )
     }
 
     fun insertNotice(partyId: Long, status: String, key: String = UUID.randomUUID().toString()): Long =

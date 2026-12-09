@@ -32,7 +32,10 @@ interface SpgpaRejectedRepository {
     context(principal: FlexPrincipal)
     suspend fun getVersions(applicationId: Long): Either<RepositoryError, List<SpgpaVersion>>
 
-    /** Returns the entities with an email address that are members of the party, if the party is active. */
+    /**
+     * Returns the entities with an email address that are members of the party, if the party is active.
+     * Members that have turned off email notifications for the party are left out.
+     */
     context(principal: FlexPrincipal)
     suspend fun getEmailRecipients(partyId: Long): Either<RepositoryError, List<NoticeRecipient>>
 }
@@ -96,9 +99,11 @@ class SpgpaRejectedRepositoryImpl : SpgpaRejectedRepository {
                         FROM flex.party AS pty
                         INNER JOIN flex.party_membership AS pm ON pty.id = pm.party_id
                         INNER JOIN flex.entity AS e ON pm.entity_id = e.id
+                        LEFT JOIN flex.party_membership_setting AS pms ON pms.party_membership_id = pm.id
                         WHERE pty.id = :party_id
                             AND pty.status = 'active'
                             AND e.business_id_type = 'email'
+                            AND coalesce(pms.email_notifications_enabled, true)
                         """,
                         mapOf("party_id" to partyId),
                     ).query { rs -> NoticeRecipient(rs.getLong("id"), rs.getString("name"), rs.getString("email")) }

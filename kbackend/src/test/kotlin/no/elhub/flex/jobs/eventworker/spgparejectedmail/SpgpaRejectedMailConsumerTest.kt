@@ -58,6 +58,18 @@ class SpgpaRejectedMailConsumerTest : FunSpec({
         }
     }
 
+    test("does not mail members that turned off email notifications for the SP party") {
+        val event = seedRejection(
+            rejectedBySo = true,
+            spEmails = listOf("a@example.com", "b@example.com"),
+            disabledEmails = listOf("b@example.com"),
+        )
+
+        handle(event)
+
+        MailpitTestContainer.messages().flatMap { it.to } shouldContainExactly listOf("a@example.com")
+    }
+
     test("does not mail when the rejection was not made by the SO") {
         handle(seedRejection(rejectedBySo = false))
 
@@ -107,12 +119,13 @@ private fun seedRejection(
     rejectedBySo: Boolean,
     previousStatus: String = "requested",
     spEmails: List<String> = listOf("sp@example.com"),
+    disabledEmails: List<String> = emptyList(),
     spStatus: String = "active",
     updatedFields: List<String> = listOf("status"),
 ): Event = seed(Triggers.OFF) {
     val sp = insertServiceProvider()
     execute("UPDATE flex.party SET status = ? WHERE id = ?", spStatus, sp)
-    spEmails.forEach { insertPartyMember(sp, it) }
+    spEmails.forEach { insertPartyMember(sp, it, emailNotificationsEnabled = it !in disabledEmails) }
     val spg = insertServiceProvidingGroup(serviceProviderId = sp)
     val so = insertSystemOperator("SO")
     val other = insertSystemOperator("Other SO")
