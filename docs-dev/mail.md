@@ -18,6 +18,12 @@ notice. FIS searches for all active notices. For each active notice, we check
 the receiving party and identify the relevant entity, provided that the entity
 has a registered, valid email address.
 
+Users can turn off email notifications for each party they are a member of, see
+[party membership setting](../docs/resources/party_membership_setting.md). Only
+members that have not turned them off are picked. The notice reminder is one
+mail per user, so a user gets it when at least one party with an active notice
+has email notifications enabled for them.
+
 ## Mail content
 
 For now, for security reasons, the content of the email is generic,
@@ -75,7 +81,8 @@ rejection, and would send the mails twice. For such an event it checks that the
 version created by the event has the status `rejected`, that the previous
 version had another status, and that the event was recorded by an identity of
 the procuring SO. Recipients are the email-entities in the SP party of the SPG
-when the event is handled (active parties only), one mail per entity. The
+when the event is handled (active parties only, and not the members that turned
+off email notifications for the party), one mail per entity. The
 template and content are generic, as above. The mail settings are the `MAIL_*`
 variables, and mails are only logged unless `MAIL_DRY_RUN=false`.
 

@@ -16,7 +16,8 @@ data class NoticeRecipient(val entityId: Long, val name: String, val email: Stri
 interface NoticeRecipientRepository {
     /**
      * Returns the distinct entities behind active parties that have at least one active notice.
-     * Only entities with business ID type `email` are included.
+     * Only entities with business ID type `email` are included, and only for parties where the entity has not
+     * turned off email notifications. An entity gets one mail if at least one such party has an active notice.
      */
     context(principal: FlexPrincipal)
     suspend fun getActiveRecipients(): Either<RepositoryError, List<NoticeRecipient>>
@@ -39,9 +40,11 @@ class NoticeRecipientRepositoryImpl : NoticeRecipientRepository {
                         JOIN flex.party_membership pm ON n.party_id = pm.party_id
                         JOIN flex.party p ON p.id = pm.party_id
                         JOIN flex.entity e ON e.id = pm.entity_id
+                        LEFT JOIN flex.party_membership_setting pms ON pms.party_membership_id = pm.id
                         WHERE n.status = 'active'
                           AND p.status = 'active'
                           AND e.business_id_type = 'email'
+                          AND coalesce(pms.email_notifications_enabled, true)
                         """,
                         emptyMap(),
                     ).query { rs -> NoticeRecipient(rs.getLong("id"), rs.getString("name"), rs.getString("email")) }

@@ -27,3 +27,12 @@ CREATE POLICY "PTYMS_FISO001" ON party_membership_setting
 FOR SELECT
 TO flex_flexibility_information_system_operator
 USING (true);
+
+-- internal: used by the mail jobs to respect the email notification settings
+GRANT SELECT ON party_membership_setting
+TO flex_internal_event_notification;
+DROP POLICY IF EXISTS "PTYMS_INTERNAL_EVENT_NOTIFICATION" ON party_membership_setting;
+CREATE POLICY "PTYMS_INTERNAL_EVENT_NOTIFICATION" ON party_membership_setting
+FOR SELECT
+TO flex_internal_event_notification
+USING (true);
