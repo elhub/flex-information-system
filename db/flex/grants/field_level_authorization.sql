@@ -2434,3 +2434,19 @@ TO flex_flexibility_information_system_operator;
 GRANT SELECT ON TABLE
 flex.line
 TO flex_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area
+TO flex_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT ON TABLE
+flex.area_member
+TO flex_system_operator;

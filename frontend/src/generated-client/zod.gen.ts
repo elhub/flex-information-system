@@ -116,6 +116,8 @@ export const zAuthScope = z.enum([
   "read:data:technical_resource",
   "read:data:technical_resource_history",
   "read:grid",
+  "read:grid:area",
+  "read:grid:area_member",
   "read:grid:line",
   "read:grid:substation",
   "read:grid:substation_cluster",

@@ -210,6 +210,10 @@ public enum class AuthScope(
   READ_DATA_TECHNICAL_RESOURCE_HISTORY("read:data:technical_resource_history"),
   @SerialName("read:grid")
   READ_GRID("read:grid"),
+  @SerialName("read:grid:area")
+  READ_GRID_AREA("read:grid:area"),
+  @SerialName("read:grid:area_member")
+  READ_GRID_AREA_MEMBER("read:grid:area_member"),
   @SerialName("read:grid:line")
   READ_GRID_LINE("read:grid:line"),
   @SerialName("read:grid:substation")

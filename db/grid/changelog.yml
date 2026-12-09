@@ -18,6 +18,10 @@ databaseChangeLog:
       # Revers sort to ensure that <resource>.sql is run before <resource>_<something>.sql
       resourceComparator: java.util.Comparator.reverseOrder
   - includeAll:
+      path: ./embedding/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+  - includeAll:
       path: ./grants/
       relativeToChangelogFile: true
       endsWithFilter: .sql

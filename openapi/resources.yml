@@ -3456,6 +3456,139 @@ resources:
           nb: Status
           nn: Status
 
+  - id: area
+    acronym: AR
+    name: Area
+    summary: Area
+    description: >-
+      A logical area in the grid, defined by the substations and lines it
+      contains. Synchronised from the Nemo flexibility coordination areas.
+    x-intl:
+      en: Area
+      nb: Område
+      nn: Område
+    operations:
+      - read
+      - list
+    history: []
+    history_rls: false
+    audit: true
+    generate_views: true
+    comments: false
+    module: grid
+    properties:
+      id:
+        description: Unique surrogate identifier.
+        format: bigint
+        type: integer
+        readOnly: true
+        x-filter: true
+        example: 1
+        x-intl:
+          en: ID
+          nb: ID
+          nn: ID
+      name:
+        description: The name of the area.
+        format: text
+        type: string
+        readOnly: true
+        x-filter: true
+        example: "Bobleland"
+        x-intl:
+          en: Name
+          nb: Navn
+          nn: Namn
+      business_id:
+        description: The business identifier of the area.
+        format: text
+        type: string
+        readOnly: true
+        x-filter: true
+        example: "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e"
+        x-intl:
+          en: Business ID
+          nb: Forretnings-ID
+          nn: Forretnings-ID
+
+  - id: area_member
+    acronym: ARM
+    name: Area Member
+    summary: Area Member
+    description: >-
+      A substation, and optionally a line, that is part of a grid area.
+    x-intl:
+      en: Area Member
+      nb: Områdemedlem
+      nn: Områdemedlem
+    operations:
+      - read
+      - list
+    history: []
+    history_rls: false
+    audit: true
+    generate_views: true
+    comments: false
+    module: grid
+    properties:
+      id:
+        description: Unique surrogate identifier.
+        format: bigint
+        type: integer
+        readOnly: true
+        x-filter: true
+        example: 1
+        x-intl:
+          en: ID
+          nb: ID
+          nn: ID
+      area_id:
+        description: The area that the substation (and line) belongs to.
+        format: bigint
+        type: integer
+        readOnly: true
+        x-filter: true
+        x-foreign-key:
+          resource: area
+          field: id
+          cardinality: many-to-one
+        example: 1
+        x-intl:
+          en: Area
+          nb: Område
+          nn: Område
+      substation_cluster_id:
+        description: The substation cluster that is part of the area.
+        format: bigint
+        type: integer
+        readOnly: true
+        x-filter: true
+        x-foreign-key:
+          resource: substation_cluster
+          field: id
+          cardinality: many-to-one
+        example: 1
+        x-intl:
+          en: Substation cluster
+          nb: Stasjonsklynge
+          nn: Stasjonsklynge
+      line_id:
+        description: The line that is part of the area, if any.
+        format: bigint
+        type: integer
+        nullable: true
+        readOnly: true
+        x-filter: true
+        x-foreign-key:
+          resource: line
+          field: id
+          cardinality: many-to-one
+        example: 1
+        x-intl:
+          en: Line
+          nb: Linje
+          nn: Linje
+
   - id: accounting_point_grid_location
     acronym: APGL
     name: Accounting Point Grid Location

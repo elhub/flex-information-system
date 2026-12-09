@@ -60,6 +60,19 @@ export type PermissionTarget =
   | "accounting_point_metering_grid_area.metering_grid_area_id"
   | "accounting_point_metering_grid_area.valid_from"
   | "accounting_point_metering_grid_area.valid_to"
+  | "area"
+  | "area.business_id"
+  | "area.id"
+  | "area.name"
+  | "area.recorded_at"
+  | "area.recorded_by"
+  | "area_member"
+  | "area_member.area_id"
+  | "area_member.id"
+  | "area_member.line_id"
+  | "area_member.recorded_at"
+  | "area_member.recorded_by"
+  | "area_member.substation_cluster_id"
   | "controllable_unit"
   | "controllable_unit.accounting_point_id"
   | "controllable_unit.additional_information"
@@ -5861,6 +5874,58 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_cluster_id",
+      operation: "read",
+    },
+    {
       target: "controllable_unit.accounting_point_id",
       operation: "create",
     },
@@ -10866,6 +10931,58 @@ const rawPermissions: Record<
     },
     {
       target: "accounting_point_metering_grid_area.valid_to",
+      operation: "read",
+    },
+    {
+      target: "area.business_id",
+      operation: "read",
+    },
+    {
+      target: "area.id",
+      operation: "read",
+    },
+    {
+      target: "area.name",
+      operation: "read",
+    },
+    {
+      target: "area",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.area_id",
+      operation: "read",
+    },
+    {
+      target: "area_member.id",
+      operation: "read",
+    },
+    {
+      target: "area_member.line_id",
+      operation: "read",
+    },
+    {
+      target: "area_member",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_at",
+      operation: "read",
+    },
+    {
+      target: "area_member.recorded_by",
+      operation: "read",
+    },
+    {
+      target: "area_member.substation_cluster_id",
       operation: "read",
     },
     {

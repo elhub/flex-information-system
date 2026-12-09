@@ -101,3 +101,45 @@ GRANT SELECT (
 ) ON TABLE
 grid.line
 TO flex_system_operator;
+
+GRANT SELECT (
+    id,
+    name,
+    business_id,
+    recorded_at,
+    recorded_by
+) ON TABLE
+grid.area
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT (
+    id,
+    name,
+    business_id,
+    recorded_at,
+    recorded_by
+) ON TABLE
+grid.area
+TO flex_system_operator;
+
+GRANT SELECT (
+    id,
+    area_id,
+    substation_cluster_id,
+    line_id,
+    recorded_at,
+    recorded_by
+) ON TABLE
+grid.area_member
+TO flex_flexibility_information_system_operator;
+
+GRANT SELECT (
+    id,
+    area_id,
+    substation_cluster_id,
+    line_id,
+    recorded_at,
+    recorded_by
+) ON TABLE
+grid.area_member
+TO flex_system_operator;

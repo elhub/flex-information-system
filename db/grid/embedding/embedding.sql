@@ -85,3 +85,105 @@ grid.to_substation_cluster(
     grid.line
 )
 TO flex_common, flex_entity;
+
+-- changeset flex:area_member-area_id-to-area runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION grid.area(
+    grid.area_member
+)
+RETURNS SETOF grid.area ROWS 1 AS $$
+  select *
+  from grid.area
+  where id = $1.area_id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:area_member-area_id-to-area-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+grid.area(
+    grid.area_member
+)
+TO flex_common, flex_entity;
+
+-- changeset flex:area-id-to-area_member runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION grid.member(
+    grid.area
+)
+RETURNS SETOF grid.area_member AS $$
+  select *
+  from grid.area_member
+  where area_id = $1.id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:area-id-to-area_member-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+grid.member(
+    grid.area
+)
+TO flex_common, flex_entity;
+
+-- changeset flex:area_member-substation_cluster_id-to-substation_cluster runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION grid.substation_cluster(
+    grid.area_member
+)
+RETURNS SETOF grid.substation_cluster ROWS 1 AS $$
+  select *
+  from grid.substation_cluster
+  where id = $1.substation_cluster_id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:area_member-substation_cluster_id-to-substation_cluster-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+grid.substation_cluster(
+    grid.area_member
+)
+TO flex_common, flex_entity;
+
+-- changeset flex:substation_cluster-id-to-area_member runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION grid.area_member(
+    grid.substation_cluster
+)
+RETURNS SETOF grid.area_member AS $$
+  select *
+  from grid.area_member
+  where substation_cluster_id = $1.id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:substation_cluster-id-to-area_member-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+grid.area_member(
+    grid.substation_cluster
+)
+TO flex_common, flex_entity;
+
+-- changeset flex:area_member-line_id-to-line runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION grid.line(
+    grid.area_member
+)
+RETURNS SETOF grid.line ROWS 1 AS $$
+  select *
+  from grid.line
+  where id = $1.line_id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:area_member-line_id-to-line-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+grid.line(
+    grid.area_member
+)
+TO flex_common, flex_entity;
+
+-- changeset flex:line-id-to-area_member runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION grid.area_member(
+    grid.line
+)
+RETURNS SETOF grid.area_member AS $$
+  select *
+  from grid.area_member
+  where line_id = $1.id
+$$ STABLE LANGUAGE sql;
+
+-- changeset flex:line-id-to-area_member-grant runOnChange:true endDelimiter:--
+GRANT EXECUTE ON FUNCTION
+grid.area_member(
+    grid.line
+)
+TO flex_common, flex_entity;
