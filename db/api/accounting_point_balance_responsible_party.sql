@@ -30,7 +30,7 @@ WITH (security_invoker = false, security_barrier = true) AS (
             ap_brp.accounting_point_id,
             ap_brp.balance_responsible_party_id,
             ap_brp.energy_direction,
-            -- only keep the parts of AP-BRP where SO is SO (SO001) or PSO
+            -- only keep the parts of AP-BRP where SO is CSO (SO001) or PSO
             -- (SO002) on the AP. Both are aggregated in the same range, so
             -- that SO being both SO and PSO does not give duplicate rows
             unnest(
