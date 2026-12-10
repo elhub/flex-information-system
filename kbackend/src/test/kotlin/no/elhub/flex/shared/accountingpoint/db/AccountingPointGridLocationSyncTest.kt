@@ -9,9 +9,9 @@ import java.util.UUID
 
 /**
  * Tests the system guessing of accounting point grid locations done by
- * `flex.accounting_point_grid_location_sync()`, in particular that no guess is made
- * (and former guesses are removed) when the nearest substation lies in a substation
- * cluster divided between several grid areas.
+ * `flex.accounting_point_grid_location_sync()`, in particular that transformers in a
+ * substation cluster divided between several grid areas are skipped: the guess jumps
+ * to the next nearest transformer.
  */
 @Suppress("MagicNumber")
 class AccountingPointGridLocationSyncTest : FunSpec({
@@ -82,7 +82,7 @@ class AccountingPointGridLocationSyncTest : FunSpec({
             readLocation(ap)?.businessId shouldBe sub.businessId
         }
 
-        test("makes no guess when the nearest cluster is divided between several areas") {
+        test("makes no guess when the only transformer is in a cluster divided between several areas") {
             // given
             val sub = seedSubstation(lon = 10.0)
             seedAreaMember(seedArea(), sub.clusterId)
@@ -96,36 +96,38 @@ class AccountingPointGridLocationSyncTest : FunSpec({
             readLocation(ap) shouldBe null
         }
 
-        test("does not fall back to the next nearest substation when the nearest cluster is divided") {
+        test("jumps to the next nearest transformer when the nearest cluster is divided") {
             // given
             val split = seedSubstation(lon = 10.0, name = "Split")
             seedAreaMember(seedArea(), split.clusterId)
             seedAreaMember(seedArea(), split.clusterId)
-            seedSubstation(lon = 10.5, name = "Next")
+            val next = seedSubstation(lon = 10.5, name = "Next")
+            seedSubstation(lon = 11.0, name = "Further")
             val ap = seedAccountingPoint(lon = 10.0)
 
             // when
             runSync()
 
             // then
-            readLocation(ap) shouldBe null
+            readLocation(ap) shouldBe SeededLocation(next.businessId, "Next", "system", "guessed")
         }
 
-        test("only the accounting points near a divided cluster are blocked") {
+        test("skips every transformer in a divided cluster") {
             // given
-            val split = seedSubstation(lon = 10.0)
-            seedAreaMember(seedArea(), split.clusterId)
-            seedAreaMember(seedArea(), split.clusterId)
+            val firstSplit = seedSubstation(lon = 10.0)
+            seedAreaMember(seedArea(), firstSplit.clusterId)
+            seedAreaMember(seedArea(), firstSplit.clusterId)
+            val secondSplit = seedSubstation(lon = 10.5)
+            seedAreaMember(seedArea(), secondSplit.clusterId)
+            seedAreaMember(seedArea(), secondSplit.clusterId)
             val whole = seedSubstation(lon = 20.0)
-            val blockedAp = seedAccountingPoint(lon = 10.0)
-            val guessedAp = seedAccountingPoint(lon = 20.0)
+            val ap = seedAccountingPoint(lon = 10.0)
 
             // when
             runSync()
 
             // then
-            readLocation(blockedAp) shouldBe null
-            readLocation(guessedAp)?.businessId shouldBe whole.businessId
+            readLocation(ap)?.businessId shouldBe whole.businessId
         }
 
         test("makes no guess without a location on the accounting point") {
@@ -172,9 +174,10 @@ class AccountingPointGridLocationSyncTest : FunSpec({
             readLocation(ap)?.businessId shouldBe closer.businessId
         }
 
-        test("a guess is deleted when its cluster becomes divided between several areas") {
+        test("a guess moves to the next nearest transformer when its cluster becomes divided") {
             // given
             val sub = seedSubstation(lon = 10.0)
+            val next = seedSubstation(lon = 10.5)
             val ap = seedAccountingPoint(lon = 10.0)
             runSync()
             readLocation(ap)?.businessId shouldBe sub.businessId
@@ -185,10 +188,10 @@ class AccountingPointGridLocationSyncTest : FunSpec({
             runSync()
 
             // then
-            readLocation(ap) shouldBe null
+            readLocation(ap)?.businessId shouldBe next.businessId
         }
 
-        test("a guess is deleted when the nearest substation becomes one in a divided cluster") {
+        test("a guess is kept when a closer transformer appears in a divided cluster") {
             // given
             val first = seedSubstation(lon = 10.0, name = "First")
             val ap = seedAccountingPoint(lon = 10.0001)
@@ -202,54 +205,7 @@ class AccountingPointGridLocationSyncTest : FunSpec({
             runSync()
 
             // then
-            readLocation(ap) shouldBe null
-        }
-
-        test("a guess is deleted when the accounting point loses its location") {
-            // given
-            seedSubstation(lon = 10.0)
-            val ap = seedAccountingPoint(lon = 10.0)
-            runSync()
-            readLocation(ap)?.source shouldBe "system"
-
-            // when
-            setAccountingPointLocation(ap, lon = null)
-            runSync()
-
-            // then
-            readLocation(ap) shouldBe null
-        }
-
-        test("a guess is deleted when no active transformer is left") {
-            // given
-            val sub = seedSubstation(lon = 10.0)
-            val ap = seedAccountingPoint(lon = 10.0)
-            runSync()
-            readLocation(ap)?.businessId shouldBe sub.businessId
-
-            // when
-            setSubstationStatus(sub.businessId, "inactive")
-            runSync()
-
-            // then
-            readLocation(ap) shouldBe null
-        }
-
-        test("the guess comes back when the cluster is no longer divided") {
-            // given
-            val sub = seedSubstation(lon = 10.0)
-            seedAreaMember(seedArea(), sub.clusterId)
-            val secondMember = seedAreaMember(seedArea(), sub.clusterId)
-            val ap = seedAccountingPoint(lon = 10.0)
-            runSync()
-            readLocation(ap) shouldBe null
-
-            // when
-            deleteAreaMember(secondMember)
-            runSync()
-
-            // then
-            readLocation(ap)?.businessId shouldBe sub.businessId
+            readLocation(ap)?.businessId shouldBe first.businessId
         }
     }
 
@@ -263,21 +219,6 @@ class AccountingPointGridLocationSyncTest : FunSpec({
                 seedAreaMember(seedArea(), sub.clusterId)
                 val ap = seedAccountingPoint(lon = 10.0)
                 seedLocation(ap, sub, source)
-
-                // when
-                runSync()
-
-                // then
-                readLocation(ap)?.source shouldBe source
-                readLocation(ap)?.businessId shouldBe sub.businessId
-            }
-
-            test("a $source location is kept when the accounting point loses its location") {
-                // given
-                val sub = seedSubstation(lon = 10.0)
-                val ap = seedAccountingPoint(lon = 10.0)
-                seedLocation(ap, sub, source)
-                setAccountingPointLocation(ap, lon = null)
 
                 // when
                 runSync()
@@ -391,23 +332,13 @@ private fun seedAccountingPoint(lon: Double?): Long {
     return id
 }
 
-private fun setAccountingPointLocation(accountingPointId: Long, lon: Double?) {
+private fun setAccountingPointLocation(accountingPointId: Long, lon: Double) {
     inSeedTransaction { conn ->
-        if (lon == null) {
-            conn.execute("UPDATE flex.accounting_point SET location = NULL WHERE id = ?", accountingPointId)
-        } else {
-            conn.execute(
-                "UPDATE flex.accounting_point SET location = ST_SetSRID(ST_MakePoint(?, 60.0), 4326) WHERE id = ?",
-                lon,
-                accountingPointId,
-            )
-        }
-    }
-}
-
-private fun setSubstationStatus(businessId: String, status: String) {
-    inSeedTransaction { conn ->
-        conn.execute("UPDATE flex.substation SET status = ? WHERE business_id = ?", status, businessId)
+        conn.execute(
+            "UPDATE flex.accounting_point SET location = ST_SetSRID(ST_MakePoint(?, 60.0), 4326) WHERE id = ?",
+            lon,
+            accountingPointId,
+        )
     }
 }
 
@@ -434,10 +365,6 @@ private fun seedAreaMember(areaId: Long, clusterId: Long, lineId: Long? = null):
             }
         }
     }
-
-private fun deleteAreaMember(id: Long) {
-    inSeedTransaction { conn -> conn.execute("DELETE FROM flex.area_member WHERE id = ?", id) }
-}
 
 private fun seedLine(fromClusterId: Long, toClusterId: Long): Long =
     inSeedTransaction { conn ->

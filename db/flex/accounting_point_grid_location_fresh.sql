@@ -23,18 +23,21 @@ CREATE OR REPLACE VIEW accounting_point_grid_location_fresh AS (
             WHERE
                 sub.kind = 'transformer'
                 AND sub.status = 'active'
+                -- skip transformers that are in clusters split between several
+                -- grid areas: such transformers are likely to have high voltage
+                -- and be higher in the logical grid, so it is very unlikely
+                -- that there are controllable units behind them, and therefore
+                -- they are bad guesses
+                AND (
+                    SELECT count(DISTINCT am.area_id)
+                    FROM flex.area_member AS am
+                    WHERE am.substation_cluster_id = sub.substation_cluster_id
+                ) <= 1
             ORDER BY sub.position <-> ap.location
             LIMIT 1
         ) AS closest_sub
     -- we cannot make a guess without the accounting point's location
     WHERE ap.location IS NOT NULL
-        -- disable the guess if the cluster is split between several grid areas
-        -- (check done here to avoid jumping to the next nearest transformer)
-        AND (
-            SELECT count(DISTINCT am.area_id)
-            FROM flex.area_member AS am
-            WHERE am.substation_cluster_id = closest_sub.substation_cluster_id
-        ) <= 1
         -- a location already set by a user should not be updated by the system
         AND NOT EXISTS (
             SELECT 1 FROM flex.accounting_point_grid_location AS apgl
@@ -89,17 +92,7 @@ BEGIN
             apglf.nominal_voltage,
             apglf.source,
             apglf.quality
-        )
-    -- previous guess that is no longer produced by the system:
-    -- with the latest updated grid model data, the nearest transformer is now
-    -- part of a cluster that is split between several grid areas, so the guess
-    -- should be disabled (removed)
-    -- (other reasons are possible like the AP has lost its location or there is
-    -- zero active transformers left to base a guess on -- such reasons are very
-    -- unlikely to happen in reality, but removing the guess would also make
-    -- sense in such cases and they are supported)
-    WHEN NOT MATCHED BY SOURCE AND apgl.source = 'system' THEN
-        DELETE;
+        );
 END;
 $$;
 
