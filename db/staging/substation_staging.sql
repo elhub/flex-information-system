@@ -8,7 +8,7 @@
 
 -- staging unlogged tables
 
--- changeset flex:substation-cluster-staging-create runOnChange:false endDelimiter:--
+-- changeset flex:substation-cluster-staging-create runOnChange:true endDelimiter:--
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.substation_cluster (
     mrid text NOT NULL,
@@ -22,7 +22,7 @@ staging.substation_cluster (
     )
 );
 
--- changeset flex:substation-staging-create runOnChange:false endDelimiter:--
+-- changeset flex:substation-staging-create runOnChange:true endDelimiter:--
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.substation (
     mrid text NOT NULL,
@@ -46,7 +46,7 @@ staging.substation (
     )
 );
 
--- changeset flex:line-staging-create runOnChange:false endDelimiter:--
+-- changeset flex:line-staging-create runOnChange:true endDelimiter:--
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.line (
     mrid text NOT NULL,
@@ -66,7 +66,7 @@ staging.line (
     )
 );
 
--- changeset flex:area-staging-create runOnChange:false endDelimiter:--
+-- changeset flex:area-staging-create runOnChange:true endDelimiter:--
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.area (
     mrid text NOT NULL,
@@ -78,7 +78,7 @@ staging.area (
     )
 );
 
--- changeset flex:area-member-staging-create runOnChange:false endDelimiter:--
+-- changeset flex:area-member-staging-create runOnChange:true endDelimiter:--
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.area_member (
     area_mrid text NOT NULL,
@@ -205,7 +205,7 @@ CREATE OR REPLACE VIEW staging.area_member_v AS (
 
 -- update functions
 
--- changeset flex:substation-cluster-staging-update runOnChange:false endDelimiter:--
+-- changeset flex:substation-cluster-staging-update runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION
 staging.substation_cluster_update()
 RETURNS void
@@ -244,7 +244,7 @@ BEGIN
 END;
 $$;
 
--- changeset flex:substation-staging-update runOnChange:false endDelimiter:--
+-- changeset flex:substation-staging-update runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION
 staging.substation_update()
 RETURNS void
@@ -297,7 +297,7 @@ BEGIN
 END;
 $$;
 
--- changeset flex:line-staging-update runOnChange:false endDelimiter:--
+-- changeset flex:line-staging-update runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION
 staging.line_update()
 RETURNS void
@@ -342,7 +342,7 @@ END;
 $$;
 
 
--- changeset flex:area-staging-update runOnChange:false endDelimiter:--
+-- changeset flex:area-staging-update runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION
 staging.area_update()
 RETURNS void
@@ -362,7 +362,7 @@ BEGIN
 END;
 $$;
 
--- changeset flex:area-member-staging-update runOnChange:false endDelimiter:--
+-- changeset flex:area-member-staging-update runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION
 staging.area_member_update()
 RETURNS void
