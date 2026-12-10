@@ -12,4 +12,8 @@ public data class GridModel(
   public val substationClusters: List<SubstationCluster>,
   @SerialName("lines")
   public val lines: List<Line>,
+  @SerialName("areas")
+  public val areas: List<Area>?,
+  @SerialName("area_members")
+  public val areaMembers: List<AreaMember>?,
 )

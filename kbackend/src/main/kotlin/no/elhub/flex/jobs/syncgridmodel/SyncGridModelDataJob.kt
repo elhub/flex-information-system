@@ -43,7 +43,16 @@ class SyncGridModelDataJob(
                         gridModelRepository.batchInsertStagingSubstationClusters(gridModel.substationClusters).bind()
                         gridModelRepository.batchInsertStagingSubstations(gridModel.substations).bind()
                         gridModelRepository.batchInsertStagingLines(gridModel.lines).bind()
-                        if (finalise) gridModelRepository.finaliseStaging().bind()
+                        val areas = gridModel.areas
+                        val areaMembers = gridModel.areaMembers
+                        val syncAreas = areas != null && areaMembers != null
+                        if (areas != null && areaMembers != null) {
+                            gridModelRepository.batchInsertStagingAreas(areas).bind()
+                            gridModelRepository.batchInsertStagingAreaMembers(areaMembers).bind()
+                        } else {
+                            logger.warn { "Areas or area members missing from adapter response, skipping their sync" }
+                        }
+                        if (finalise) gridModelRepository.finaliseStaging(syncAreas).bind()
                     }.mapLeft { JobError.DatabaseError(it.message) }
                 }.bind()
             }

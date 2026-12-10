@@ -1,10 +1,10 @@
 --liquibase formatted sql
 -- Manually managed file
 
--- This file handles staging for substation_cluster, substation, and line,
--- which are synced together from the same external source. Prepare and finalise
--- steps are therefore shared, while update functions remain separate to ensure
--- clarity and readability.
+-- This file handles staging for substation_cluster, substation, line, area
+-- and area_member, which are synced together from the same external source.
+-- Prepare and finalise steps are therefore shared, while update functions
+-- remain separate to ensure clarity and readability.
 
 -- staging unlogged tables
 
@@ -12,7 +12,7 @@
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.substation_cluster (
     mrid text NOT NULL,
-    name text NOT NULL,
+    name text NOT NULL, -- noqa
     lat numeric NOT NULL,
     lon numeric NOT NULL,
 
@@ -26,11 +26,11 @@ staging.substation_cluster (
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.substation (
     mrid text NOT NULL,
-    name text NOT NULL,
+    name text NOT NULL, -- noqa
     kind text NOT NULL,
     primary_concessionaire text NOT NULL,
     substation_cluster_mrid text NOT NULL,
-    voltage_levels numeric(9, 3) [] NOT NULL,
+    voltage_levels numeric(9, 3)[] NOT NULL,
     lat numeric NOT NULL,
     lon numeric NOT NULL,
 
@@ -50,7 +50,7 @@ staging.substation (
 CREATE UNLOGGED TABLE IF NOT EXISTS
 staging.line (
     mrid text NOT NULL,
-    name text NOT NULL,
+    name text NOT NULL, -- noqa
     from_substation_cluster_mrid text NOT NULL,
     to_substation_cluster_mrid text NOT NULL,
 
@@ -66,7 +66,35 @@ staging.line (
     )
 );
 
--- prepare function empties all three staging tables before loading new data
+-- changeset flex:area-staging-create runOnChange:false endDelimiter:--
+CREATE UNLOGGED TABLE IF NOT EXISTS
+staging.area (
+    mrid text NOT NULL,
+    name text NOT NULL, -- noqa
+
+    CONSTRAINT area_staging_mrid_unique UNIQUE (mrid),
+    CONSTRAINT area_staging_mrid_check CHECK (
+        flex.validate_business_id(mrid, 'uuid')
+    )
+);
+
+-- changeset flex:area-member-staging-create runOnChange:false endDelimiter:--
+CREATE UNLOGGED TABLE IF NOT EXISTS
+staging.area_member (
+    area_mrid text NOT NULL,
+    substation_cluster_mrid text NOT NULL,
+    line_mrid text,
+
+    CONSTRAINT area_member_staging_area_mrid_check CHECK (
+        flex.validate_business_id(area_mrid, 'uuid')
+    ),
+    CONSTRAINT area_member_staging_substation_cluster_mrid_check CHECK (
+        flex.validate_business_id(substation_cluster_mrid, 'uuid')
+    ),
+    CONSTRAINT area_member_staging_line_mrid_check CHECK (
+        line_mrid IS NULL OR flex.validate_business_id(line_mrid, 'uuid')
+    )
+);
 
 -- changeset flex:substation-staging-prepare runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION
@@ -78,7 +106,9 @@ AS $$
     TRUNCATE TABLE
         staging.substation_cluster,
         staging.substation,
-        staging.line
+        staging.line,
+        staging.area,
+        staging.area_member
     -- if foreign keys are defined on these tables (SHOULD NOT), the prepare
     -- operation will fail and then we can trace this back to this reason
     RESTRICT;
@@ -131,7 +161,7 @@ CREATE OR REPLACE VIEW staging.substation_v AS (
                 SELECT DISTINCT UNNEST(stg.voltage_levels) AS vl
                 ORDER BY vl ASC
             )
-        )::numeric(9, 3) [] AS voltage_levels,
+        )::numeric(9, 3)[] AS voltage_levels,
         ST_SETSRID(ST_MAKEPOINT(stg.lon, stg.lat), 4326) AS position -- noqa
     FROM staging.substation AS stg
         INNER JOIN flex.substation_cluster AS sc
@@ -153,6 +183,24 @@ CREATE OR REPLACE VIEW staging.line_v AS (
             ON stg.from_substation_cluster_mrid = from_sc.business_id
         INNER JOIN flex.substation_cluster AS to_sc
             ON stg.to_substation_cluster_mrid = to_sc.business_id
+);
+
+-- changeset flex:area-staging-view runOnChange:true endDelimiter:--
+CREATE OR REPLACE VIEW staging.area_member_v AS (
+    SELECT
+        a.id AS area_id,
+        sc.id AS substation_cluster_id,
+        l.id AS line_id
+    FROM staging.area_member AS stg
+        INNER JOIN flex.area AS a
+            ON stg.area_mrid = a.business_id
+        INNER JOIN flex.substation_cluster AS sc
+            ON stg.substation_cluster_mrid = sc.business_id
+        LEFT JOIN flex.line AS l
+            ON stg.line_mrid = l.business_id
+    -- a row referencing an unknown line must not silently become an area member
+    -- without a line
+    WHERE stg.line_mrid IS NULL OR l.id IS NOT NULL
 );
 
 -- update functions
@@ -293,10 +341,61 @@ BEGIN
 END;
 $$;
 
--- finalise function to run checks + all three updates in the correct order
--- changeset flex:substation-staging-finalise runOnChange:false endDelimiter:--
+
+-- changeset flex:area-staging-update runOnChange:false endDelimiter:--
 CREATE OR REPLACE FUNCTION
-staging.substation_finalise()
+staging.area_update()
+RETURNS void
+SECURITY DEFINER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    MERGE INTO flex.area AS tgt
+    USING staging.area AS stg
+        ON tgt.business_id = stg.mrid
+    WHEN MATCHED AND stg.name IS DISTINCT FROM tgt.name THEN
+        UPDATE SET name = stg.name
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT (business_id, name) VALUES (stg.mrid, stg.name)
+    WHEN NOT MATCHED BY SOURCE THEN
+        DELETE;
+END;
+$$;
+
+-- changeset flex:area-member-staging-update runOnChange:false endDelimiter:--
+CREATE OR REPLACE FUNCTION
+staging.area_member_update()
+RETURNS void
+SECURITY DEFINER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    MERGE INTO flex.area_member AS tgt
+    USING staging.area_member_v AS stg
+        -- a cluster has its lines assigned to different areas, so a given area
+        -- can end up containing several lines from the same cluster
+        -- this is why we use (area, cluster, line) as the matching key here
+        -- and not only (area, cluster)
+        ON tgt.area_id = stg.area_id
+        AND tgt.substation_cluster_id = stg.substation_cluster_id
+        AND tgt.line_id IS NOT DISTINCT FROM stg.line_id
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT (area_id, substation_cluster_id, line_id)
+        VALUES (stg.area_id, stg.substation_cluster_id, stg.line_id)
+    WHEN NOT MATCHED BY SOURCE THEN
+        DELETE;
+END;
+$$;
+
+-- finalise function to run checks + all updates in the correct order
+-- changeset flex:substation-staging-finalise-drop runOnChange:true endDelimiter:--
+DROP FUNCTION IF EXISTS staging.substation_finalise();
+
+-- areas and area members are optional in the data source so the boolean
+-- controls whether to focus on these resources
+-- changeset flex:substation-staging-finalise runOnChange:true endDelimiter:--
+CREATE OR REPLACE FUNCTION
+staging.substation_finalise(in_sync_areas boolean DEFAULT TRUE)
 RETURNS void
 SECURITY DEFINER
 LANGUAGE plpgsql
@@ -346,11 +445,42 @@ BEGIN
             MESSAGE = 'The number of lines in staging is lower than 80% of the current active amount, aborting update';
     END IF;
 
+    IF in_sync_areas THEN
+        -- safety check: area count
+        SELECT COUNT(*) INTO l_staging_count
+        FROM staging.area;
+
+        SELECT COUNT(*) INTO l_flex_count
+        FROM flex.area;
+
+        IF l_flex_count > 0 AND l_staging_count::numeric / l_flex_count < 0.8 THEN
+            RAISE EXCEPTION USING
+                MESSAGE = 'The number of areas in staging is lower than 80% of the current amount, aborting update';
+        END IF;
+
+        -- safety check: area member count
+        SELECT COUNT(*) INTO l_staging_count
+        FROM staging.area_member;
+
+        SELECT COUNT(*) INTO l_flex_count
+        FROM flex.area_member;
+
+        IF l_flex_count > 0 AND l_staging_count::numeric / l_flex_count < 0.8 THEN
+            RAISE EXCEPTION USING
+                MESSAGE = 'The number of area members in staging is lower than 80% of the current amount, aborting update';
+        END IF;
+    END IF;
+
     -- apply upserts, in dependency order (roots first) so that FK references
     -- are satisfied when inserting substations and lines
     PERFORM staging.substation_cluster_update();
     PERFORM staging.substation_update();
     PERFORM staging.line_update();
+
+    IF in_sync_areas THEN
+        PERFORM staging.area_update();
+        PERFORM staging.area_member_update();
+    END IF;
 END;
 $$;
 
@@ -372,4 +502,13 @@ ON staging.line
 TO flex_staging_structure_data;
 GRANT INSERT, SELECT, UPDATE, DELETE
 ON staging.line_v
+TO flex_staging_structure_data;
+GRANT INSERT, SELECT, UPDATE, DELETE
+ON staging.area
+TO flex_staging_structure_data;
+GRANT INSERT, SELECT, UPDATE, DELETE
+ON staging.area_member
+TO flex_staging_structure_data;
+GRANT SELECT
+ON staging.area_member_v
 TO flex_staging_structure_data;

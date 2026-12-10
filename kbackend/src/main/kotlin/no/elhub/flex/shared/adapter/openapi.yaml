@@ -454,12 +454,47 @@ components:
           format: uuid
           example: "33333333-9e32-47b6-aa29-53fedfab1358"
 
+    area:
+      type: object
+      required:
+        - mrid
+        - name
+      properties:
+        mrid:
+          type: string
+          format: uuid
+          example: "44444444-9e32-47b6-aa29-53fedfab1358"
+        name:
+          type: string
+          example: "Bobleland"
+
+    area_member:
+      type: object
+      required:
+        - area_mrid
+        - substation_cluster_mrid
+      properties:
+        area_mrid:
+          type: string
+          format: uuid
+          example: "44444444-9e32-47b6-aa29-53fedfab1358"
+        substation_cluster_mrid:
+          type: string
+          format: uuid
+          example: "55555555-9e32-47b6-aa29-53fedfab1358"
+        line_mrid:
+          type: string
+          format: uuid
+          example: "22222222-9e32-47b6-aa29-53fedfab1358"
+
     grid_model:
       type: object
       required:
         - substations
         - substation_clusters
         - lines
+        - areas
+        - area_members
       properties:
         substations:
           type: array
@@ -473,6 +508,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/line'
+        areas:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/area'
+        area_members:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/area_member'
 
 paths:
   /accounting_point/{gsrn}:
@@ -656,6 +701,13 @@ paths:
                       "11111111-9e32-47b6-aa29-53fedfab1358"
                     to_substation_cluster_mrid:
                       "33333333-9e32-47b6-aa29-53fedfab1358"
+                areas:
+                  - mrid: "44444444-9e32-47b6-aa29-53fedfab1358"
+                    name: "Bobleland"
+                area_members:
+                  - area_mrid: "44444444-9e32-47b6-aa29-53fedfab1358"
+                    substation_cluster_mrid: >-
+                      11111111-9e32-47b6-aa29-53fedfab1358
         'default':
           description: Something unexpected
           content:
