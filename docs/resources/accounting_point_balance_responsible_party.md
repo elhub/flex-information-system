@@ -73,9 +73,10 @@ No policies.
 
 #### System Operator
 
-| Policy key  | Policy                                              | Status |
-|-------------|-----------------------------------------------------|--------|
-| APBRP-SO001 | Read APBRP when they are system operator on the AP. | DONE   |
+| Policy key  | Policy                                                                                                                 | Status |
+|-------------|------------------------------------------------------------------------------------------------------------------------|--------|
+| APBRP-SO001 | Read APBRP when they are system operator on the AP.                                                                    | DONE   |
+| APBRP-SO002 | Read APBRP for the periods where a CU on the AP is a member of an SPG with a product application for them (PSO).       | DONE   |
 
 #### Service Provider
 

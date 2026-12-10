@@ -7,6 +7,7 @@ import no.elhub.flex.api.model.dto.generated.models.AccountingPointBalanceRespon
 import no.elhub.flex.api.model.dto.generated.models.AccountingPointBalanceResponsiblePartyResponse
 import no.elhub.flex.testutil.SeedScope
 import no.elhub.flex.testutil.TestPartyRole
+import no.elhub.flex.testutil.Triggers
 import no.elhub.flex.testutil.osloMidnight
 import no.elhub.flex.testutil.seed
 import no.elhub.flex.testutil.truncate
@@ -89,6 +90,108 @@ class AccountingPointBalanceResponsiblePartyApiTest :
                 .body<List<AccountingPointBalanceResponsiblePartyResponse>>()
 
             visible.map { it.accountingPointId } shouldBe listOf(inArea)
+        }
+
+        // RLS: APBRP-SO002
+        // A system operator is a PSO, a procuring system operator, of an accounting point when a controllable unit at
+        // the accounting point is a member of a service providing group with a product application for it. The
+        // PSO sees the balance responsible parties for the periods of that membership.
+        // Triggers off in the seeding: only the linking rows are needed, see insertGroupWithControllableUnitAt.
+        context("a procuring system operator") {
+            test("sees the balance responsible parties of the accounting points it procures, and no others") {
+                val pso = seed { insertActor(TestPartyRole.SO) }
+                val (procured, brp) = seed(Triggers.OFF) {
+                    // both accounting points are owned by another system operator
+                    val area = insertMeteringGridArea()
+                    insertMeteringGridAreaSystemOperator(area, insertParty(TestPartyRole.SO, "CSO"))
+                    val procured = insertAccountingPoint()
+                    val notProcured = insertAccountingPoint()
+                    val brp = insertParty(TestPartyRole.BRP)
+                    insertEnergySupplierBalanceResponsibility(area, insertEnergySupplierFor(procured, area), brp)
+                    insertEnergySupplierBalanceResponsibility(area, insertEnergySupplierFor(notProcured, area), brp)
+
+                    val group = insertGroupWithControllableUnitAt(procured)
+                    insertServiceProvidingGroupProductApplication(group, pso.partyId!!, listOf(insertProductType()))
+                    procured to brp
+                }
+
+                val visible = api.get("/accounting_point_balance_responsible_party", pso.token())
+                    .body<List<AccountingPointBalanceResponsiblePartyResponse>>()
+
+                visible.map { it.accountingPointId to it.balanceResponsiblePartyId } shouldBe listOf(procured to brp)
+            }
+
+            test("sees the balance responsible parties only for the periods of the membership") {
+                val pso = seed { insertActor(TestPartyRole.SO) }
+                val (brp1, brp2) = seed(Triggers.OFF) {
+                    val area = insertMeteringGridArea()
+                    insertMeteringGridAreaSystemOperator(area, insertParty(TestPartyRole.SO, "CSO"))
+                    val accountingPoint = insertAccountingPoint()
+                    val energySupplier = insertEnergySupplierFor(accountingPoint, area)
+                    val brp1 = insertParty(TestPartyRole.BRP, "BRP 1")
+                    val brp2 = insertParty(TestPartyRole.BRP, "BRP 2")
+                    insertEnergySupplierBalanceResponsibility(area, energySupplier, brp1, validFrom = jan1, validTo = jul20)
+                    insertEnergySupplierBalanceResponsibility(area, energySupplier, brp2, validFrom = jul20)
+
+                    val group = insertServiceProvidingGroup(insertParty(TestPartyRole.SP, "Group SP"))
+                    insertMembership(insertControllableUnit(accountingPoint), group, validFrom = jul1, validTo = aug1)
+                    insertServiceProvidingGroupProductApplication(group, pso.partyId!!, listOf(insertProductType()))
+                    brp1 to brp2
+                }
+
+                val visible = api.get("/accounting_point_balance_responsible_party", pso.token())
+                    .body<List<AccountingPointBalanceResponsiblePartyResponse>>()
+                    .sortedBy { it.validFrom }
+
+                //                Jan 1     Jul 1     Jul 20    Aug 1
+                // balance resp.  | BRP 1 ------------| BRP 2 ---------->
+                // membership               | member ==========|
+                // PSO sees                 | BRP 1 --| BRP 2 --|
+                visible.map { Triple(it.balanceResponsiblePartyId, it.validFrom?.toJavaInstant(), it.validTo?.toJavaInstant()) } shouldBe
+                    listOf(Triple(brp1, jul1, jul20), Triple(brp2, jul20, aug1))
+            }
+
+            test("that is also the system operator of the accounting point does not get duplicate rows") {
+                val so = seed { insertActor(TestPartyRole.SO) }
+                val accountingPoint = seed(Triggers.OFF) {
+                    val area = insertMeteringGridArea()
+                    insertMeteringGridAreaSystemOperator(area, so.partyId!!)
+                    val accountingPoint = insertAccountingPoint()
+                    insertEnergySupplierBalanceResponsibility(
+                        area,
+                        insertEnergySupplierFor(accountingPoint, area),
+                        insertParty(TestPartyRole.BRP),
+                    )
+
+                    val group = insertGroupWithControllableUnitAt(accountingPoint)
+                    insertServiceProvidingGroupProductApplication(group, so.partyId!!, listOf(insertProductType()))
+                    accountingPoint
+                }
+
+                val visible = api.get("/accounting_point_balance_responsible_party", so.token())
+                    .body<List<AccountingPointBalanceResponsiblePartyResponse>>()
+
+                visible.map { it.accountingPointId } shouldBe listOf(accountingPoint)
+            }
+        }
+
+        // There is no APBRP policy for an ISO, an impacted system operator: a grid prequalification does not give access.
+        test("a system operator that is only an impacted system operator, with a grid prequalification, sees nothing") {
+            val iso = seed { insertActor(TestPartyRole.SO) }
+            seed(Triggers.OFF) {
+                val area = insertMeteringGridArea()
+                insertMeteringGridAreaSystemOperator(area, insertParty(TestPartyRole.SO, "CSO"))
+                val accountingPoint = insertAccountingPoint()
+                insertEnergySupplierBalanceResponsibility(
+                    area,
+                    insertEnergySupplierFor(accountingPoint, area),
+                    insertParty(TestPartyRole.BRP),
+                )
+                insertGridPrequalification(insertGroupWithControllableUnitAt(accountingPoint), iso.partyId!!)
+            }
+
+            api.get("/accounting_point_balance_responsible_party", iso.token())
+                .body<List<AccountingPointBalanceResponsiblePartyResponse>>() shouldBe emptyList()
         }
 
         // RLS: APBRP-BRP001
