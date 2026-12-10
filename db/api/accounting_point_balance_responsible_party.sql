@@ -17,6 +17,7 @@ WITH (security_invoker = false, security_barrier = true) AS (
     FROM flex.accounting_point_balance_responsible_party
     WHERE current_role = 'flex_flexibility_information_system_operator'
     -- RLS: APBRP-SO001
+    -- RLS: APBRP-SO002
     UNION ALL
     SELECT
         accounting_point_id,
@@ -29,13 +30,30 @@ WITH (security_invoker = false, security_barrier = true) AS (
             ap_brp.accounting_point_id,
             ap_brp.balance_responsible_party_id,
             ap_brp.energy_direction,
-            -- only keep the parts of AP-BRP where SO is SO on the AP
+            -- only keep the parts of AP-BRP where SO is SO (SO001) or PSO
+            -- (SO002) on the AP. Both are aggregated in the same range, so
+            -- that SO being both SO and PSO does not give duplicate rows
             unnest(
                 multirange(ap_brp.valid_time_range)
                 * range_agg(ap_so.valid_time_range)
             ) AS valid_time_range
         FROM flex.accounting_point_balance_responsible_party AS ap_brp -- noqa
-            INNER JOIN flex.accounting_point_system_operator AS ap_so
+            INNER JOIN (
+                -- SO001: the periods where SO is SO on the AP
+                SELECT
+                    accounting_point_id,
+                    system_operator_id,
+                    valid_time_range
+                FROM flex.accounting_point_system_operator
+                UNION ALL
+                -- SO002: the periods where a CU at the AP is member of a SPG
+                -- with a product application for SO
+                SELECT
+                    accounting_point_id,
+                    procuring_system_operator_id AS system_operator_id,
+                    valid_time_range
+                FROM flex.accounting_point_procuring_system_operator
+            ) AS ap_so
                 ON
                     ap_brp.accounting_point_id = ap_so.accounting_point_id
                     AND ap_so.valid_time_range && ap_brp.valid_time_range
