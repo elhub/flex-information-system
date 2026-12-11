@@ -735,6 +735,8 @@ export const tooltips = {
   "product_type.service": "The service offered by the product type.",
   "product_type.products":
     "Examples of products belonging to this product type.",
+  "product_type.product_group":
+    "The group of product types that share application data, for example the Frequency Containment Normal and Disturbance product types.",
   "system_operator_product_type.id": "Unique surrogate identifier.",
   "system_operator_product_type.system_operator_id":
     "Reference to the system operator.",
@@ -937,6 +939,10 @@ export const tooltips = {
     "When the application was last marked complete by the procuring system operator.",
   "service_providing_group_product_application.requested_at":
     "When the product application was put to requested.",
+  "service_providing_group_product_application.application_details":
+    "What the service provider applies for, keyed by product group and then by product type.",
+  "service_providing_group_product_application.assessment_details":
+    "The response of the procuring system operator, keyed by product group and then by product type.",
   "service_providing_group_product_application.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group_product_application.recorded_by":
@@ -971,6 +977,10 @@ export const tooltips = {
     "When the application was last marked complete by the procuring system operator.",
   "service_providing_group_product_application_history.requested_at":
     "When the product application was put to requested.",
+  "service_providing_group_product_application_history.application_details":
+    "What the service provider applies for, keyed by product group and then by product type.",
+  "service_providing_group_product_application_history.assessment_details":
+    "The response of the procuring system operator, keyed by product group and then by product type.",
   "service_providing_group_product_application_history.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group_product_application_history.recorded_by":

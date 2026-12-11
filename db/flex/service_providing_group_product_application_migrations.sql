@@ -135,7 +135,7 @@ BEGIN
        SELECT 1
        FROM unnest(NEW.product_type_ids) AS pt_update_id
        JOIN flex.product_type pt ON pt.id = pt_update_id
-       WHERE pt.business_id = 'manual_frequency_restoration' OR pt.business_id = 'manual_frequency_restoration_disruption'
+       WHERE pt.business_id IN ('manual_frequency_restoration', 'manual_frequency_restoration_disturbance')
     ) THEN
         RAISE sqlstate 'PT400' using
             message = 'ramping_capability is required and must not be null';
@@ -171,7 +171,7 @@ BEGIN
        SELECT 1
        FROM unnest(NEW.product_type_ids) AS pt_update_id
        JOIN flex.product_type pt ON pt.id = pt_update_id
-       WHERE pt.business_id = 'manual_frequency_restoration' OR pt.business_id = 'manual_frequency_restoration_disruption'
+       WHERE pt.business_id IN ('manual_frequency_restoration', 'manual_frequency_restoration_disturbance')
     ) THEN
        RAISE sqlstate 'PT400' using
            message = 'ramping_description is required and must not be empty';
@@ -350,3 +350,112 @@ CREATE OR REPLACE TRIGGER service_providing_group_product_application_set_reques
 BEFORE INSERT OR UPDATE ON flex.service_providing_group_product_application
 FOR EACH ROW
 EXECUTE FUNCTION flex.spgpa_set_requested_at();
+
+-- changeset flex:spgpa-add-details-columns runOnChange:false endDelimiter:;
+--preconditions onFail:MARK_RAN
+--precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'flex' AND table_name = 'service_providing_group_product_application' AND column_name = 'application_details'
+ALTER TABLE flex.service_providing_group_product_application
+ADD COLUMN IF NOT EXISTS application_details jsonb NULL,
+ADD COLUMN IF NOT EXISTS assessment_details jsonb NULL;
+
+ALTER TABLE flex.service_providing_group_product_application_history
+ADD COLUMN IF NOT EXISTS application_details jsonb NULL,
+ADD COLUMN IF NOT EXISTS assessment_details jsonb NULL;
+
+-- the maximum active power moves into the application details; it is still
+-- required as long as the application has no details
+ALTER TABLE flex.service_providing_group_product_application
+ALTER COLUMN maximum_active_power_up DROP NOT NULL,
+ALTER COLUMN maximum_active_power_down DROP NOT NULL;
+
+ALTER TABLE flex.service_providing_group_product_application_history
+ALTER COLUMN maximum_active_power_up DROP NOT NULL,
+ALTER COLUMN maximum_active_power_down DROP NOT NULL;
+
+ALTER TABLE flex.service_providing_group_product_application
+ADD CONSTRAINT spg_product_application_maximum_active_power_required_check
+CHECK (
+    application_details IS NOT NULL
+    OR (
+        maximum_active_power_up IS NOT NULL
+        AND maximum_active_power_down IS NOT NULL
+    )
+);
+
+ALTER TABLE flex.service_providing_group_product_application
+ADD CONSTRAINT spg_product_application_details_object_check
+CHECK (
+    coalesce(jsonb_typeof(application_details), 'object') = 'object'
+    AND coalesce(jsonb_typeof(assessment_details), 'object') = 'object'
+);
+
+-- changeset flex:spgpa-backfill-application-details runOnChange:false endDelimiter:;
+-- mFRR applications get their legacy fields as application details
+SELECT public.disable_triggers();
+
+UPDATE flex.service_providing_group_product_application AS spgpa
+SET
+    application_details = jsonb_strip_nulls(jsonb_build_object(
+        'additional_information', spgpa.additional_information,
+        'manual_frequency_restoration', jsonb_build_object(
+            'manual_frequency_restoration', jsonb_build_object(
+                'maximum_active_power_up', spgpa.maximum_active_power_up,
+                'maximum_active_power_down', spgpa.maximum_active_power_down,
+                'ramping_capability', spgpa.ramping_capability,
+                'ramping_description', spgpa.ramping_description
+            )
+        )
+    ))
+FROM flex.product_type AS pt
+WHERE spgpa.product_type_ids = ARRAY[pt.id]
+    AND pt.business_id = 'manual_frequency_restoration'
+    AND spgpa.application_details IS NULL
+    AND spgpa.maximum_active_power_up IS NOT NULL
+    AND spgpa.maximum_active_power_down IS NOT NULL
+    AND nullif(spgpa.ramping_capability, '') IS NOT NULL
+    AND nullif(spgpa.ramping_description, '') IS NOT NULL;
+
+UPDATE flex.service_providing_group_product_application_history AS spgpah
+SET
+    application_details = jsonb_strip_nulls(jsonb_build_object(
+        'additional_information', spgpah.additional_information,
+        'manual_frequency_restoration', jsonb_build_object(
+            'manual_frequency_restoration', jsonb_build_object(
+                'maximum_active_power_up', spgpah.maximum_active_power_up,
+                'maximum_active_power_down', spgpah.maximum_active_power_down,
+                'ramping_capability', spgpah.ramping_capability,
+                'ramping_description', spgpah.ramping_description
+            )
+        )
+    ))
+FROM flex.product_type AS pt
+WHERE spgpah.product_type_ids = ARRAY[pt.id]
+    AND pt.business_id = 'manual_frequency_restoration'
+    AND spgpah.application_details IS NULL
+    AND spgpah.maximum_active_power_up IS NOT NULL
+    AND spgpah.maximum_active_power_down IS NOT NULL
+    AND nullif(spgpah.ramping_capability, '') IS NOT NULL
+    AND nullif(spgpah.ramping_description, '') IS NOT NULL;
+
+SELECT public.enable_triggers();
+
+-- changeset flex:spgpa-backfill-application-details-report runOnChange:false endDelimiter:--
+-- what the backfill did not cover stays as it is
+DO $$
+DECLARE
+    l_not_backfilled bigint;
+BEGIN
+    SELECT count(*) INTO l_not_backfilled
+    FROM flex.service_providing_group_product_application
+    WHERE application_details IS NULL
+        AND (
+            maximum_active_power_up IS NOT NULL
+            OR maximum_active_power_down IS NOT NULL
+            OR ramping_capability IS NOT NULL
+            OR ramping_description IS NOT NULL
+            OR additional_information IS NOT NULL
+        );
+    RAISE NOTICE 'SPGPA without application details but with legacy values: %',
+        l_not_backfilled;
+END
+$$;

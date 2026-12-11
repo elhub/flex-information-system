@@ -4,6 +4,25 @@ This changelog tracks all changes that are visible in our API.
 
 <!-- markdownlint-disable MD013 -->
 
+## 2026-12-12
+
+* **Added the `product_group` field to the _Product Type_ resource.**
+  Product types that share application data are in the same group.
+* **Split the Frequency Containment product type into FCR-N and FCR-D.**
+  The `automatic_frequency_containment` product type is renamed to
+  `automatic_frequency_containment_normal` (FCR-N), and the product type
+  `automatic_frequency_containment_disturbance` (FCR-D) is added. Both are in the
+  product group `automatic_frequency_containment`. The product type
+  `manual_frequency_restoration_disruption` is renamed to
+  `manual_frequency_restoration_disturbance`. The ids of the product types do not
+  change.
+* **Added the `application_details` and `assessment_details` fields to the _Service Providing Group Product Application_ resource.**
+  They hold the product-specific details of the application and the response of the procuring system operator.
+  For now they are read-only, and are filled in for mFRR applications from the
+  deprecated fields.
+* **Deprecated the `maximum_active_power_up`, `maximum_active_power_down`, `additional_information`, `ramping_capability` and `ramping_description` fields of the _Service Providing Group Product Application_ resource.**
+  The values are moved to `application_details`.
+
 ## 2026-12-07
 
 * **Added the _Party Membership Setting_ resource.**

@@ -4514,7 +4514,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_balance_responsible_party;
@@ -4524,7 +4525,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_energy_supplier;
@@ -4534,7 +4536,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_end_user;
@@ -4544,7 +4547,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_flexibility_information_system_operator;
@@ -4554,7 +4558,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_market_operator;
@@ -4564,7 +4569,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_system_operator;
@@ -4574,7 +4580,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_service_provider;
@@ -4584,7 +4591,8 @@ GRANT SELECT (
     business_id,
     name,
     service,
-    products
+    products,
+    product_group
 ) ON TABLE
 api.product_type
 TO flex_third_party;
@@ -5373,6 +5381,8 @@ GRANT SELECT (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
+    assessment_details,
     prequalified_at,
     verified_at,
     ramping_capability,
@@ -5411,6 +5421,8 @@ GRANT SELECT (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
+    assessment_details,
     prequalified_at,
     verified_at,
     ramping_capability,
@@ -5458,6 +5470,8 @@ GRANT SELECT (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
+    assessment_details,
     prequalified_at,
     verified_at,
     ramping_capability,
@@ -5497,6 +5511,8 @@ GRANT SELECT (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
+    assessment_details,
     prequalified_at,
     verified_at,
     ramping_capability,
@@ -5522,6 +5538,8 @@ GRANT SELECT (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
+    assessment_details,
     prequalified_at,
     verified_at,
     ramping_capability,
@@ -5547,6 +5565,8 @@ GRANT SELECT (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
+    assessment_details,
     prequalified_at,
     verified_at,
     ramping_capability,

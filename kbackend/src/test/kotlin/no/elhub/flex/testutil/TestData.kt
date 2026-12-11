@@ -1182,11 +1182,16 @@ class SeedScope(private val conn: Connection) {
         }
     }
 
-    fun insertProductType(name: String = "Test product type", businessId: String = UUID.randomUUID().toString()): Long =
+    fun insertProductType(
+        name: String = "Test product type",
+        businessId: String = UUID.randomUUID().toString(),
+        productGroup: String = businessId,
+    ): Long =
         queryLong(
-            "INSERT INTO flex.product_type (business_id, name, service) VALUES (?, ?, 'test') RETURNING id",
+            "INSERT INTO flex.product_type (business_id, name, service, product_group) VALUES (?, ?, 'test', ?) RETURNING id",
             businessId,
             name,
+            productGroup,
         )
 
     /**

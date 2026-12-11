@@ -3897,6 +3897,19 @@ resources:
           en: Products
           nb: Produkter
           nn: Produkt
+      product_group:
+        description: >-
+          The group of product types that share application data, for example the Frequency Containment Normal and Disturbance product types.
+        format: text
+        type: string
+        maxLength: 64
+        readOnly: true
+        x-filter: true
+        example: "automatic_frequency_containment"
+        x-intl:
+          en: Product group
+          nb: Produktgruppe
+          nn: Produktgruppe
 
   - id: system_operator_product_type
     acronym: SOPT
@@ -4406,6 +4419,9 @@ resources:
           nb: Status
           nn: Status
       maximum_active_power_up:
+        deprecated: true
+        required: false
+        nullable: true
         description: >-
           The maximum active power applied for in regulation direction up. Stored in kilowatts.
         format: decimal
@@ -4419,6 +4435,9 @@ resources:
           nb: Maksimal aktiv effekt (opp)
           nn: Maksimal aktiv effekt (opp)
       maximum_active_power_down:
+        deprecated: true
+        required: false
+        nullable: true
         description: >-
           The maximum active power applied for in regulation direction down. Stored in kilowatts.
         format: decimal
@@ -4432,6 +4451,7 @@ resources:
           nb: Maksimal aktiv effekt (ned)
           nn: Maksimal aktiv effekt (ned)
       additional_information:
+        deprecated: true
         description: >-
           Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
         format: text
@@ -4463,6 +4483,7 @@ resources:
           nb: Verifisert
           nn: Verifisert
       ramping_capability:
+        deprecated: true
         description: >-
           Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
         format: text
@@ -4490,6 +4511,7 @@ resources:
           nb: Rampingevne
           nn: Rampingevne
       ramping_description:
+        deprecated: true
         description: >-
           Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
         format: text
@@ -4531,6 +4553,30 @@ resources:
           en: Requested at
           nb: Tidspunkt for forespørsel
           nn: Tidpunkt for forespørsel
+      application_details:
+        description: >-
+          What the service provider applies for, keyed by product group and then by product type.
+        type: object
+        oneOf:
+          - $ref: "#/components/schemas/spgpa_application_details"
+          - type: "null"
+        nullable: true
+        x-intl:
+          en: Application details
+          nb: Søknadsdetaljer
+          nn: Søknadsdetaljar
+      assessment_details:
+        description: >-
+          The response of the procuring system operator, keyed by product group and then by product type.
+        type: object
+        oneOf:
+          - $ref: "#/components/schemas/spgpa_assessment_details"
+          - type: "null"
+        nullable: true
+        x-intl:
+          en: Assessment details
+          nb: Vurderingsdetaljer
+          nn: Vurderingsdetaljar
 
   - id: service_providing_group_product_suspension
     acronym: SPGPS
