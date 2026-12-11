@@ -16,7 +16,7 @@ import {
   type SpgMemberControllableUnitRow,
   useSpgMemberControllableUnits,
 } from "../shared/useSpgMemberControllableUnits";
-import { usePermissions, useTranslate } from "ra-core";
+import { useGetIdentity, usePermissions, useTranslate } from "ra-core";
 import { useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { useTranslateField } from "../../intl/intl";
@@ -30,6 +30,7 @@ import { GridLocationStatusBadge } from "../../accounting_point/grid_location/Gr
 import { formatScaled, KILO, Scale } from "../../utils/scales";
 import { tooltips } from "../../tooltip/tooltips";
 import { eventListLink } from "../../event/eventListLink";
+import { useSpgProductApplications } from "./useSpgProductApplications";
 
 type Props = {
   spgId: number;
@@ -174,10 +175,21 @@ export const ServiceProvidingGroupShowTable = ({
   const navigate = useNavigate();
   const t = useTranslateField();
   const translate = useTranslate();
+  const { data: identity } = useGetIdentity();
+  const { data: productApplications } = useSpgProductApplications(spgId);
   const [filters, setFilters] = useState<Record<string, string>>({});
 
+  const isCSO = //PSO should see all SO in filter, whilst CSO only sees themselves
+    identity?.role === "flex_system_operator" &&
+    !!productApplications &&
+    !productApplications.some(
+      (pa) => pa.procuringSystemOperatorId === identity?.partyID,
+    );
+
+  const soFilter = isCSO ? String(identity.partyID) : filters.so;
+
   const listFilters: ListFiltersState = {
-    filters,
+    filters: soFilter ? { ...filters, so: soFilter } : filters,
     setFilter: (source, value) =>
       setFilters((prev) => {
         const next = { ...prev };
@@ -228,6 +240,7 @@ export const ServiceProvidingGroupShowTable = ({
         type: "singleselect",
         source: "so",
         label: t("accounting_point.system_operator_id"),
+        disabled: isCSO,
         options: Array.from(systemOperators, ([value, label]) => ({
           value,
           label,
@@ -256,7 +269,7 @@ export const ServiceProvidingGroupShowTable = ({
       });
     }
     return defs;
-  }, [data?.rows, canViewGridLocation, t, translate]);
+  }, [data?.rows, canViewGridLocation, t, translate, isCSO]);
 
   const filteredCUs = useMemo(() => {
     const search = filters.search?.trim().toLowerCase();
@@ -266,14 +279,14 @@ export const ServiceProvidingGroupShowTable = ({
         (!search ||
           cu.name?.toLowerCase().includes(search) ||
           cu.mpid.toLowerCase().includes(search)) &&
-        (!filters.so ||
-          String(cu.accountingPointSystemOperatorId) === filters.so) &&
+        (!soFilter ||
+          String(cu.accountingPointSystemOperatorId) === soFilter) &&
         (!filters.small || String(cu.is_small) === filters.small) &&
         (!canViewGridLocation ||
           qualities.length === 0 ||
           qualities.includes(cu.locationQuality ?? "missing")),
     );
-  }, [filters, data?.rows, canViewGridLocation]);
+  }, [filters, soFilter, data?.rows, canViewGridLocation]);
   const canManageMembers = permissions?.allow(
     "service_providing_group_membership",
     "create",

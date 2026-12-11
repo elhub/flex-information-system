@@ -56,6 +56,7 @@ type FilterBase = {
   label: string;
   tooltip?: string;
   className?: string;
+  disabled?: boolean;
 };
 
 export type ListFilterDef =
