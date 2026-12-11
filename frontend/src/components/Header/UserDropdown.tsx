@@ -125,10 +125,6 @@ const UserDropdown = () => {
             icon: IconQuestionCircle,
             href: userGuideURL,
           },
-        ]
-      : []),
-    ...(userGuideCreateUsersURL && identity?.role === "flex_organisation"
-      ? [
           {
             label: translate("text.user_dropdown_create_user_guide"),
             icon: IconQuestionCircle,
