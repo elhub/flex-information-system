@@ -287,6 +287,8 @@ service_providing_group_product_application;status;api;;;;;RU;;RU;RCU;;;;;
 service_providing_group_product_application;maximum_active_power_up;api;;;;;RU;;R;RCU;;;;;
 service_providing_group_product_application;maximum_active_power_down;api;;;;;RU;;R;RCU;;;;;
 service_providing_group_product_application;additional_information;api;;;;;RU;;R;RCU;;;;;
+service_providing_group_product_application;application_details;api;;;;;RU;;R;RCU;;;;;
+service_providing_group_product_application;assessment_details;api;;;;;RU;;RU;R;;;;;
 service_providing_group_product_application;prequalified_at;api;;;;;RU;;RU;R;;;;;
 service_providing_group_product_application;verified_at;api;;;;;RU;;RU;R;;;;;
 service_providing_group_product_application;ramping_capability;api;;;;;RU;;R;RCU;;;;;

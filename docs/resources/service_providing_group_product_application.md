@@ -38,6 +38,47 @@ The system also checks this regularly, so any missing grid prequalifications are
 
 ![Service provider product application status transitions](../diagrams/service_providing_group_product_application_status.png)
 
+## Product-specific details
+
+The details that depend on the product types are stored in two objects, keyed by
+product group (see [Product Type](./product_type.md)) and then by product type
+`business_id`:
+
+* `application_details`: what the service provider applies for. It also has the
+  `additional_information` of the application at the top level.
+* `assessment_details`: the response of the procuring system operator. It can be
+  updated at any time by the procuring system operator and the FISO.
+
+A group is present in an object if, and only if, at least one of its product
+types is applied for, and a product type section is present if, and only if, its
+product type is applied for. A details object is replaced as a whole when it is
+updated. The `maximum_active_power_up` and `maximum_active_power_down` of a
+section are both required, with `0` for a direction that is not offered. They
+must be equal for FCR-N.
+
+| Product type                                  | Group                             | Application details                                                                                                                                                                 | Assessment details                                    |
+|-----------------------------------------------|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| `automatic_frequency_containment_normal`      | `automatic_frequency_containment` | Group: `service_provider_contact_information`, `technical_contact_information`, `limited_energy_reservoir`, `variable_production_consumption`, `planned_prequalification_test_date` | `maximum_active_power_up` and `_down`, which are equal |
+| `automatic_frequency_containment_disturbance` | `automatic_frequency_containment` | Section: `maximum_active_power_up` and `maximum_active_power_down`                                                                                                                  | `maximum_active_power_up` and `_down`                 |
+| `manual_frequency_restoration`                | `manual_frequency_restoration`    | Section: `maximum_active_power_up`, `maximum_active_power_down`, `ramping_capability` and `ramping_description`                                                                     | None                                                  |
+
+The group fields are shared by the product types of the group, and are given
+once. Applications for other product types have no details.
+
+Only a single product type, or FCR-N together with FCR-D, can be applied for.
+Which product types can be combined can be extended without changing the
+structure of the details.
+
+!!! note "Deprecated fields"
+
+    The fields `maximum_active_power_up`, `maximum_active_power_down`,
+    `additional_information`, `ramping_capability` and `ramping_description` are
+    deprecated, and are replaced by `application_details`. For an application
+    with Manual Frequency Restoration as only product type they are kept in sync
+    with `application_details`, so a client can send either of them, but not
+    different values for both. They cannot be used for FCR. The rules SPGPA-VAL007
+    and SPGPA-VAL008 will be removed with the fields.
+
 ## Relevant links
 
 * [API Documentation](../api/v1/index.html#/operations/list_service_providing_group_product_application)
@@ -75,11 +116,13 @@ The system also checks this regularly, so any missing grid prequalifications are
 | SPGPA-VAL004        | If `status` is set to `prequalified`, then `prequalified_at` must already be specified in the resource or the request.           | DONE   |
 | SPGPA-VAL005        | If `status` is set to `verified`, then `verified_at` must already be specified in the resource or the request.                   | DONE   |
 | SPGPA-VAL006        | If `status` is set to `rejected`, then both `prequalified_at` and `verified_at` must be unset in the resource or by the request. | DONE   |
-| SPGPA-VAL007        | If `product_type_ids` contains Manual Frequency Restoration, then `ramping_capability` must be set                               | DONE   |
-| SPGPA-VAL008        | If `product_type_ids` contains Manual Frequency Restoration, then `ramping_description` must be set                              | DONE   |
+| SPGPA-VAL007        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration, then `ramping_capability` must be set                   | DONE   |
+| SPGPA-VAL008        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration, then `ramping_description` must be set                  | DONE   |
 | SPGPA-VAL009        | `product_type_ids` must not be empty.                                                                                            | DONE   |
 | SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                          | DONE   |
 | SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.     | DONE   |
+| SPGPA-VAL012        | `product_type_ids` must be a single product type, or an allowed combination of product types: FCR-N and FCR-D.                    | DONE   |
+| SPGPA-VAL013        | `application_details` and `assessment_details` must match `product_type_ids` and be valid, see the product-specific details.     | DONE   |
 
 ## Notifications
 
@@ -165,6 +208,8 @@ For party type abbreviations, check
 | maximum_active_power_up      |      |     |    |    | RU   | R  | RCU |    |     |
 | maximum_active_power_down    |      |     |    |    | RU   | R  | RCU |    |     |
 | additional_information       |      |     |    |    | RU   | R  | RCU |    |     |
+| application_details          |      |     |    |    | RU   | R  | RCU |    |     |
+| assessment_details           |      |     |    |    | RU   | RU | R   |    |     |
 | prequalified_at              |      |     |    |    | RU   | RU | R   |    |     |
 | verified_at                  |      |     |    |    | RU   | RU | R   |    |     |
 | ramping_capability           |      |     |    |    | RU   | R  | RCU |    |     |

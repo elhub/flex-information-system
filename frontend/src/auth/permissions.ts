@@ -8350,6 +8350,22 @@ const rawPermissions: Record<
       operation: "update",
     },
     {
+      target: "service_providing_group_product_application.application_details",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_product_application.application_details",
+      operation: "update",
+    },
+    {
+      target: "service_providing_group_product_application.assessment_details",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_product_application.assessment_details",
+      operation: "update",
+    },
+    {
       target: "service_providing_group_product_application.complete_at",
       operation: "read",
     },
@@ -13043,6 +13059,18 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "service_providing_group_product_application.application_details",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_product_application.assessment_details",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_product_application.assessment_details",
+      operation: "update",
+    },
+    {
       target: "service_providing_group_product_application.complete_at",
       operation: "read",
     },
@@ -16155,6 +16183,22 @@ const rawPermissions: Record<
       target:
         "service_providing_group_product_application.additional_information",
       operation: "update",
+    },
+    {
+      target: "service_providing_group_product_application.application_details",
+      operation: "create",
+    },
+    {
+      target: "service_providing_group_product_application.application_details",
+      operation: "read",
+    },
+    {
+      target: "service_providing_group_product_application.application_details",
+      operation: "update",
+    },
+    {
+      target: "service_providing_group_product_application.assessment_details",
+      operation: "read",
     },
     {
       target: "service_providing_group_product_application.complete_at",

@@ -16,6 +16,15 @@ This changelog tracks all changes that are visible in our API.
   `manual_frequency_restoration_disruption` is renamed to
   `manual_frequency_restoration_disturbance`. The ids of the product types do not
   change.
+* **Added the `application_details` and `assessment_details` fields to the _Service Providing Group Product Application_ resource.**
+  They hold the product-specific details of the application and the response of the procuring system operator,
+  keyed by product group and product type. Applications for FCR-N and FCR-D need them.
+  They are written with the existing `POST` and `PATCH` endpoints, and are validated by the new rules SPGPA-VAL012 and SPGPA-VAL013.
+  The service provider writes `application_details`, and the procuring system operator and the FISO write `assessment_details`.
+* **Only a single product type, or FCR-N together with FCR-D, can be applied for in a _Service Providing Group Product Application_.**
+* **Deprecated the `maximum_active_power_up`, `maximum_active_power_down`, `additional_information`, `ramping_capability` and `ramping_description` fields of the _Service Providing Group Product Application_ resource.**
+  The values are moved to `application_details`, and the two are kept in sync for applications with Manual Frequency Restoration as only product type.
+  The fields cannot be used for FCR, and `maximum_active_power_up` and `maximum_active_power_down` are no longer required.
 
 ## 2026-12-07
 

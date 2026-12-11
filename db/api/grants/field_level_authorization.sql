@@ -5400,6 +5400,8 @@ GRANT UPDATE (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
+    assessment_details,
     prequalified_at,
     verified_at,
     ramping_capability,
@@ -5435,6 +5437,7 @@ TO flex_system_operator;
 GRANT UPDATE (
     product_type_ids,
     status,
+    assessment_details,
     prequalified_at,
     verified_at,
     complete_at,
@@ -5451,6 +5454,7 @@ GRANT INSERT (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
     ramping_capability,
     ramping_description
 ) ON TABLE
@@ -5485,6 +5489,7 @@ GRANT UPDATE (
     maximum_active_power_up,
     maximum_active_power_down,
     additional_information,
+    application_details,
     ramping_capability,
     ramping_description
 ) ON TABLE
