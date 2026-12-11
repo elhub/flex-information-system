@@ -13,6 +13,7 @@ WITH (security_invoker = true) AS (
         business_id,
         name,
         service,
-        products
+        products,
+        product_group
     FROM flex.product_type
 );
