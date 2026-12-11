@@ -16,7 +16,7 @@ import {
   type SpgMemberControllableUnitRow,
   useSpgMemberControllableUnits,
 } from "../shared/useSpgMemberControllableUnits";
-import { usePermissions, useTranslate } from "ra-core";
+import { useGetIdentity, usePermissions, useTranslate } from "ra-core";
 import { useMemo, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { useTranslateField } from "../../intl/intl";
@@ -30,6 +30,7 @@ import { GridLocationStatusBadge } from "../../accounting_point/grid_location/Gr
 import { formatScaled, KILO, Scale } from "../../utils/scales";
 import { tooltips } from "../../tooltip/tooltips";
 import { eventListLink } from "../../event/eventListLink";
+import { useSpgProductApplications } from "./useSpgProductApplications";
 
 type Props = {
   spgId: number;
@@ -174,10 +175,19 @@ export const ServiceProvidingGroupShowTable = ({
   const navigate = useNavigate();
   const t = useTranslateField();
   const translate = useTranslate();
+  const { data: identity } = useGetIdentity();
+  const { data: productApplications } = useSpgProductApplications(spgId);
   const [filters, setFilters] = useState<Record<string, string>>({});
 
+  const isCSO = //PSO should see all SO in filter, whilst CSO only sees themselves
+    identity?.role === "flex_system_operator" &&
+    !!productApplications &&
+    !productApplications.some(
+      (pa) => pa.procuringSystemOperatorId === identity?.partyID,
+    );
+
   const listFilters: ListFiltersState = {
-    filters,
+    filters: isCSO ? { ...filters, so: String(identity.partyID) } : filters, // An SO should see only themselves as SO in the table, so it's set by default
     setFilter: (source, value) =>
       setFilters((prev) => {
         const next = { ...prev };
@@ -228,6 +238,7 @@ export const ServiceProvidingGroupShowTable = ({
         type: "singleselect",
         source: "so",
         label: t("accounting_point.system_operator_id"),
+        disabled: isCSO, //As an SO you should only see your own CU, so its disabled
         options: Array.from(systemOperators, ([value, label]) => ({
           value,
           label,
@@ -256,7 +267,7 @@ export const ServiceProvidingGroupShowTable = ({
       });
     }
     return defs;
-  }, [data?.rows, canViewGridLocation, t, translate]);
+  }, [data?.rows, canViewGridLocation, t, translate, isCSO]);
 
   const filteredCUs = useMemo(() => {
     const search = filters.search?.trim().toLowerCase();

@@ -10,6 +10,7 @@ import { DRAFT_STATUS } from "../product_application/spgpaStatus";
 export type SpgProductApplicationRow = {
   id: number;
   procuringSystemOperatorName: string;
+  procuringSystemOperatorId?: number;
   productTypeIds: number[];
   maximumActivePowerUp: number;
   maximumActivePowerDown: number;
@@ -45,6 +46,7 @@ const fetchSpgProductApplications = async (
     procuringSystemOperatorName:
       partyMap[a.procuring_system_operator_id] ??
       String(a.procuring_system_operator_id),
+    procuringSystemOperatorId: a.procuring_system_operator_id,
     productTypeIds: a.product_type_ids,
     maximumActivePowerUp: a.maximum_active_power_up,
     maximumActivePowerDown: a.maximum_active_power_down,

@@ -151,6 +151,7 @@ const SingleSelectFilter = ({
       onChange={onInputChange}
       selectedOptions={selectedOptions}
       onToggleSelected={toggle}
+      disabled={def.disabled}
     />
   );
 };
