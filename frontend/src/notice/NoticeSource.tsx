@@ -164,7 +164,7 @@ const NoticeSourceText = ({
       const response = await config.list({
         query: { id: `eq.${id}`, ...(config.embed && { embed: config.embed }) },
       });
-      return throwOnError(response)[0];
+      return throwOnError(response)[0] ?? null;
     },
   });
 
