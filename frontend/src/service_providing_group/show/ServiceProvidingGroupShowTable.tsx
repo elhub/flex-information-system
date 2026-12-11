@@ -186,8 +186,10 @@ export const ServiceProvidingGroupShowTable = ({
       (pa) => pa.procuringSystemOperatorId === identity?.partyID,
     );
 
+  const soFilter = isCSO ? String(identity.partyID) : filters.so;
+
   const listFilters: ListFiltersState = {
-    filters: isCSO ? { ...filters, so: String(identity.partyID) } : filters, // An SO should see only themselves as SO in the table, so it's set by default
+    filters: soFilter ? { ...filters, so: soFilter } : filters,
     setFilter: (source, value) =>
       setFilters((prev) => {
         const next = { ...prev };
@@ -238,7 +240,7 @@ export const ServiceProvidingGroupShowTable = ({
         type: "singleselect",
         source: "so",
         label: t("accounting_point.system_operator_id"),
-        disabled: isCSO, //As an SO you should only see your own CU, so its disabled
+        disabled: isCSO,
         options: Array.from(systemOperators, ([value, label]) => ({
           value,
           label,
@@ -277,14 +279,14 @@ export const ServiceProvidingGroupShowTable = ({
         (!search ||
           cu.name?.toLowerCase().includes(search) ||
           cu.mpid.toLowerCase().includes(search)) &&
-        (!filters.so ||
-          String(cu.accountingPointSystemOperatorId) === filters.so) &&
+        (!soFilter ||
+          String(cu.accountingPointSystemOperatorId) === soFilter) &&
         (!filters.small || String(cu.is_small) === filters.small) &&
         (!canViewGridLocation ||
           qualities.length === 0 ||
           qualities.includes(cu.locationQuality ?? "missing")),
     );
-  }, [filters, data?.rows, canViewGridLocation]);
+  }, [filters, soFilter, data?.rows, canViewGridLocation]);
   const canManageMembers = permissions?.allow(
     "service_providing_group_membership",
     "create",
