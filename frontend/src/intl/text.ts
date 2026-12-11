@@ -29,6 +29,7 @@ export type TextKey =
   | "notification.source.service_providing_group_membership"
   | "notification.source.technical_resource"
   | "notification.source.controllable_unit"
+  | "notification.source.entity"
   | "notification.source.controllable_unit_suspension"
   | "notification.source.notice"
   | "notification.source.party"
@@ -393,6 +394,7 @@ export type TextKey =
   | "notice_details"
   | "notice_description"
   | "notice_action"
+  | "notice_resource"
   | "notice_party_incompatible_intro"
   | "notice_party_incompatible_empty"
   | "notice_party_incompatible_also"
@@ -589,6 +591,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     "notification.recipient": "Recipient",
     "notification.source.accounting_point": "Accounting point",
     "notification.source.controllable_unit": "Controllable unit",
+    "notification.source.entity": "Entity",
     "notification.source.controllable_unit_suspension":
       "Controllable unit suspension",
     "notification.source.accounting_point_grid_location":
@@ -951,6 +954,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     notice_details: "Notice details",
     notice_description: "Description",
     notice_action: "Action",
+    notice_resource: "Resource",
     notice_party_incompatible_intro:
       "Person %{entity} can act as the following parties in the system:",
     notice_party_incompatible_empty: "No parties",
@@ -1151,6 +1155,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     "notification.recipient": "Mottaker",
     "notification.source.accounting_point": "Målepunkt",
     "notification.source.controllable_unit": "Kontrollerbar enhet",
+    "notification.source.entity": "Entitet",
     "notification.source.controllable_unit_suspension":
       "Suspensjon av kontrollerbar enhet",
     "notification.source.accounting_point_grid_location":
@@ -1521,6 +1526,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     notice_details: "Merknadsdetaljer",
     notice_description: "Beskrivelse",
     notice_action: "Handling",
+    notice_resource: "Ressurs",
     notice_party_incompatible_intro:
       "Personen %{entity} kan opptre som følgende aktører i systemet:",
     notice_party_incompatible_empty: "Ingen parter",

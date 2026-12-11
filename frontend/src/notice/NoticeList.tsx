@@ -11,6 +11,7 @@ import {
 import { BodyText } from "../components/ui";
 import { noticeStatusVariantMap } from "./noticeStatus";
 import noticeTypes from "./noticeTypes";
+import { NoticeSource } from "./NoticeSource";
 import { zNotice } from "../generated-client/zod.gen";
 import { getFields } from "../zod";
 import { useGetIdentity, useListContext, useRecordContext } from "react-admin";
@@ -96,6 +97,7 @@ export const NoticeList = () => {
           <TextField source="name" />
         </ReferenceField>
         <NoticeType label="field.notice.type" />
+        <NoticeSource label="text.notice_resource" />
         <StatusBadgeField
           source={noticeFields.status.source}
           enumKey="notice.status"
