@@ -1,7 +1,7 @@
 --liquibase formatted sql
 -- Manually managed file
 
--- changeset flex:energy-supplier-balance-responsibility-create runOnChange:false endDelimiter:--
+-- changeset flex:energy-supplier-balance-responsibility-create runOnChange:true endDelimiter:--
 -- internal
 -- This table stores the balance responsible party chosen by each energy
 -- supplier in the different metering grid areas, in both possible directions.
@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS energy_supplier_balance_responsibility (
         energy_direction WITH =,
         valid_time_range WITH &&
     ) WHERE (valid_time_range IS NOT null)
+    DEFERRABLE INITIALLY IMMEDIATE
 );
 
 -- changeset flex:energy-supplier-balance-responsibility-timeline-midnight-aligned runOnChange:true endDelimiter:--
