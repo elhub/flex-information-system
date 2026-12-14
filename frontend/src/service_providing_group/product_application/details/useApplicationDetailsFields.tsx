@@ -16,7 +16,12 @@ const multiline = (value: string) => (
   <span className="whitespace-pre-wrap">{value}</span>
 );
 
-/** The application details as label and value pairs, product group by product group. */
+/**
+ * The application details as label and value pairs.
+ *
+ * The labels do not name the product group, since an application has only one product group for now.
+ * TODO: decide how to show applications with several product groups.
+ */
 export const useApplicationDetailsFields = (
   details: SpgpaApplicationDetails | null | undefined,
   powerScale: Scale = IDENTITY,
@@ -27,7 +32,6 @@ export const useApplicationDetailsFields = (
   if (!details) return [];
 
   const text = (key: string) => translate(`text.spgpa_details.${key}`);
-  const group = (key: string) => text(`group.${key}`);
   const yesNo = (value: boolean) => translate(value ? "text.yes" : "text.no");
   const power = (
     label: string,
@@ -44,26 +48,25 @@ export const useApplicationDetailsFields = (
 
   const fcr = details[FCR_GROUP];
   if (fcr) {
-    const prefix = group(FCR_GROUP);
     fields.push(
       {
-        label: `${prefix}: ${text("service_provider_contact_information")}`,
+        label: text("service_provider_contact_information"),
         value: fcr.service_provider_contact_information,
       },
       {
-        label: `${prefix}: ${text("technical_contact_information")}`,
+        label: text("technical_contact_information"),
         value: fcr.technical_contact_information,
       },
       {
-        label: `${prefix}: ${text("limited_energy_reservoir")}`,
+        label: text("limited_energy_reservoir"),
         value: yesNo(fcr.limited_energy_reservoir),
       },
       {
-        label: `${prefix}: ${text("variable_production_consumption")}`,
+        label: text("variable_production_consumption"),
         value: yesNo(fcr.variable_production_consumption),
       },
       {
-        label: `${prefix}: ${text("planned_prequalification_test_date")}`,
+        label: text("planned_prequalification_test_date"),
         value: fcr.planned_prequalification_test_date,
       },
     );
@@ -86,24 +89,23 @@ export const useApplicationDetailsFields = (
 
   const mfrr = details[MFRR_GROUP]?.[MFRR];
   if (mfrr) {
-    const prefix = group(MFRR_GROUP);
     fields.push(
       power(
-        `${prefix}: ${translate(`${FIELD}.maximum_active_power_up`)}`,
+        translate(`${FIELD}.maximum_active_power_up`),
         mfrr.maximum_active_power_up,
       ),
       power(
-        `${prefix}: ${translate(`${FIELD}.maximum_active_power_down`)}`,
+        translate(`${FIELD}.maximum_active_power_down`),
         mfrr.maximum_active_power_down,
       ),
       {
-        label: `${prefix}: ${translate(`${FIELD}.ramping_capability`)}`,
+        label: translate(`${FIELD}.ramping_capability`),
         value: translateEnum(
           `service_providing_group_product_application.ramping_capability.${mfrr.ramping_capability}`,
         ),
       },
       {
-        label: `${prefix}: ${translate(`${FIELD}.ramping_description`)}`,
+        label: translate(`${FIELD}.ramping_description`),
         value: multiline(mfrr.ramping_description),
       },
     );
