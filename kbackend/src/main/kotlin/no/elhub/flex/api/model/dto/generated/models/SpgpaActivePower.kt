@@ -6,8 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Maximum active power in both regulation directions, in kilowatts. Both directions are required,
- * use 0 for a direction that is not offered.
+ * Maximum active power in both regulation directions, in kilowatts.
  */
 @Serializable
 public data class SpgpaActivePower(

@@ -625,9 +625,7 @@ components:
           event.data.controllable_unit.lookup: "#/components/schemas/event_data_controllable_unit_lookup"
     spgpa_active_power:
       type: object
-      description: >-
-        Maximum active power in both regulation directions, in kilowatts. Both directions are required,
-        use 0 for a direction that is not offered.
+      description: Maximum active power in both regulation directions, in kilowatts.
       additionalProperties: false
       required:
         - maximum_active_power_up
@@ -676,8 +674,14 @@ components:
           type: string
           format: date
         automatic_frequency_containment_normal:
+          description: >-
+            Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are
+            required, and must be equal.
           $ref: "#/components/schemas/spgpa_active_power"
         automatic_frequency_containment_disturbance:
+          description: >-
+            Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions
+            are required, use 0 for a direction that is not offered.
           $ref: "#/components/schemas/spgpa_active_power"
     spgpa_application_details_mfrr_section:
       type: object
@@ -735,8 +739,14 @@ components:
       additionalProperties: false
       properties:
         automatic_frequency_containment_normal:
+          description: >-
+            Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are
+            required, and must be equal.
           $ref: "#/components/schemas/spgpa_active_power"
         automatic_frequency_containment_disturbance:
+          description: >-
+            Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions
+            are required, use 0 for a direction that is not offered.
           $ref: "#/components/schemas/spgpa_active_power"
     spgpa_assessment_details:
       type: object

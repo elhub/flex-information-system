@@ -503,7 +503,7 @@ export type EventData =
     } & EventDataControllableUnitLookup);
 
 /**
- * Maximum active power in both regulation directions, in kilowatts. Both directions are required, use 0 for a direction that is not offered.
+ * Maximum active power in both regulation directions, in kilowatts.
  */
 export type SpgpaActivePower = {
   /**
@@ -525,7 +525,13 @@ export type SpgpaApplicationDetailsFcr = {
   limited_energy_reservoir: boolean;
   variable_production_consumption: boolean;
   planned_prequalification_test_date: string;
+  /**
+   * Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are required, and must be equal.
+   */
   automatic_frequency_containment_normal?: SpgpaActivePower;
+  /**
+   * Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions are required, use 0 for a direction that is not offered.
+   */
   automatic_frequency_containment_disturbance?: SpgpaActivePower;
 };
 
@@ -565,7 +571,13 @@ export type SpgpaApplicationDetails = {
  * Assessment of the group Automatic Frequency Containment by the procuring system operator.
  */
 export type SpgpaAssessmentDetailsFcr = {
+  /**
+   * Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are required, and must be equal.
+   */
   automatic_frequency_containment_normal?: SpgpaActivePower;
+  /**
+   * Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions are required, use 0 for a direction that is not offered.
+   */
   automatic_frequency_containment_disturbance?: SpgpaActivePower;
 };
 

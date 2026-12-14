@@ -23,14 +23,12 @@ public data class SpgpaApplicationDetailsFcr(
   @SerialName("planned_prequalification_test_date")
   public val plannedPrequalificationTestDate: LocalDate,
   /**
-   * Maximum active power in both regulation directions, in kilowatts. Both directions are required,
-   * use 0 for a direction that is not offered.
+   * Maximum active power in both regulation directions, in kilowatts.
    */
   @SerialName("automatic_frequency_containment_normal")
   public val automaticFrequencyContainmentNormal: SpgpaActivePower? = null,
   /**
-   * Maximum active power in both regulation directions, in kilowatts. Both directions are required,
-   * use 0 for a direction that is not offered.
+   * Maximum active power in both regulation directions, in kilowatts.
    */
   @SerialName("automatic_frequency_containment_disturbance")
   public val automaticFrequencyContainmentDisturbance: SpgpaActivePower? = null,
