@@ -74,10 +74,13 @@ structure of the details.
     The fields `maximum_active_power_up`, `maximum_active_power_down`,
     `additional_information`, `ramping_capability` and `ramping_description` are
     deprecated, and are replaced by `application_details`. For an application
-    with Manual Frequency Restoration as only product type they are kept in sync
-    with `application_details`, so a client can send either of them, but not
-    different values for both. They cannot be used for FCR. The rules SPGPA-VAL007
-    and SPGPA-VAL008 will be removed with the fields.
+    with Manual Frequency Restoration as only product type, a client can still
+    send them instead of `application_details`: they are then stored as before,
+    and `application_details` is filled in from them. An application sent with
+    `application_details` has these fields empty, and a request cannot use both.
+    They cannot be used for FCR. The rules SPGPA-VAL007 and SPGPA-VAL008 only
+    apply to applications without `application_details`, and will be removed
+    with the fields.
 
 ## Relevant links
 
@@ -116,8 +119,8 @@ structure of the details.
 | SPGPA-VAL004        | If `status` is set to `prequalified`, then `prequalified_at` must already be specified in the resource or the request.           | DONE   |
 | SPGPA-VAL005        | If `status` is set to `verified`, then `verified_at` must already be specified in the resource or the request.                   | DONE   |
 | SPGPA-VAL006        | If `status` is set to `rejected`, then both `prequalified_at` and `verified_at` must be unset in the resource or by the request. | DONE   |
-| SPGPA-VAL007        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration, then `ramping_capability` must be set                   | DONE   |
-| SPGPA-VAL008        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration, then `ramping_description` must be set                  | DONE   |
+| SPGPA-VAL007        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration and there are no `application_details`, then `ramping_capability` must be set | DONE   |
+| SPGPA-VAL008        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration and there are no `application_details`, then `ramping_description` must be set | DONE   |
 | SPGPA-VAL009        | `product_type_ids` must not be empty.                                                                                            | DONE   |
 | SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                          | DONE   |
 | SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.     | DONE   |

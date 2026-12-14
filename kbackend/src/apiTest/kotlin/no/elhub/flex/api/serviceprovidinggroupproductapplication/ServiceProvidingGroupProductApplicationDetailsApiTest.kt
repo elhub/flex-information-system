@@ -170,7 +170,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_NORMAL)) }
 
-                val response = api.post(PATH, sp.token(), create(seeded, "application_details" to fcrDetails(), "maximum_active_power_up" to JsonPrimitive(1)))
+                val response = api.post(PATH, sp.token(), create(seeded, *mfrrLegacy))
 
                 response.status shouldBe HttpStatusCode.BadRequest
                 response.body<ErrorMessage>().message shouldContain "cannot be used for FCR"
@@ -211,7 +211,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
         }
 
         context("an mFRR application") {
-            test("sent with the deprecated fields gets its application details") {
+            test("sent in the old format keeps the deprecated fields and gets application details") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
@@ -220,13 +220,14 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
 
                 response.status shouldBe HttpStatusCode.Created
                 val application = response.body<ServiceProvidingGroupProductApplicationResponse>()
+                application.maximumActivePowerUp shouldBe BigDecimal("150.500")
+                application.rampingDescription shouldBe "One by one"
                 val section = application.applicationDetails!!.manualFrequencyRestoration!!.manualFrequencyRestoration!!
                 section.maximumActivePowerUp shouldBe BigDecimal("150.5")
-                section.rampingDescription shouldBe "One by one"
                 application.applicationDetails!!.additionalInformation shouldBe "Weekdays only"
             }
 
-            test("sent with application details gets the deprecated fields") {
+            test("sent in the new format is stored in the application details only") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
@@ -235,34 +236,43 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
 
                 response.status shouldBe HttpStatusCode.Created
                 val application = response.body<ServiceProvidingGroupProductApplicationResponse>()
-                application.maximumActivePowerUp shouldBe BigDecimal("150.500")
-                application.rampingCapability?.value shouldBe "partial"
-                application.additionalInformation shouldBe "Weekdays only"
+                application.applicationDetails!!.manualFrequencyRestoration!!.manualFrequencyRestoration!!.rampingCapability.value shouldBe "partial"
+                application.maximumActivePowerUp shouldBe null
+                application.rampingCapability shouldBe null
+                application.additionalInformation shouldBe null
             }
 
-            test("cannot be sent with deprecated fields that differ from the application details") {
+            test("cannot be sent in both formats") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
 
-                val response = api.post(PATH, sp.token(), create(seeded, "application_details" to mfrrDetails, "maximum_active_power_up" to JsonPrimitive(1)))
+                val response = api.post(PATH, sp.token(), create(seeded, "application_details" to mfrrDetails, *mfrrLegacy))
 
                 response.status shouldBe HttpStatusCode.BadRequest
-                response.body<ErrorMessage>().message shouldContain "differ from application_details"
+                response.body<ErrorMessage>().message shouldContain "cannot be used together with application_details"
             }
 
-            test("is updated in the application details when the deprecated fields are updated") {
+            test("updated in the old format keeps its details complete, and updated in the new format clears the deprecated fields") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
-                val id = api.post(PATH, sp.token(), create(seeded, "application_details" to mfrrDetails)).body<ServiceProvidingGroupProductApplicationResponse>().id
+                val id = api.post(PATH, sp.token(), create(seeded, *mfrrLegacy)).body<ServiceProvidingGroupProductApplicationResponse>().id
 
-                val response = api.patch("$PATH/$id", sp.token(), buildJsonObject { put("maximum_active_power_up", 200) })
+                val old = api.patch("$PATH/$id", sp.token(), buildJsonObject { put("maximum_active_power_up", 200) })
 
-                response.status shouldBe HttpStatusCode.OK
-                val application = response.body<ServiceProvidingGroupProductApplicationResponse>()
-                application.applicationDetails!!.manualFrequencyRestoration!!.manualFrequencyRestoration!!.maximumActivePowerUp shouldBe BigDecimal("200")
-                application.applicationDetails!!.manualFrequencyRestoration!!.manualFrequencyRestoration!!.rampingDescription shouldBe "One by one"
+                old.status shouldBe HttpStatusCode.OK
+                val section = old.body<ServiceProvidingGroupProductApplicationResponse>().applicationDetails!!.manualFrequencyRestoration!!.manualFrequencyRestoration!!
+                section.maximumActivePowerUp shouldBe BigDecimal("200")
+                section.rampingDescription shouldBe "One by one"
+
+                val new = api.patch("$PATH/$id", sp.token(), buildJsonObject { put("application_details", mfrrDetails) })
+
+                new.status shouldBe HttpStatusCode.OK
+                val application = new.body<ServiceProvidingGroupProductApplicationResponse>()
+                application.maximumActivePowerUp shouldBe null
+                application.rampingDescription shouldBe null
+                application.applicationDetails!!.manualFrequencyRestoration!!.manualFrequencyRestoration!!.maximumActivePowerUp shouldBe BigDecimal("150.5")
             }
         }
 
