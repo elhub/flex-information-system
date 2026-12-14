@@ -322,7 +322,7 @@ export const zEventData = z.discriminatedUnion("kind", [
 ]);
 
 /**
- * Maximum active power in both regulation directions, in kilowatts. Both directions are required, use 0 for a direction that is not offered.
+ * Maximum active power in both regulation directions, in kilowatts.
  */
 export const zSpgpaActivePower = z.object({
   maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
