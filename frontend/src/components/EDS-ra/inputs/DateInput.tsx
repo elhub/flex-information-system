@@ -24,6 +24,8 @@ export const DateInput = ({
   disabled,
   description,
   descriptionOverride,
+  overrideLabel,
+  permissionSource,
   outputFormat = "date",
   clearable,
   ...rest
@@ -55,6 +57,8 @@ export const DateInput = ({
       error={fieldState.error?.message}
       description={description}
       descriptionOverride={descriptionOverride}
+      overrideLabel={overrideLabel}
+      permissionSource={permissionSource}
     >
       <FlexDiv style={{ gap: "var(--eds-size-2)", alignItems: "center" }}>
         <Datepicker

@@ -20,6 +20,8 @@ export const TextAreaInput = ({
   disabled,
   description,
   descriptionOverride,
+  overrideLabel,
+  permissionSource,
   warning,
   infoElement,
   ...rest
@@ -41,6 +43,8 @@ export const TextAreaInput = ({
       error={fieldState.error?.message}
       description={description}
       descriptionOverride={descriptionOverride}
+      overrideLabel={overrideLabel}
+      permissionSource={permissionSource}
       warning={warning}
       infoElement={infoElement}
     >

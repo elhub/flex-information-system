@@ -8,6 +8,7 @@ import { useGetAllProductTypes } from "../../../product_type/components";
 import { useTranslateEnum } from "../../../intl/intl";
 import { useParty } from "../../../hooks/party";
 import { toDateTimeString } from "../../../util";
+import { useApplicationDetailsFields } from "../details/useApplicationDetailsFields";
 
 type Props = {
   spgpa: ServiceProvidingGroupProductApplication | undefined;
@@ -33,7 +34,15 @@ export const useSpgpaShowSummary = ({
     .map((pt) => pt.name)
     .join(", ");
 
+  const detailsFields = useApplicationDetailsFields(
+    spgpa?.application_details,
+    powerScale,
+  );
+
   if (!spgpa) return [];
+
+  // applications without details only have the deprecated fields
+  const hasDetails = !!spgpa.application_details;
 
   return [
     {
@@ -54,7 +63,9 @@ export const useSpgpaShowSummary = ({
       labelKey: "service_providing_group.bidding_zone",
       value: spg?.bidding_zone,
     },
+    ...detailsFields,
     {
+      shouldShow: !hasDetails,
       labelKey:
         "service_providing_group_product_application.maximum_active_power_up",
       value: spgpa.maximum_active_power_up,
@@ -63,6 +74,7 @@ export const useSpgpaShowSummary = ({
       displayScale: powerScale,
     },
     {
+      shouldShow: !hasDetails,
       labelKey:
         "service_providing_group_product_application.maximum_active_power_down",
       value: spgpa.maximum_active_power_down,
@@ -71,7 +83,7 @@ export const useSpgpaShowSummary = ({
       displayScale: powerScale,
     },
     {
-      shouldShow: !!spgpa.ramping_capability,
+      shouldShow: !hasDetails && !!spgpa.ramping_capability,
       labelKey:
         "service_providing_group_product_application.ramping_capability",
       value:
@@ -81,7 +93,7 @@ export const useSpgpaShowSummary = ({
         ),
     },
     {
-      shouldShow: !!spgpa.ramping_description,
+      shouldShow: !hasDetails && !!spgpa.ramping_description,
       labelKey:
         "service_providing_group_product_application.ramping_description",
       value: (
@@ -89,7 +101,7 @@ export const useSpgpaShowSummary = ({
       ),
     },
     {
-      shouldShow: !!spgpa.additional_information,
+      shouldShow: !hasDetails && !!spgpa.additional_information,
       labelKey:
         "service_providing_group_product_application.additional_information",
       value: (
