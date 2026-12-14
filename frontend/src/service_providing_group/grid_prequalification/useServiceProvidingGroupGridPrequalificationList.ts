@@ -1,4 +1,6 @@
+import { useGetIdentity } from "ra-core";
 import { listServiceProvidingGroupGridPrequalification } from "../../generated-client";
+import type { FlexIdentity } from "../../auth";
 import type { ServiceProvidingGroupGridPrequalification } from "../../generated-client";
 import { getCountAndData } from "../../util";
 import type { ListFilters } from "../../components/list/types";
@@ -15,9 +17,21 @@ type Query = NonNullable<
 export const buildEmbed = (filters: ListFilters) =>
   `service_providing_group${filters[SPG_NAME_FILTER_SOURCE] ? "!" : ""},impacted_system_operator`;
 
-export const useServiceProvidingGroupGridPrequalificationList = () =>
-  useResourceList<ServiceProvidingGroupGridPrequalification>({
+export const IMPACTED_SO_FILTER_SOURCE = "impacted_system_operator_id@in";
+
+// A system operator starts out seeing the prequalifications that impact them.
+export const buildDefaultFilters = (identity?: FlexIdentity): ListFilters =>
+  identity?.role === "flex_system_operator"
+    ? { [IMPACTED_SO_FILTER_SOURCE]: String(identity.partyID) }
+    : {};
+
+export const useServiceProvidingGroupGridPrequalificationList = () => {
+  const { data: identity, isPending: isIdentityPending } = useGetIdentity();
+
+  return useResourceList<ServiceProvidingGroupGridPrequalification>({
     queryKey: "service_providing_group_grid_prequalification",
+    defaultFilters: buildDefaultFilters(identity as FlexIdentity | undefined),
+    enabled: !isIdentityPending,
     fetchPage: (query, filters) =>
       listServiceProvidingGroupGridPrequalification({
         query: {
@@ -29,3 +43,4 @@ export const useServiceProvidingGroupGridPrequalificationList = () =>
         headers: { Prefer: "count=exact" },
       }).then(getCountAndData),
   });
+};

@@ -12,10 +12,19 @@ type Options<T> = {
     query: Record<string, string>,
     filters: ListFilters,
   ) => Promise<ListPage<T>>;
+  defaultFilters?: ListFilters;
+  // Set to false while the default filters are not known yet.
+  enabled?: boolean;
 };
 
-export const useResourceList = <T>({ queryKey, fetchPage }: Options<T>) => {
+export const useResourceList = <T>({
+  queryKey,
+  fetchPage,
+  defaultFilters,
+  enabled = true,
+}: Options<T>) => {
   const state = useListState({
+    defaultFilters,
     defaultSort: { field: "id", order: "desc" },
   });
   const { filters, sort, page, perPage } = state;
@@ -25,13 +34,14 @@ export const useResourceList = <T>({ queryKey, fetchPage }: Options<T>) => {
     queryFn: () =>
       fetchPage(buildListQuery({ filters, sort, page, perPage }), filters),
     placeholderData: keepPreviousData,
+    enabled,
   });
 
   const list: ListInterface<T> = {
     ...state,
     rows: query.data?.data ?? [],
     total: query.data?.count ?? 0,
-    isLoading: query.isLoading,
+    isLoading: !enabled || query.isLoading,
     isError: query.isError,
   };
 

@@ -11,6 +11,7 @@ import { toDateTimeString } from "../../util";
 import type { ServiceProvidingGroupGridPrequalification } from "../../generated-client";
 import { spgpqStatusVariantMap } from "./spgpqStatus";
 import {
+  IMPACTED_SO_FILTER_SOURCE,
   SPG_NAME_FILTER_SOURCE,
   useServiceProvidingGroupGridPrequalificationList,
 } from "./useServiceProvidingGroupGridPrequalificationList";
@@ -39,7 +40,7 @@ export const ServiceProvidingGroupGridPrequalificationList = () => {
     },
     {
       type: "multiselect",
-      source: "impacted_system_operator_id@in",
+      source: IMPACTED_SO_FILTER_SOURCE,
       className: "min-w-64",
       label: translate(
         "field.service_providing_group_grid_prequalification.impacted_system_operator_id",
