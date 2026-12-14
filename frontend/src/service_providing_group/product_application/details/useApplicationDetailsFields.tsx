@@ -5,6 +5,7 @@ import { useTranslateEnum } from "../../../intl/intl";
 import { IDENTITY, KILO, Scale } from "../../../utils/scales";
 import {
   FCR_GROUP,
+  FCR_NORMAL,
   FCR_SECTIONS,
   MFRR,
   MFRR_GROUP,
@@ -74,6 +75,15 @@ export const useApplicationDetailsFields = (
       const values = fcr[section];
       if (!values) continue;
       const sectionLabel = text(`section.${section}`);
+      if (section === FCR_NORMAL) {
+        fields.push(
+          power(
+            `${sectionLabel}: ${text("maximum_active_power_up_and_down")}`,
+            values.maximum_active_power_up,
+          ),
+        );
+        continue;
+      }
       fields.push(
         power(
           `${sectionLabel}: ${translate(`${FIELD}.maximum_active_power_up`)}`,
