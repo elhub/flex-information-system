@@ -92,17 +92,14 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
   const resolver = useMemo(
     () =>
       unTypedZodResolver(schema, {
-        refine: spgpaFormRefine(productTypes, canWriteDetails, {
+        refine: spgpaFormRefine(productTypes, {
           combinationNotAllowed: translate(
             "text.spgpa_details.combination_not_allowed",
-          ),
-          fcrNormalEqualPower: translate(
-            "text.spgpa_details.fcr_normal_equal_power",
           ),
         }),
         transform: spgpaFormTransform(productTypes),
       }),
-    [schema, productTypes, canWriteDetails, translate],
+    [schema, productTypes, translate],
   );
 
   // the details of a draft may be incomplete, and are checked by the form
