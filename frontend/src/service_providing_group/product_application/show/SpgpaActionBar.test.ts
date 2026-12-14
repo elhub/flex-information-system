@@ -25,7 +25,7 @@ describe("getActionsForStatus", () => {
     expect(actions[0].label).toBe("text.spgpa_resend_label");
     expect(actions[0].payload).toEqual({ status: "requested" });
     expect(actions[0].requiresComment).toBeFalsy();
-    expect(actions[0].requiresCompleteAt).toBe(false);
+    expect(actions[0].requiresCompleteAt).toBeFalsy();
   });
 
   it.each([

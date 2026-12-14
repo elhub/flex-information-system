@@ -30,7 +30,8 @@ type ActionConfig = {
   variant: "primary" | "secondary";
   className?: string;
   // whether the SO/FISO must input `complete_at` to confirm this action (cf SPGPA-VAL011)
-  requiresCompleteAt: boolean;
+  requiresCompleteAt?: boolean;
+  requiresExpiryDate?: boolean;
   // whether the SO/FISO must add a comment (visible to all involved parties)
   requiresComment?: boolean;
   commentPlaceholder?: string;
@@ -44,7 +45,6 @@ const getRejectAction = (
   confirmTitle: translate("text.spgpa_reject_title"),
   confirmContent: translate("text.spgpa_reject_description"),
   variant: "secondary",
-  requiresCompleteAt: false,
   requiresComment: true,
   commentPlaceholder: translate("text.spgpa_reject_placeholder"),
 });
@@ -57,7 +57,6 @@ const getResendAction = (
   confirmTitle: translate("text.spgpa_resend_title"),
   confirmContent: translate("text.spgpa_resend_description"),
   variant: "primary",
-  requiresCompleteAt: false,
 });
 
 const getSystemOperatorActions = (
@@ -90,7 +89,7 @@ const getSystemOperatorActions = (
           confirmTitle: "Mark as prequalified",
           confirmContent: "This will mark the application as prequalified.",
           variant: "primary",
-          requiresCompleteAt: false,
+          requiresExpiryDate: true,
         },
         rejectAction,
       ];
