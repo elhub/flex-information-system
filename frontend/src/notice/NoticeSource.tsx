@@ -1,6 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useRecordContext, useTranslate } from "react-admin";
-import { BodyText } from "../components/ui";
+import { useQueries } from "@tanstack/react-query";
+import { useTranslate } from "react-admin";
 import {
   ControllableUnit,
   ServiceProvidingGroupMembership,
@@ -145,48 +144,62 @@ export const parseNoticeSource = (
   return { resource, id };
 };
 
-const NoticeSourceText = ({
-  resource,
-  id,
-}: {
-  resource: string;
-  id: number;
-}) => {
-  const translate = useTranslate();
-  const config = sourceConfig[resource];
-  const { data, isPending } = useQuery({
-    queryKey: ["notice-source", resource, id],
-    enabled: !!config,
-    // The record is only used for a nicer display name, so a failed lookup
-    // (e.g. no access to the resource) is not retried.
-    retry: false,
-    queryFn: async () => {
-      const response = await config.list({
-        query: { id: `eq.${id}`, ...(config.embed && { embed: config.embed }) },
-      });
-      return throwOnError(response)[0] ?? null;
-    },
-  });
-
-  if (!config) return <>{`${resource} ${id}`}</>;
-  if (isPending) return null;
-
-  const label = translate(`text.notification.source.${resource}`);
-  const name = data && config.getName?.(data);
-  if (name) return <>{name}</>;
-
-  const relatedName = data && config.getRelatedName?.(data);
-  return <>{[relatedName, `${label} ${id}`].filter(Boolean).join(" - ")}</>;
+// Source ids to fetch, grouped by resource, so each resource is fetched once.
+const groupSourceIds = (notices: { source?: string }[]) => {
+  const groups = new Map<string, Set<number>>();
+  for (const notice of notices) {
+    const parsed = parseNoticeSource(notice.source);
+    if (!parsed || !sourceConfig[parsed.resource]) continue;
+    const ids = groups.get(parsed.resource) ?? new Set<number>();
+    groups.set(parsed.resource, ids.add(parsed.id));
+  }
+  return [...groups].map(([resource, ids]) => ({
+    resource,
+    ids: [...ids].sort((a, b) => a - b),
+  }));
 };
 
-export const NoticeSource = ({ label: _label }: { label?: string }) => {
-  const record = useRecordContext()!;
-  const parsed = parseNoticeSource(record.source);
-  return (
-    <BodyText size={"small"}>
-      {parsed ? (
-        <NoticeSourceText resource={parsed.resource} id={parsed.id} />
-      ) : null}
-    </BodyText>
-  );
+// Fetches the sources of all given notices at once, and returns a function
+// giving the display text of a notice source (null while it is loading).
+export const useNoticeSourceText = (notices: { source?: string }[]) => {
+  const translate = useTranslate();
+  const groups = groupSourceIds(notices);
+
+  const results = useQueries({
+    queries: groups.map(({ resource, ids }) => ({
+      queryKey: ["notice-source", resource, ids],
+      // The records are only used for nicer display names, so a failed lookup
+      // (e.g. no access to the resource) is not retried.
+      retry: false,
+      queryFn: async () => {
+        const config = sourceConfig[resource];
+        const response = await config.list({
+          query: {
+            id: `in.(${ids.join(",")})`,
+            ...(config.embed && { embed: config.embed }),
+          },
+        });
+        return throwOnError(response);
+      },
+    })),
+  });
+
+  return (source?: string) => {
+    const parsed = parseNoticeSource(source);
+    if (!parsed) return null;
+    const { resource, id } = parsed;
+    const config = sourceConfig[resource];
+    if (!config) return `${resource} ${id}`;
+
+    const result = results[groups.findIndex((g) => g.resource === resource)];
+    if (result.isPending) return null;
+
+    const record = result.data?.find((r) => r.id === id);
+    const name = record && config.getName?.(record);
+    if (name) return name;
+
+    const relatedName = record && config.getRelatedName?.(record);
+    const label = translate(`text.notification.source.${resource}`);
+    return [relatedName, `${label} ${id}`].filter(Boolean).join(" - ");
+  };
 };

@@ -1,109 +1,115 @@
-import {
-  AutocompleteInput,
-  Datagrid,
-  EnumArrayInput,
-  List,
-  PartyReferenceInput,
-  ReferenceField,
-  StatusBadgeField,
-  TextField,
-} from "../components/EDS-ra";
+import { useGetIdentity, useTranslate } from "ra-core";
+import { ResourceListLayout } from "../components/list/ResourceListLayout";
+import type { ListColumn, ListFilterDef } from "../components/list/types";
+import { StatusBadge } from "../components/StatusBadge";
 import { BodyText } from "../components/ui";
+import { usePartyOptions } from "../hooks/partyOptions";
+import type { Notice } from "../generated-client";
 import { noticeStatusVariantMap } from "./noticeStatus";
 import noticeTypes from "./noticeTypes";
-import { NoticeSource } from "./NoticeSource";
-import { zNotice } from "../generated-client/zod.gen";
-import { getFields } from "../zod";
-import { useGetIdentity, useListContext, useRecordContext } from "react-admin";
-import { useEffect, useRef } from "react";
-
-const DefaultFilters = ({
-  isFiso,
-  partyID,
-}: {
-  isFiso: boolean;
-  partyID?: number;
-}) => {
-  const { filterValues, setFilters } = useListContext();
-  const applied = useRef(false);
-  useEffect(() => {
-    if (applied.current || !partyID) return;
-    applied.current = true;
-    const updates: Record<string, unknown> = {};
-    if (!filterValues["status@in"]?.length) updates["status@in"] = ["active"];
-    if (!filterValues["party_id"]) updates["party_id"] = partyID;
-    if (Object.keys(updates).length)
-      setFilters({ ...filterValues, ...updates });
-  }, [filterValues, setFilters, isFiso, partyID]);
-  return null;
-};
-
-const NoticeType = ({ label: _label }: { label?: string }) => {
-  const noticeRecord = useRecordContext()!;
-  return (
-    <BodyText size={"small"}>
-      {noticeTypes.find((nt) => nt.id === noticeRecord.type)?.label ??
-        noticeRecord.type}
-    </BodyText>
-  );
-};
+import { useNoticeSourceText } from "./NoticeSource";
+import { useNoticeList } from "./useNoticeList";
 
 export const NoticeList = () => {
-  const noticeFields = getFields(zNotice.shape);
+  const translate = useTranslate();
   const { data: identity } = useGetIdentity();
+  const { list } = useNoticeList();
+  const sourceText = useNoticeSourceText(list.rows);
+
   const isFiso =
     identity?.role === "flex_flexibility_information_system_operator";
+  const parties = usePartyOptions(
+    [
+      "system_operator",
+      "service_provider",
+      "flexibility_information_system_operator",
+    ],
+    isFiso,
+  );
 
-  const filters = [
+  const filters: ListFilterDef[] = [
     ...(isFiso
       ? [
-          <PartyReferenceInput
-            source={noticeFields.party_id.source}
-            label="field.notice.party_id"
-            noTypeFilter
-            filter={{
-              "type@in":
-                "system_operator,service_provider,flexibility_information_system_operator",
-            }}
-            key="party"
-            inputClassName="w-[24rem]"
-          />,
+          {
+            type: "singleselect" as const,
+            source: "party_id",
+            className: "w-[24rem]",
+            label: translate("field.notice.party_id"),
+            options: parties.data ?? [],
+          },
         ]
       : []),
-    <AutocompleteInput
-      key="notice_type"
-      source={noticeFields.type.source}
-      choices={noticeTypes.map((nt) => ({ id: nt.id, name: nt.label }))}
-      inputClassName="w-[24rem]"
-    />,
-    <EnumArrayInput
-      key="notice_status"
-      enumKey="notice.status"
-      source="status@in"
-    />,
+    {
+      type: "singleselect",
+      source: "type",
+      className: "w-[24rem]",
+      label: translate("field.notice.type"),
+      options: noticeTypes.map((nt) => ({ value: nt.id, label: nt.label })),
+    },
+    {
+      type: "multiselect",
+      source: "status@in",
+      label: translate("field.notice.status"),
+      options: Object.keys(noticeStatusVariantMap).map((value) => ({
+        value,
+        label: translate(`enum.notice.status.${value}`),
+      })),
+    },
+  ];
+
+  const columns: ListColumn<Notice>[] = [
+    {
+      header: translate("field.notice.id"),
+      sortField: "id",
+      sortType: "number",
+      render: (notice) => <BodyText size="small">{notice.id}</BodyText>,
+    },
+    {
+      header: translate("field.notice.party_id"),
+      render: (notice) => (
+        <BodyText size="small">
+          {notice.party?.name ?? notice.party_id}
+        </BodyText>
+      ),
+    },
+    {
+      header: translate("field.notice.type"),
+      render: (notice) => (
+        <BodyText size="small">
+          {noticeTypes.find((nt) => nt.id === notice.type)?.label ??
+            notice.type}
+        </BodyText>
+      ),
+    },
+    {
+      header: translate("text.notice_resource"),
+      render: (notice) => (
+        <BodyText size="small">{sourceText(notice.source)}</BodyText>
+      ),
+    },
+    {
+      header: translate("field.notice.status"),
+      sortField: "status",
+      render: (notice) => {
+        const variant = noticeStatusVariantMap[notice.status];
+        return variant ? (
+          <StatusBadge
+            status={variant.status}
+            icon={variant.icon}
+            label={translate(`enum.notice.status.${notice.status}`)}
+          />
+        ) : null;
+      },
+    },
   ];
 
   return (
-    <List perPage={25} filters={filters} empty={false}>
-      <DefaultFilters isFiso={isFiso} partyID={identity?.partyID} />
-      <Datagrid>
-        <TextField source={noticeFields.id.source} />
-        <ReferenceField
-          source={noticeFields.party_id.source}
-          reference="party"
-          label="Recipient"
-          hideLabel={true}
-        >
-          <TextField source="name" />
-        </ReferenceField>
-        <NoticeType label="field.notice.type" />
-        <NoticeSource label="text.notice_resource" />
-        <StatusBadgeField
-          source={noticeFields.status.source}
-          enumKey="notice.status"
-          variantMap={noticeStatusVariantMap}
-        />
-      </Datagrid>
-    </List>
+    <ResourceListLayout
+      title={translate("text.header_nav_notices")}
+      list={list}
+      columns={columns}
+      filters={filters}
+      rowLink={(notice) => `/notice/${notice.id}/show`}
+    />
   );
 };
