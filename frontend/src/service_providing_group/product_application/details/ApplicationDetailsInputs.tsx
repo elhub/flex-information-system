@@ -1,0 +1,294 @@
+import { ReactElement, useEffect, useMemo } from "react";
+import { usePermissions, useTranslate } from "ra-core";
+import { useFormContext, useWatch } from "react-hook-form";
+import { Heading, VerticalSpace } from "../../../components/ui";
+import {
+  BooleanInput,
+  DateInput,
+  EnumInput,
+  TextAreaInput,
+  TextInput,
+  UnitInput,
+} from "../../../components/EDS-ra/inputs";
+import { Permissions } from "../../../auth/permissions";
+import { useCreateOrUpdate } from "../../../auth";
+import { useProductTypes } from "../../../product_type/components";
+import {
+  DetailsLayout,
+  FCR_GROUP,
+  MFRR,
+  MFRR_GROUP,
+  applicationDetailsLayout,
+  sameDetails,
+  selectedProductTypes,
+  shapeApplicationDetails,
+} from "./productApplicationDetails";
+
+const DETAILS = "application_details";
+const PERMISSION_SOURCE = DETAILS;
+
+const POWER_UNITS = [
+  { label: "kW", scale: 1 },
+  { label: "MW", scale: 1000 },
+];
+
+// The groups and sections of the application details of the selected product types.
+export const useApplicationDetailsLayout = (): DetailsLayout => {
+  const productTypeIds = useWatch({ name: "product_type_ids" }) as
+    number[] | undefined;
+  const { data: productTypes } = useProductTypes();
+
+  return useMemo(
+    () =>
+      applicationDetailsLayout(
+        selectedProductTypes(productTypeIds, productTypes),
+      ),
+    [productTypeIds, productTypes],
+  );
+};
+
+export const useCanWriteApplicationDetails = () => {
+  const { permissions } = usePermissions<Permissions>();
+  const createOrUpdate = useCreateOrUpdate();
+  return (
+    createOrUpdate != null &&
+    !!permissions?.allow(
+      "service_providing_group_product_application.application_details",
+      createOrUpdate,
+    )
+  );
+};
+
+// Keeps the application details in line with the selected product types: a section per product type,
+// and a group per product group.
+const ApplicationDetailsSync = ({ layout }: { layout: DetailsLayout }) => {
+  const { getValues, setValue } = useFormContext();
+
+  useEffect(() => {
+    const current = getValues(DETAILS);
+    const shaped = shapeApplicationDetails(current, layout, {
+      maximum_active_power_up: getValues("maximum_active_power_up"),
+      maximum_active_power_down: getValues("maximum_active_power_down"),
+      ramping_capability: getValues("ramping_capability"),
+      ramping_description: getValues("ramping_description"),
+      additional_information: getValues("additional_information"),
+    });
+    if (!sameDetails(current, shaped)) {
+      setValue(DETAILS, shaped, { shouldDirty: true });
+    }
+  }, [layout, getValues, setValue]);
+
+  return null;
+};
+
+const PowerInputs = ({
+  path,
+  description,
+}: {
+  path: string;
+  description?: string;
+}) => {
+  const translate = useTranslate();
+  return (
+    <>
+      <UnitInput
+        source={`${path}.maximum_active_power_up`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={translate(
+          "field.service_providing_group_product_application.maximum_active_power_up",
+        )}
+        descriptionOverride={description}
+        units={POWER_UNITS}
+        tooltip={false}
+        required
+      />
+      <UnitInput
+        source={`${path}.maximum_active_power_down`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={translate(
+          "field.service_providing_group_product_application.maximum_active_power_down",
+        )}
+        descriptionOverride={description}
+        units={POWER_UNITS}
+        tooltip={false}
+        required
+      />
+    </>
+  );
+};
+
+const FcrGroupInputs = ({ sections }: { sections: string[] }) => {
+  const translate = useTranslate();
+  const path = `${DETAILS}.${FCR_GROUP}`;
+  const label = (key: string) => translate(`text.spgpa_details.${key}`);
+
+  return (
+    <>
+      <TextInput
+        source={`${path}.service_provider_contact_information`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={label("service_provider_contact_information")}
+        descriptionOverride={label(
+          "service_provider_contact_information_description",
+        )}
+        tooltip={false}
+        required
+      />
+      <TextInput
+        source={`${path}.technical_contact_information`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={label("technical_contact_information")}
+        descriptionOverride={label("technical_contact_information_description")}
+        tooltip={false}
+        required
+      />
+      <BooleanInput
+        source={`${path}.limited_energy_reservoir`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={label("limited_energy_reservoir")}
+        tooltip={false}
+        required
+      />
+      <BooleanInput
+        source={`${path}.variable_production_consumption`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={label("variable_production_consumption")}
+        tooltip={false}
+        required
+      />
+      <DateInput
+        source={`${path}.planned_prequalification_test_date`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={label("planned_prequalification_test_date")}
+        tooltip={false}
+        required
+      />
+      {sections.map((section) => (
+        <div key={section} className="flex flex-col gap-4">
+          <Heading level={5} size="small">
+            {translate(`text.spgpa_details.section.${section}`)}
+          </Heading>
+          <PowerInputs
+            path={`${path}.${section}`}
+            description={label("zero_if_not_offered")}
+          />
+        </div>
+      ))}
+    </>
+  );
+};
+
+const MfrrGroupInputs = ({
+  rampingNotice,
+}: {
+  rampingNotice: ReactElement;
+}) => {
+  const path = `${DETAILS}.${MFRR_GROUP}.${MFRR}`;
+  const translate = useTranslate();
+
+  return (
+    <>
+      <PowerInputs path={path} />
+      <EnumInput
+        source={`${path}.ramping_capability`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={translate(
+          "field.service_providing_group_product_application.ramping_capability",
+        )}
+        enumKey="service_providing_group_product_application.ramping_capability"
+        tooltip={false}
+        required
+      />
+      <TextAreaInput
+        source={`${path}.ramping_description`}
+        permissionSource={PERMISSION_SOURCE}
+        overrideLabel={translate(
+          "field.service_providing_group_product_application.ramping_description",
+        )}
+        rows={5}
+        tooltip={false}
+        infoElement={rampingNotice}
+        required
+      />
+    </>
+  );
+};
+
+/**
+ * The inputs of the application details of the selected product types, with the inputs of the deprecated
+ * fields for product types that have no details.
+ */
+export const ApplicationDetailsInputs = ({
+  rampingNotice,
+  additionalInformationNotice,
+}: {
+  rampingNotice: ReactElement;
+  additionalInformationNotice: ReactElement;
+}) => {
+  const translate = useTranslate();
+  const layout = useApplicationDetailsLayout();
+  const canWrite = useCanWriteApplicationDetails();
+
+  const additionalInformation = (
+    <TextAreaInput
+      source={
+        layout.length > 0
+          ? `${DETAILS}.additional_information`
+          : "additional_information"
+      }
+      permissionSource={layout.length > 0 ? PERMISSION_SOURCE : undefined}
+      overrideLabel={translate(
+        "field.service_providing_group_product_application.additional_information",
+      )}
+      rows={8}
+      description
+      tooltip={false}
+      warning="Please remember not to write any sensitive (power/market/personal) information in this field."
+      infoElement={additionalInformationNotice}
+    />
+  );
+
+  const sync = canWrite && <ApplicationDetailsSync layout={layout} />;
+
+  if (layout.length === 0) {
+    return (
+      <>
+        {sync}
+        <UnitInput
+          source="maximum_active_power_up"
+          units={POWER_UNITS}
+          description
+          tooltip={false}
+          required
+        />
+        <UnitInput
+          source="maximum_active_power_down"
+          units={POWER_UNITS}
+          description
+          tooltip={false}
+          required
+        />
+        {additionalInformation}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {sync}
+      {layout.map(({ group, sections }) => (
+        <div key={group} className="flex flex-col gap-4">
+          <VerticalSpace size="small" />
+          <Heading level={4} size="small">
+            {translate(`text.spgpa_details.group.${group}`)}
+          </Heading>
+          {group === FCR_GROUP && <FcrGroupInputs sections={sections} />}
+          {group === MFRR_GROUP && (
+            <MfrrGroupInputs rampingNotice={rampingNotice} />
+          )}
+        </div>
+      ))}
+      {additionalInformation}
+    </>
+  );
+};

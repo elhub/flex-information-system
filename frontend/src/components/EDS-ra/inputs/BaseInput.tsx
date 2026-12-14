@@ -18,6 +18,8 @@ export type BaseInputProps = {
   readOnly?: boolean;
   resource?: string;
   overrideLabel?: string;
+  // field whose permissions apply, for inputs of a part of a field (e.g. `details.group.name` of `details`)
+  permissionSource?: string;
   description?: boolean;
   descriptionOverride?: string;
   warning?: string;
@@ -47,6 +49,7 @@ export const BaseInput = ({
   children,
   resource: resourceProp,
   overrideLabel,
+  permissionSource,
 }: BaseInputPropsWithChildren) => {
   const isFilterInput = useContext(FilterInputContext);
   const resource = useResourceContext({ resource: resourceProp });
@@ -68,7 +71,7 @@ export const BaseInput = ({
   const isPermissionDisabled =
     createOrUpdate != null &&
     permissions?.allow(
-      `${resource}.${formattedSource}` as PermissionTarget,
+      `${resource}.${permissionSource ?? formattedSource}` as PermissionTarget,
       createOrUpdate,
     ) === false;
 
