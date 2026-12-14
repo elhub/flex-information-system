@@ -22,6 +22,13 @@ export const ListFilters = ({
 
   if (filters.length === 0) return null;
 
+  const disabledSources = filters
+    .filter((f) => f.disabled)
+    .map((f) => f.source);
+  const clearableFilters = Object.keys(list.filters).filter(
+    (f) => !disabledSources.includes(f),
+  );
+
   return (
     <div className="flex gap-2 flex-wrap items-end">
       {filters.map((def) => (
@@ -32,7 +39,7 @@ export const ListFilters = ({
           {translate("text.list_filter.reset_filters")}
         </Button>
       )}
-      {Object.keys(list.filters).length > 0 && (
+      {clearableFilters.length > 0 && (
         <Button variant="invisible" onClick={list.clearFilters} size="small">
           {translate("text.list_filter.clear_filters")}
         </Button>
