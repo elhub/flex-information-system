@@ -2,6 +2,7 @@
 -- Manually managed file
 
 -- changeset flex:energy-supplier-balance-responsibility-create runOnChange:false endDelimiter:--
+--validCheckSum: 9:3e3749671951f267ae92a1209799a9b2
 -- internal
 -- This table stores the balance responsible party chosen by each energy
 -- supplier in the different metering grid areas, in both possible directions.
@@ -55,6 +56,7 @@ CREATE TABLE IF NOT EXISTS energy_supplier_balance_responsibility (
         energy_direction WITH =,
         valid_time_range WITH &&
     ) WHERE (valid_time_range IS NOT null)
+    DEFERRABLE INITIALLY IMMEDIATE
 );
 
 -- changeset flex:energy-supplier-balance-responsibility-timeline-midnight-aligned runOnChange:true endDelimiter:--
