@@ -662,9 +662,11 @@ components:
       properties:
         service_provider_contact_information:
           type: string
+          minLength: 1
           maxLength: 512
         technical_contact_information:
           type: string
+          minLength: 1
           maxLength: 512
         limited_energy_reservoir:
           type: boolean
@@ -712,6 +714,7 @@ components:
           enum: [always, partial, never]
         ramping_description:
           type: string
+          minLength: 1
     spgpa_application_details_mfrr:
       type: object
       description: Application details of the group Manual Frequency Restoration.

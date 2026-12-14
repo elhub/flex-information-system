@@ -967,10 +967,12 @@
                 "properties": {
                     "service_provider_contact_information": {
                         "type": "string",
+                        "minLength": 1,
                         "maxLength": 512
                     },
                     "technical_contact_information": {
                         "type": "string",
+                        "minLength": 1,
                         "maxLength": 512
                     },
                     "limited_energy_reservoir": {
@@ -1029,7 +1031,8 @@
                         ]
                     },
                     "ramping_description": {
-                        "type": "string"
+                        "type": "string",
+                        "minLength": 1
                     }
                 }
             },
