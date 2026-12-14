@@ -16,6 +16,7 @@ import { useProductTypes } from "../../../product_type/components";
 import {
   DetailsLayout,
   FCR_GROUP,
+  FCR_NORMAL,
   MFRR,
   MFRR_GROUP,
   applicationDetailsLayout,
@@ -168,10 +169,25 @@ const FcrGroupInputs = ({ sections }: { sections: string[] }) => {
           <Heading level={5} size="small">
             {translate(`text.spgpa_details.section.${section}`)}
           </Heading>
-          <PowerInputs
-            path={`${path}.${section}`}
-            description={label("zero_if_not_offered")}
-          />
+          {section === FCR_NORMAL ? (
+            // the same power in both directions, which the form schema sends as both
+            <UnitInput
+              source={`${path}.${section}.maximum_active_power_up`}
+              permissionSource={PERMISSION_SOURCE}
+              overrideLabel={label("maximum_active_power_up_and_down")}
+              descriptionOverride={label(
+                "maximum_active_power_up_and_down_description",
+              )}
+              units={POWER_UNITS}
+              tooltip={false}
+              required
+            />
+          ) : (
+            <PowerInputs
+              path={`${path}.${section}`}
+              description={label("zero_if_not_offered")}
+            />
+          )}
         </div>
       ))}
     </>

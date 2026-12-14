@@ -8,8 +8,6 @@ import {
 } from "../../../generated-client/zod.gen";
 import type { ProductType } from "../../../generated-client";
 import {
-  FCR_GROUP,
-  FCR_NORMAL,
   applicationDetailsLayout,
   isAllowedCombination,
   selectedProductTypes,
@@ -25,12 +23,25 @@ const powerSection = z.object({
   maximum_active_power_down: power,
 });
 
+// FCR-N has the same power in both directions, so the form has one field, which is sent as both
+const symmetricPowerSection = z.preprocess(
+  (value) =>
+    value && typeof value === "object"
+      ? {
+          ...value,
+          maximum_active_power_down: (value as Record<string, unknown>)
+            .maximum_active_power_up,
+        }
+      : value,
+  powerSection,
+);
+
 const applicationDetailsFormSchema = zSpgpaApplicationDetails.extend({
   automatic_frequency_containment: zSpgpaApplicationDetailsFcr
     .extend({
       service_provider_contact_information: requiredText,
       technical_contact_information: requiredText,
-      automatic_frequency_containment_normal: powerSection.optional(),
+      automatic_frequency_containment_normal: symmetricPowerSection.optional(),
       automatic_frequency_containment_disturbance: powerSection.optional(),
     })
     .optional(),
@@ -49,7 +60,6 @@ const applicationDetailsFormSchema = zSpgpaApplicationDetails.extend({
 
 export type SpgpaFormMessages = {
   combinationNotAllowed: string;
-  fcrNormalEqualPower: string;
 };
 
 type FormValues = Record<string, any>;
@@ -66,11 +76,7 @@ export const spgpaFormSchema = (canWriteDetails: boolean) =>
   });
 
 export const spgpaFormRefine =
-  (
-    productTypes: ProductType[] | undefined,
-    canWriteDetails: boolean,
-    messages: SpgpaFormMessages,
-  ) =>
+  (productTypes: ProductType[] | undefined, messages: SpgpaFormMessages) =>
   (data: FormValues, ctx: z.RefinementCtx) => {
     const selected = selectedProductTypes(data.product_type_ids, productTypes);
 
@@ -93,25 +99,6 @@ export const spgpaFormRefine =
           ctx.addIssue({ code: "custom", path: [field], message: "Required" });
         }
       }
-      return;
-    }
-
-    const normal = data.application_details?.[FCR_GROUP]?.[FCR_NORMAL];
-    if (
-      canWriteDetails &&
-      normal &&
-      normal.maximum_active_power_up !== normal.maximum_active_power_down
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: [
-          "application_details",
-          FCR_GROUP,
-          FCR_NORMAL,
-          "maximum_active_power_down",
-        ],
-        message: messages.fcrNormalEqualPower,
-      });
     }
   };
 
