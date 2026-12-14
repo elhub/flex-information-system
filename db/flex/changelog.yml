@@ -42,6 +42,10 @@ databaseChangeLog:
   - include:
       file: ./product_type.sql
       relativeToChangelogFile: true
+  # the product types are renamed before the reference data is loaded
+  - include:
+      file: ./product_type_migrations.sql
+      relativeToChangelogFile: true
 
   - changeSet:
       id: product-type-reference-data
