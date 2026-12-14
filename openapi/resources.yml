@@ -4521,6 +4521,17 @@ resources:
           en: Complete at
           nb: Fullført
           nn: Fullført
+      prequalified_to:
+        description: >-
+          When the prequalification or verification expires.
+        format: date-time
+        type: string
+        nullable: true
+        example: "2022-08-08T12:00:00+02"
+        x-intl:
+          en: Expiry date
+          nb: Utløpsdato
+          nn: Utløpsdato
       requested_at:
         description: When the product application was put to requested.
         format: date-time

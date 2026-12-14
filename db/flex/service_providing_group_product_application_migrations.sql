@@ -350,3 +350,10 @@ CREATE OR REPLACE TRIGGER service_providing_group_product_application_set_reques
 BEFORE INSERT OR UPDATE ON flex.service_providing_group_product_application
 FOR EACH ROW
 EXECUTE FUNCTION flex.spgpa_set_requested_at();
+
+-- changeset flex:spgpa-add-prequalified-to runOnChange:false endDelimiter:;
+ALTER TABLE flex.service_providing_group_product_application
+ADD COLUMN IF NOT EXISTS prequalified_to timestamp with time zone;
+
+ALTER TABLE flex.service_providing_group_product_application_history
+ADD COLUMN IF NOT EXISTS prequalified_to timestamp with time zone;
