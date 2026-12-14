@@ -137,6 +137,13 @@ describe("the product application form", () => {
     expect(errors.product_type_ids?.message).toBe("not allowed");
   });
 
+  it("does not require the power before a product type is selected", async () => {
+    const { errors } = await resolve({ ...base, product_type_ids: [] });
+
+    expect(errors).not.toHaveProperty("maximum_active_power_up");
+    expect(errors).not.toHaveProperty("maximum_active_power_down");
+  });
+
   it("requires the deprecated power fields for product types without details, and sends no details", async () => {
     const missing = await resolve({ ...base, product_type_ids: [1] });
     expect(missing.errors.maximum_active_power_up?.message).toBe("Required");
