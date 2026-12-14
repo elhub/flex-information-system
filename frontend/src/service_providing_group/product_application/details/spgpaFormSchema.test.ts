@@ -25,14 +25,11 @@ const productTypes = [
   },
 ] as ProductType[];
 
-const messages = {
-  combinationNotAllowed: "not allowed",
-  fcrNormalEqualPower: "must be equal",
-};
+const messages = { combinationNotAllowed: "not allowed" };
 
 const resolve = (values: Record<string, unknown>) =>
   unTypedZodResolver(spgpaFormSchema(true), {
-    refine: spgpaFormRefine(productTypes, true, messages),
+    refine: spgpaFormRefine(productTypes, messages),
     transform: spgpaFormTransform(productTypes),
   })(values, undefined, { fields: {}, shouldUseNativeValidation: false });
 
@@ -47,7 +44,7 @@ const fcrGroup = {
   limited_energy_reservoir: false,
   variable_production_consumption: true,
   planned_prequalification_test_date: "2026-12-01",
-  [FCR_NORMAL]: { maximum_active_power_up: 12, maximum_active_power_down: 12 },
+  [FCR_NORMAL]: { maximum_active_power_up: 12 },
 };
 
 describe("the product application form", () => {
@@ -94,8 +91,8 @@ describe("the product application form", () => {
     );
   });
 
-  it("requires the same power up and down for FCR-N", async () => {
-    const { errors } = await resolve({
+  it("sends the one FCR-N power field as both power up and down", async () => {
+    const { values, errors } = await resolve({
       ...base,
       product_type_ids: [6],
       application_details: {
@@ -109,10 +106,24 @@ describe("the product application form", () => {
       },
     });
 
+    expect(errors).toEqual({});
+    expect(values.application_details[FCR_GROUP][FCR_NORMAL]).toEqual({
+      maximum_active_power_up: 12,
+      maximum_active_power_down: 12,
+    });
+  });
+
+  it("requires the FCR-N power", async () => {
+    const { errors } = await resolve({
+      ...base,
+      product_type_ids: [6],
+      application_details: { [FCR_GROUP]: { ...fcrGroup, [FCR_NORMAL]: {} } },
+    });
+
     expect(
       (errors.application_details as any)[FCR_GROUP][FCR_NORMAL]
-        .maximum_active_power_down.message,
-    ).toBe("must be equal");
+        .maximum_active_power_up.message,
+    ).toBe("Required");
   });
 
   it("rejects combinations of product types that are not allowed", async () => {

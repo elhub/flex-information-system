@@ -298,7 +298,8 @@ export type TextKey =
   | "spgpa_details.planned_prequalification_test_date"
   | "spgpa_details.zero_if_not_offered"
   | "spgpa_details.combination_not_allowed"
-  | "spgpa_details.fcr_normal_equal_power"
+  | "spgpa_details.maximum_active_power_up_and_down"
+  | "spgpa_details.maximum_active_power_up_and_down_description"
   | "spg_changes_to_label"
   | "spg_changes_since_label"
   | "spg_changes_custom_milestone"
@@ -901,8 +902,10 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Use 0 for a direction that is not offered.",
     "spgpa_details.combination_not_allowed":
       "Only one product type, or FCR-N together with FCR-D, can be applied for.",
-    "spgpa_details.fcr_normal_equal_power":
-      "The maximum active power up and down must be equal for FCR-N.",
+    "spgpa_details.maximum_active_power_up_and_down":
+      "Maximum active power (up and down)",
+    "spgpa_details.maximum_active_power_up_and_down_description":
+      "FCR-N is delivered with the same power in both directions.",
     spg_changes_to_label: "To",
     spg_changes_custom_milestone: "Custom",
     spg_changes_milestone_now: "Current (Now)",
@@ -1501,8 +1504,10 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Bruk 0 for en retning som ikke tilbys.",
     "spgpa_details.combination_not_allowed":
       "Det kan bare søkes om én produkttype, eller FCR-N sammen med FCR-D.",
-    "spgpa_details.fcr_normal_equal_power":
-      "Maksimal aktiv effekt opp og ned må være lik for FCR-N.",
+    "spgpa_details.maximum_active_power_up_and_down":
+      "Maksimal aktiv effekt (opp og ned)",
+    "spgpa_details.maximum_active_power_up_and_down_description":
+      "FCR-N leveres med samme effekt i begge retninger.",
     spg_changes_to_label: "Til",
     spg_changes_custom_milestone: "Egendefinert",
     spg_changes_milestone_now: "Nå",
