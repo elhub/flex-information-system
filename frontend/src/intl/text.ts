@@ -285,6 +285,20 @@ export type TextKey =
   | "spgpa_snapshot_as_of"
   | "spgpa_no_controllable_units"
   | "spgpa_no_matching_controllable_units"
+  | "spgpa_details.group.automatic_frequency_containment"
+  | "spgpa_details.group.manual_frequency_restoration"
+  | "spgpa_details.section.automatic_frequency_containment_normal"
+  | "spgpa_details.section.automatic_frequency_containment_disturbance"
+  | "spgpa_details.service_provider_contact_information"
+  | "spgpa_details.service_provider_contact_information_description"
+  | "spgpa_details.technical_contact_information"
+  | "spgpa_details.technical_contact_information_description"
+  | "spgpa_details.limited_energy_reservoir"
+  | "spgpa_details.variable_production_consumption"
+  | "spgpa_details.planned_prequalification_test_date"
+  | "spgpa_details.zero_if_not_offered"
+  | "spgpa_details.combination_not_allowed"
+  | "spgpa_details.fcr_normal_equal_power"
   | "spg_changes_to_label"
   | "spg_changes_since_label"
   | "spg_changes_custom_milestone"
@@ -865,6 +879,30 @@ export const text: Record<string, Record<TextKey, string>> = {
       "No controllable units in this group at the selected date.",
     spgpa_no_matching_controllable_units:
       "No controllable units match the current filters.",
+    "spgpa_details.group.automatic_frequency_containment":
+      "Frequency Containment (FCR)",
+    "spgpa_details.group.manual_frequency_restoration":
+      "Manual Frequency Restoration (mFRR)",
+    "spgpa_details.section.automatic_frequency_containment_normal": "FCR-N",
+    "spgpa_details.section.automatic_frequency_containment_disturbance":
+      "FCR-D",
+    "spgpa_details.service_provider_contact_information": "Contact person",
+    "spgpa_details.service_provider_contact_information_description":
+      "Name, phone number and e-mail of the contact person of the service provider for this application.",
+    "spgpa_details.technical_contact_information": "Technical contact person",
+    "spgpa_details.technical_contact_information_description":
+      "Name, phone number and e-mail of the technical contact person.",
+    "spgpa_details.limited_energy_reservoir": "Limited energy reservoir (LER)",
+    "spgpa_details.variable_production_consumption":
+      "Variable production or consumption",
+    "spgpa_details.planned_prequalification_test_date":
+      "Planned prequalification test date",
+    "spgpa_details.zero_if_not_offered":
+      "Use 0 for a direction that is not offered.",
+    "spgpa_details.combination_not_allowed":
+      "Only one product type, or FCR-N together with FCR-D, can be applied for.",
+    "spgpa_details.fcr_normal_equal_power":
+      "The maximum active power up and down must be equal for FCR-N.",
     spg_changes_to_label: "To",
     spg_changes_custom_milestone: "Custom",
     spg_changes_milestone_now: "Current (Now)",
@@ -1441,6 +1479,30 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Ingen styrbare enheter i denne gruppen på valgt dato.",
     spgpa_no_matching_controllable_units:
       "Ingen styrbare enheter samsvarer med gjeldende filtre.",
+    "spgpa_details.group.automatic_frequency_containment":
+      "Frekvensstyrte reserver (FCR)",
+    "spgpa_details.group.manual_frequency_restoration":
+      "Manuelle frekvensgjenopprettingsreserver (mFRR)",
+    "spgpa_details.section.automatic_frequency_containment_normal": "FCR-N",
+    "spgpa_details.section.automatic_frequency_containment_disturbance":
+      "FCR-D",
+    "spgpa_details.service_provider_contact_information": "Kontaktperson",
+    "spgpa_details.service_provider_contact_information_description":
+      "Navn, telefonnummer og e-post til kontaktpersonen hos tjenesteleverandøren for denne søknaden.",
+    "spgpa_details.technical_contact_information": "Teknisk kontaktperson",
+    "spgpa_details.technical_contact_information_description":
+      "Navn, telefonnummer og e-post til den tekniske kontaktpersonen.",
+    "spgpa_details.limited_energy_reservoir": "Begrenset energireservoar (LER)",
+    "spgpa_details.variable_production_consumption":
+      "Variabel produksjon eller forbruk",
+    "spgpa_details.planned_prequalification_test_date":
+      "Planlagt dato for prekvalifiseringstest",
+    "spgpa_details.zero_if_not_offered":
+      "Bruk 0 for en retning som ikke tilbys.",
+    "spgpa_details.combination_not_allowed":
+      "Det kan bare søkes om én produkttype, eller FCR-N sammen med FCR-D.",
+    "spgpa_details.fcr_normal_equal_power":
+      "Maksimal aktiv effekt opp og ned må være lik for FCR-N.",
     spg_changes_to_label: "Til",
     spg_changes_custom_milestone: "Egendefinert",
     spg_changes_milestone_now: "Nå",

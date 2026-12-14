@@ -2,6 +2,7 @@ import { LabelValue } from "../../../components/LabelValue";
 import { KILO } from "../../../utils/scales";
 import { ServiceProvidingGroupProductApplication } from "../../../generated-client";
 import { useTranslateEnum } from "../../../intl/intl";
+import { useApplicationDetailsFields } from "../details/useApplicationDetailsFields";
 
 type Props = {
   spgpa: ServiceProvidingGroupProductApplication;
@@ -19,6 +20,9 @@ export const SpgpaPrintSummary = ({
   productTypeNames,
 }: Props) => {
   const translateEnum = useTranslateEnum();
+  const detailsFields = useApplicationDetailsFields(spgpa.application_details);
+  // applications without details only have the deprecated fields
+  const hasDetails = !!spgpa.application_details;
 
   return (
     <div className="flex flex-col gap-4">
@@ -32,42 +36,50 @@ export const SpgpaPrintSummary = ({
 
       <LabelValue size="small" label="Product types" value={productTypeNames} />
 
-      <LabelValue
-        size="small"
-        label="Max active power (up)"
-        value={spgpa.maximum_active_power_up}
-        unit="W"
-        storageScale={KILO}
-      />
+      {hasDetails ? (
+        detailsFields.map((field) => (
+          <LabelValue key={field.label} size="small" {...field} />
+        ))
+      ) : (
+        <>
+          <LabelValue
+            size="small"
+            label="Max active power (up)"
+            value={spgpa.maximum_active_power_up}
+            unit="W"
+            storageScale={KILO}
+          />
 
-      <LabelValue
-        size="small"
-        label="Max active power (down)"
-        value={spgpa.maximum_active_power_down}
-        unit="W"
-        storageScale={KILO}
-      />
+          <LabelValue
+            size="small"
+            label="Max active power (down)"
+            value={spgpa.maximum_active_power_down}
+            unit="W"
+            storageScale={KILO}
+          />
 
-      {spgpa.ramping_capability && (
-        <LabelValue
-          size="small"
-          labelKey="service_providing_group_product_application.ramping_capability"
-          value={translateEnum(
-            `service_providing_group_product_application.ramping_capability.${spgpa.ramping_capability}`,
+          {spgpa.ramping_capability && (
+            <LabelValue
+              size="small"
+              labelKey="service_providing_group_product_application.ramping_capability"
+              value={translateEnum(
+                `service_providing_group_product_application.ramping_capability.${spgpa.ramping_capability}`,
+              )}
+            />
           )}
-        />
-      )}
 
-      {spgpa.ramping_description && (
-        <LabelValue
-          size="small"
-          labelKey="service_providing_group_product_application.ramping_description"
-          value={
-            <span className="whitespace-pre-wrap">
-              {spgpa.ramping_description}
-            </span>
-          }
-        />
+          {spgpa.ramping_description && (
+            <LabelValue
+              size="small"
+              labelKey="service_providing_group_product_application.ramping_description"
+              value={
+                <span className="whitespace-pre-wrap">
+                  {spgpa.ramping_description}
+                </span>
+              }
+            />
+          )}
+        </>
       )}
 
       <LabelValue
@@ -77,7 +89,7 @@ export const SpgpaPrintSummary = ({
       />
       <LabelValue size="small" label="Verified at" value={spgpa.verified_at} />
 
-      {spgpa.additional_information && (
+      {!hasDetails && spgpa.additional_information && (
         <LabelValue
           size="small"
           label="Additional information"
