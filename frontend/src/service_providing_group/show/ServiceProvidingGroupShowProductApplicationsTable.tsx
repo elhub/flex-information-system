@@ -19,6 +19,7 @@ import { ServiceProvidingGroupStatus } from "../../generated-client";
 import { formatScaled, KILO, Scale } from "../../utils/scales";
 import { useSpgpaDrafts } from "../../hooks/useSpgpaDrafts";
 import { DRAFT_STATUS } from "../product_application/spgpaStatus";
+import { applicationPower } from "../product_application/details/productApplicationDetails";
 
 type Props = {
   spgId: number;
@@ -105,8 +106,8 @@ export const ServiceProvidingGroupShowProductApplicationsTable = ({
         __draftId: d.draftId,
         procuringSystemOperatorName: d.systemOperatorName ?? "",
         productTypeIds: d.values.product_type_ids ?? [],
-        maximumActivePowerUp: d.values.maximum_active_power_up ?? 0,
-        maximumActivePowerDown: d.values.maximum_active_power_down ?? 0,
+        maximumActivePowerUp: applicationPower(d.values).up ?? 0,
+        maximumActivePowerDown: applicationPower(d.values).down ?? 0,
         status: DRAFT_STATUS,
       }));
 

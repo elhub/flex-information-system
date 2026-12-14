@@ -6,6 +6,7 @@ import {
 } from "../../generated-client";
 import { throwOnError } from "../../util";
 import { DRAFT_STATUS } from "../product_application/spgpaStatus";
+import { applicationPower } from "../product_application/details/productApplicationDetails";
 
 export type SpgProductApplicationRow = {
   id: number;
@@ -48,8 +49,8 @@ const fetchSpgProductApplications = async (
       String(a.procuring_system_operator_id),
     procuringSystemOperatorId: a.procuring_system_operator_id,
     productTypeIds: a.product_type_ids,
-    maximumActivePowerUp: a.maximum_active_power_up,
-    maximumActivePowerDown: a.maximum_active_power_down,
+    maximumActivePowerUp: applicationPower(a).up,
+    maximumActivePowerDown: applicationPower(a).down,
     status: a.status,
   }));
 };
