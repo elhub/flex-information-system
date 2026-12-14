@@ -24,7 +24,6 @@ public enum class ServiceProvidingGroupProductApplicationAttachmentContentType(
     private val mapping: Map<String, ServiceProvidingGroupProductApplicationAttachmentContentType> =
         entries.associateBy(ServiceProvidingGroupProductApplicationAttachmentContentType::value)
 
-    public fun fromValue(`value`: String):
-        ServiceProvidingGroupProductApplicationAttachmentContentType? = mapping[value]
+    public fun fromValue(`value`: String): ServiceProvidingGroupProductApplicationAttachmentContentType? = mapping[value]
   }
 }

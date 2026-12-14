@@ -28,8 +28,7 @@ public data class ServiceProvidingGroupHistoryResponse(
   @SerialName("service_provider_id")
   public val serviceProviderId: Long,
   /**
-   * The bidding zone that restricts which CUs that can be added to the group. Also known as
-   * scheduling area or price area for TSO.
+   * The bidding zone that restricts which CUs that can be added to the group. Also known as scheduling area or price area for TSO.
    */
   @SerialName("bidding_zone")
   public val biddingZone: ServiceProvidingGroupBiddingZone,
@@ -103,8 +102,8 @@ public data class ServiceProvidingGroupHistoryResponse(
    * Embedded service_providing_group_grid_suspension_history
    */
   @SerialName("grid_suspension_history")
-  public val gridSuspensionHistory: List<ServiceProvidingGroupGridSuspensionHistoryResponse>? =
-      null,
+  public val gridSuspensionHistory:
+      List<ServiceProvidingGroupGridSuspensionHistoryResponse>? = null,
   /**
    * Embedded service_providing_group_product_application_history
    */
@@ -115,6 +114,6 @@ public data class ServiceProvidingGroupHistoryResponse(
    * Embedded service_providing_group_product_suspension_history
    */
   @SerialName("product_suspension_history")
-  public val productSuspensionHistory: List<ServiceProvidingGroupProductSuspensionHistoryResponse>?
-      = null,
+  public val productSuspensionHistory:
+      List<ServiceProvidingGroupProductSuspensionHistoryResponse>? = null,
 )

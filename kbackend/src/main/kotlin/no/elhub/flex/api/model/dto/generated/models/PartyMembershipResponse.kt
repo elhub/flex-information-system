@@ -27,8 +27,7 @@ public data class PartyMembershipResponse(
   @SerialName("entity_id")
   public val entityId: Long,
   /**
-   * List of scopes granted to the entity when it acts as the party. Scopes are inspired from OAuth
-   * 2.0 and allow refinement of access control and privilege delegation mechanisms.
+   * List of scopes granted to the entity when it acts as the party. Scopes are inspired from OAuth 2.0 and allow refinement of access control and privilege delegation mechanisms.
    */
   @SerialName("scopes")
   public val scopes: List<AuthScope>,
@@ -45,8 +44,7 @@ public data class PartyMembershipResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
-   * System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
    *
    * Example party types:
    *
@@ -59,8 +57,7 @@ public data class PartyMembershipResponse(
   /**
    * Response schema - Entity - Natural or legal person
    *
-   * An entity is a natural or legal person that can be a party in the Flexibility Information
-   * System.
+   * An entity is a natural or legal person that can be a party in the Flexibility Information System.
    *
    * Example entity types:
    *

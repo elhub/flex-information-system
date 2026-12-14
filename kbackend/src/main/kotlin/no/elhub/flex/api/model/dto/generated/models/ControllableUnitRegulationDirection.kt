@@ -5,9 +5,7 @@ import kotlin.collections.Map
 import kotlinx.serialization.SerialName
 
 /**
- * The regulation direction of the controllable unit. `up` means it can be used to increase
- * production or decrease consumption, while `down` means to decrease production or increase
- * consumption.
+ * The regulation direction of the controllable unit. `up` means it can be used to increase production or decrease consumption, while `down` means to decrease production or increase consumption.
  */
 public enum class ControllableUnitRegulationDirection(
   public val `value`: String,

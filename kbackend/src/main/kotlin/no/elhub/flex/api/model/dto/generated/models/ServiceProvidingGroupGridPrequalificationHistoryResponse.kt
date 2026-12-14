@@ -17,8 +17,7 @@ public data class ServiceProvidingGroupGridPrequalificationHistoryResponse(
   @SerialName("id")
   public val id: Long? = null,
   /**
-   * Reference to the service providing group whose grid prequalification is tracked by the current
-   * resource.
+   * Reference to the service providing group whose grid prequalification is tracked by the current resource.
    */
   @SerialName("service_providing_group_id")
   public val serviceProvidingGroupId: Long,
@@ -76,6 +75,6 @@ public data class ServiceProvidingGroupGridPrequalificationHistoryResponse(
    * Embedded service_providing_group_grid_prequalification_comment_history
    */
   @SerialName("comment_history")
-  public val commentHistory: List<ServiceProvidingGroupGridPrequalificationCommentHistoryResponse>?
-      = null,
+  public val commentHistory:
+      List<ServiceProvidingGroupGridPrequalificationCommentHistoryResponse>? = null,
 )

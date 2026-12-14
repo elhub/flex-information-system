@@ -5,8 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for create operations - The relation allowing an impacted system operator to
- * temporarily suspend a controllable unit.
+ * Request schema for create operations - The relation allowing an impacted system operator to temporarily suspend a controllable unit.
  */
 @Serializable
 public data class ControllableUnitSuspensionCreateRequest(

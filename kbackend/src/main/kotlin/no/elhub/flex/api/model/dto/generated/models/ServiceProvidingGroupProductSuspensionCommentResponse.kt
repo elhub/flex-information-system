@@ -7,8 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Response schema - Comment made by a party involved in a service providing group product
- * suspension.
+ * Response schema - Comment made by a party involved in a service providing group product suspension.
  */
 @Serializable
 public data class ServiceProvidingGroupProductSuspensionCommentResponse(
@@ -53,10 +52,9 @@ public data class ServiceProvidingGroupProductSuspensionCommentResponse(
   @SerialName("recorded_by")
   public val recordedBy: Long? = null,
   /**
-   * Response schema - The relation allowing a procuring system operator to temporarily suspend a
-   * service providing group from delivering products of certain types.
+   * Response schema - The relation allowing a procuring system operator to temporarily suspend a service providing group from delivering products of certain types.
    */
   @SerialName("service_providing_group_product_suspension")
-  public val serviceProvidingGroupProductSuspension: ServiceProvidingGroupProductSuspensionResponse?
-      = null,
+  public val serviceProvidingGroupProductSuspension:
+      ServiceProvidingGroupProductSuspensionResponse? = null,
 )

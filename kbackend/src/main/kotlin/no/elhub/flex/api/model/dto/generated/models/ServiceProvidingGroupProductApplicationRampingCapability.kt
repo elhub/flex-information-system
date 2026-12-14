@@ -5,8 +5,7 @@ import kotlin.collections.Map
 import kotlinx.serialization.SerialName
 
 /**
- * Whether the service providing group can ramp in accordance with the product requirements during
- * both activation and deactivation.
+ * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
  */
 public enum class ServiceProvidingGroupProductApplicationRampingCapability(
   public val `value`: String,
@@ -25,7 +24,6 @@ public enum class ServiceProvidingGroupProductApplicationRampingCapability(
     private val mapping: Map<String, ServiceProvidingGroupProductApplicationRampingCapability> =
         entries.associateBy(ServiceProvidingGroupProductApplicationRampingCapability::value)
 
-    public fun fromValue(`value`: String): ServiceProvidingGroupProductApplicationRampingCapability?
-        = mapping[value]
+    public fun fromValue(`value`: String): ServiceProvidingGroupProductApplicationRampingCapability? = mapping[value]
   }
 }

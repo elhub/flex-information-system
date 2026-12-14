@@ -71,6 +71,6 @@ public data class ControllableUnitSuspensionCommentHistoryResponse(
    * Embedded controllable_unit_suspension_history
    */
   @SerialName("controllable_unit_suspension_history")
-  public val controllableUnitSuspensionHistory: List<ControllableUnitSuspensionHistoryResponse>? =
-      null,
+  public val controllableUnitSuspensionHistory:
+      List<ControllableUnitSuspensionHistoryResponse>? = null,
 )

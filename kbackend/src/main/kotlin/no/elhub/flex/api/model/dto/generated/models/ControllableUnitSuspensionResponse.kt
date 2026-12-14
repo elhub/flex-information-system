@@ -7,8 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Response schema - The relation allowing an impacted system operator to temporarily suspend a
- * controllable unit.
+ * Response schema - The relation allowing an impacted system operator to temporarily suspend a controllable unit.
  */
 @Serializable
 public data class ControllableUnitSuspensionResponse(
@@ -50,8 +49,7 @@ public data class ControllableUnitSuspensionResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
-   * System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
    *
    * Example party types:
    *

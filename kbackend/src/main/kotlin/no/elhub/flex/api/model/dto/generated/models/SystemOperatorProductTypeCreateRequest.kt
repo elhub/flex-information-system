@@ -5,8 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for create operations - Relation between a system operator and a product type they
- * want to buy.
+ * Request schema for create operations - Relation between a system operator and a product type they want to buy.
  */
 @Serializable
 public data class SystemOperatorProductTypeCreateRequest(

@@ -22,7 +22,6 @@ public enum class ServiceProvidingGroupGridSuspensionCommentVisibility(
     private val mapping: Map<String, ServiceProvidingGroupGridSuspensionCommentVisibility> =
         entries.associateBy(ServiceProvidingGroupGridSuspensionCommentVisibility::value)
 
-    public fun fromValue(`value`: String): ServiceProvidingGroupGridSuspensionCommentVisibility? =
-        mapping[value]
+    public fun fromValue(`value`: String): ServiceProvidingGroupGridSuspensionCommentVisibility? = mapping[value]
   }
 }

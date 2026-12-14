@@ -22,7 +22,6 @@ public enum class ServiceProviderProductApplicationCommentVisibility(
     private val mapping: Map<String, ServiceProviderProductApplicationCommentVisibility> =
         entries.associateBy(ServiceProviderProductApplicationCommentVisibility::value)
 
-    public fun fromValue(`value`: String): ServiceProviderProductApplicationCommentVisibility? =
-        mapping[value]
+    public fun fromValue(`value`: String): ServiceProviderProductApplicationCommentVisibility? = mapping[value]
   }
 }

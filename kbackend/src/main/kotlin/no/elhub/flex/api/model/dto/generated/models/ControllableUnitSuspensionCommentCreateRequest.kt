@@ -6,8 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for create operations - Comment made by a party involved in a controllable unit
- * suspension.
+ * Request schema for create operations - Comment made by a party involved in a controllable unit suspension.
  */
 @Serializable
 public data class ControllableUnitSuspensionCommentCreateRequest(
@@ -20,8 +19,8 @@ public data class ControllableUnitSuspensionCommentCreateRequest(
    * The level of visibility of the comment.
    */
   @SerialName("visibility")
-  public val visibility: ControllableUnitSuspensionCommentVisibility =
-      ControllableUnitSuspensionCommentVisibility.SAME_PARTY,
+  public val visibility:
+      ControllableUnitSuspensionCommentVisibility = ControllableUnitSuspensionCommentVisibility.SAME_PARTY,
   /**
    * Free text content of the comment.
    */

@@ -7,8 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Response schema - File attachment associated with a service providing group product application,
- * allowing involved parties to exchange supporting documents.
+ * Response schema - File attachment associated with a service providing group product application, allowing involved parties to exchange supporting documents.
  */
 @Serializable
 public data class ServiceProvidingGroupProductApplicationAttachmentResponse(
@@ -58,8 +57,7 @@ public data class ServiceProvidingGroupProductApplicationAttachmentResponse(
   @SerialName("recorded_by")
   public val recordedBy: Long? = null,
   /**
-   * Response schema - Relation between a service providing group and a system operator for a
-   * product type, for the SPG to deliver a product to the SO later.
+   * Response schema - Relation between a service providing group and a system operator for a product type, for the SPG to deliver a product to the SO later.
    */
   @SerialName("service_providing_group_product_application")
   public val serviceProvidingGroupProductApplication:

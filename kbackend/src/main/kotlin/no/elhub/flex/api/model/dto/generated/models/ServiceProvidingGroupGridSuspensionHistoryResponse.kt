@@ -70,6 +70,6 @@ public data class ServiceProvidingGroupGridSuspensionHistoryResponse(
    * Embedded service_providing_group_grid_suspension_comment_history
    */
   @SerialName("comment_history")
-  public val commentHistory: List<ServiceProvidingGroupGridSuspensionCommentHistoryResponse>? =
-      null,
+  public val commentHistory:
+      List<ServiceProvidingGroupGridSuspensionCommentHistoryResponse>? = null,
 )

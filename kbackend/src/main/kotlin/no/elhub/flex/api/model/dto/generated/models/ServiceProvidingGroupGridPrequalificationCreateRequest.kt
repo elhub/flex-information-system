@@ -11,8 +11,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 public data class ServiceProvidingGroupGridPrequalificationCreateRequest(
   /**
-   * Reference to the service providing group whose grid prequalification is tracked by the current
-   * resource.
+   * Reference to the service providing group whose grid prequalification is tracked by the current resource.
    */
   @SerialName("service_providing_group_id")
   public val serviceProvidingGroupId: Long,
@@ -25,8 +24,8 @@ public data class ServiceProvidingGroupGridPrequalificationCreateRequest(
    * The status of the grid prequalification for this service providing group.
    */
   @SerialName("status")
-  public val status: ServiceProvidingGroupGridPrequalificationStatus =
-      ServiceProvidingGroupGridPrequalificationStatus.REQUESTED,
+  public val status:
+      ServiceProvidingGroupGridPrequalificationStatus = ServiceProvidingGroupGridPrequalificationStatus.REQUESTED,
   /**
    * When the current grid prequalification was last approved.
    */

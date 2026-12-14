@@ -5,9 +5,7 @@ import kotlin.collections.Map
 import kotlinx.serialization.SerialName
 
 /**
- * Technology classification using ltree path notation. Technologies are hierarchical (e.g.,
- * hydropower.pumped, hvac.heat_pump). Use the most specific technology applicable to the technical
- * resource.
+ * Technology classification using ltree path notation. Technologies are hierarchical (e.g., hydropower.pumped, hvac.heat_pump). Use the most specific technology applicable to the technical resource.
  */
 public enum class Technology(
   public val `value`: String,

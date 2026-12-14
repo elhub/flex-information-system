@@ -11,8 +11,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 public data class NoticeDataValidTimeOutsideContract(
   /**
-   * Partial timeline data that is relevant to mention, in a notice for instance. Multirange format,
-   * i.e., array of start/end timestamp pairs.
+   * Partial timeline data that is relevant to mention, in a notice for instance. Multirange format, i.e., array of start/end timestamp pairs.
    */
   @SerialName("invalid_timeline")
   public val invalidTimeline: List<TimelineMultiRange>? = null,

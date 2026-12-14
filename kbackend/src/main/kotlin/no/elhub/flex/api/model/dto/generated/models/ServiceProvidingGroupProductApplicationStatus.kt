@@ -32,7 +32,6 @@ public enum class ServiceProvidingGroupProductApplicationStatus(
     private val mapping: Map<String, ServiceProvidingGroupProductApplicationStatus> =
         entries.associateBy(ServiceProvidingGroupProductApplicationStatus::value)
 
-    public fun fromValue(`value`: String): ServiceProvidingGroupProductApplicationStatus? =
-        mapping[value]
+    public fun fromValue(`value`: String): ServiceProvidingGroupProductApplicationStatus? = mapping[value]
   }
 }

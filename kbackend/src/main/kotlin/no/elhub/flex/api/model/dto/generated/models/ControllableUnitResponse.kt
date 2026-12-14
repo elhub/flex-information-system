@@ -42,22 +42,18 @@ public data class ControllableUnitResponse(
   @SerialName("status")
   public val status: ControllableUnitStatus,
   /**
-   * The regulation direction of the controllable unit. `up` means it can be used to increase
-   * production or decrease consumption, while `down` means to decrease production or increase
-   * consumption.
+   * The regulation direction of the controllable unit. `up` means it can be used to increase production or decrease consumption, while `down` means to decrease production or increase consumption.
    */
   @SerialName("regulation_direction")
   public val regulationDirection: ControllableUnitRegulationDirection,
   /**
-   * Maximum continuous active power (flexible power) that the controllable unit can produce or
-   * consume, i.e. deliver for balancing and congestion services, in kilowatts.
+   * Maximum continuous active power (flexible power) that the controllable unit can produce or consume, i.e. deliver for balancing and congestion services, in kilowatts.
    */
   @Contextual
   @SerialName("maximum_active_power")
   public val maximumActivePower: BigDecimal,
   /**
-   * Whether the controllable unit is small or not, following NCDR. Current threshold for this to be
-   * true is <= 50 kW of flexible power.
+   * Whether the controllable unit is small or not, following NCDR. Current threshold for this to be true is <= 50 kW of flexible power.
    */
   @SerialName("is_small")
   public val isSmall: Boolean? = null,

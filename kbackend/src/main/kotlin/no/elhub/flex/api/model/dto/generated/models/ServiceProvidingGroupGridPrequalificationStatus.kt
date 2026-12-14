@@ -30,7 +30,6 @@ public enum class ServiceProvidingGroupGridPrequalificationStatus(
     private val mapping: Map<String, ServiceProvidingGroupGridPrequalificationStatus> =
         entries.associateBy(ServiceProvidingGroupGridPrequalificationStatus::value)
 
-    public fun fromValue(`value`: String): ServiceProvidingGroupGridPrequalificationStatus? =
-        mapping[value]
+    public fun fromValue(`value`: String): ServiceProvidingGroupGridPrequalificationStatus? = mapping[value]
   }
 }

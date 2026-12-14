@@ -21,14 +21,12 @@ public data class AccountingPointMeteringGridAreaResponse(
   @SerialName("metering_grid_area_id")
   public val meteringGridAreaId: Long? = null,
   /**
-   * The date from which the accounting point belongs to the metering grid area. Midnight aligned on
-   * Norwegian timezone.
+   * The date from which the accounting point belongs to the metering grid area. Midnight aligned on Norwegian timezone.
    */
   @SerialName("valid_from")
   public val validFrom: Instant? = null,
   /**
-   * The date until which the accounting point belongs to the metering grid area. Midnight aligned
-   * on Norwegian timezone.
+   * The date until which the accounting point belongs to the metering grid area. Midnight aligned on Norwegian timezone.
    */
   @SerialName("valid_to")
   public val validTo: Instant? = null,

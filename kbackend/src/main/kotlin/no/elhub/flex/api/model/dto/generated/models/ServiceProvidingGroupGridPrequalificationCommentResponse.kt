@@ -7,8 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Response schema - Comment made by a party involved in a service providing group grid
- * prequalification.
+ * Response schema - Comment made by a party involved in a service providing group grid prequalification.
  */
 @Serializable
 public data class ServiceProvidingGroupGridPrequalificationCommentResponse(

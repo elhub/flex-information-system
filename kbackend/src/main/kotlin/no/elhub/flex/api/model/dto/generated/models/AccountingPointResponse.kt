@@ -47,8 +47,7 @@ public data class AccountingPointResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
-   * System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
    *
    * Example party types:
    *
@@ -84,8 +83,7 @@ public data class AccountingPointResponse(
   @SerialName("metering_grid_area")
   public val meteringGridArea: List<AccountingPointMeteringGridAreaResponse>? = null,
   /**
-   * Response schema - The electrical (topological) location of an accounting point in the common
-   * grid model (Nemo).
+   * Response schema - The electrical (topological) location of an accounting point in the common grid model (Nemo).
    */
   @SerialName("grid_location")
   public val gridLocation: AccountingPointGridLocationResponse? = null,

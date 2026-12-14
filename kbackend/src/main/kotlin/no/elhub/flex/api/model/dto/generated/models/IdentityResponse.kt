@@ -6,8 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Response schema - Resource uniquely identifying a user by linking its entity and the potentially
- * assumed party.
+ * Response schema - Resource uniquely identifying a user by linking its entity and the potentially assumed party.
  */
 @Serializable
 public data class IdentityResponse(
@@ -39,8 +38,7 @@ public data class IdentityResponse(
   /**
    * Response schema - Entity - Natural or legal person
    *
-   * An entity is a natural or legal person that can be a party in the Flexibility Information
-   * System.
+   * An entity is a natural or legal person that can be a party in the Flexibility Information System.
    *
    * Example entity types:
    *
@@ -52,8 +50,7 @@ public data class IdentityResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
-   * System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
    *
    * Example party types:
    *

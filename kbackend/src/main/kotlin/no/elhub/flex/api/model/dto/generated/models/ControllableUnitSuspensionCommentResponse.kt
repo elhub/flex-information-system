@@ -52,8 +52,7 @@ public data class ControllableUnitSuspensionCommentResponse(
   @SerialName("recorded_by")
   public val recordedBy: Long? = null,
   /**
-   * Response schema - The relation allowing an impacted system operator to temporarily suspend a
-   * controllable unit.
+   * Response schema - The relation allowing an impacted system operator to temporarily suspend a controllable unit.
    */
   @SerialName("controllable_unit_suspension")
   public val controllableUnitSuspension: ControllableUnitSuspensionResponse? = null,

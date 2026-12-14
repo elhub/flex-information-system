@@ -6,8 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for create operations - The relation allowing a procuring system operator to
- * temporarily suspend a service providing group from delivering products of certain types.
+ * Request schema for create operations - The relation allowing a procuring system operator to temporarily suspend a service providing group from delivering products of certain types.
  */
 @Serializable
 public data class ServiceProvidingGroupProductSuspensionCreateRequest(

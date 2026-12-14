@@ -33,22 +33,18 @@ public data class EntityClientResponse(
   @SerialName("client_id")
   public val clientId: String? = null,
   /**
-   * Reference to the party this client allows to assume. A null value means the client cannot
-   * assume any party.
+   * Reference to the party this client allows to assume. A null value means the client cannot assume any party.
    */
   @SerialName("party_id")
   public val partyId: Long? = null,
   /**
-   * List of scopes granted to the user when it logs in as an entity or when it acts as the party.
-   * When assuming a party through party membership, the least privileged set of scopes will be kept.
-   * Scopes are inspired from OAuth 2.0 and allow refinement of access control and privilege
-   * delegation mechanisms.
+   * List of scopes granted to the user when it logs in as an entity or when it acts as the party. When assuming a party through party membership, the least privileged set of scopes will be kept.
+   * Scopes are inspired from OAuth 2.0 and allow refinement of access control and privilege delegation mechanisms.
    */
   @SerialName("scopes")
   public val scopes: List<AuthScope>,
   /**
-   * The public key of the entity (X.509 SubjectPublicKeyInfo). For use with JWT grant
-   * authentication method.
+   * The public key of the entity (X.509 SubjectPublicKeyInfo). For use with JWT grant authentication method.
    */
   @SerialName("public_key")
   public val publicKey: String? = null,
@@ -65,8 +61,7 @@ public data class EntityClientResponse(
   /**
    * Response schema - Entity - Natural or legal person
    *
-   * An entity is a natural or legal person that can be a party in the Flexibility Information
-   * System.
+   * An entity is a natural or legal person that can be a party in the Flexibility Information System.
    *
    * Example entity types:
    *
@@ -78,8 +73,7 @@ public data class EntityClientResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
-   * System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
    *
    * Example party types:
    *
