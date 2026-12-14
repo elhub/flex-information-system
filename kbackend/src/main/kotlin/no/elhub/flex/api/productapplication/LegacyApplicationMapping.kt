@@ -20,66 +20,64 @@ private const val RAMPING_CAPABILITY = "ramping_capability"
 private const val RAMPING_DESCRIPTION = "ramping_description"
 
 /**
- * Keeps the deprecated fields of a product application and its `application_details` in sync, so that clients
- * can keep sending mFRR applications in the old format.
+ * Accepts mFRR applications in the old format, with the deprecated fields instead of `application_details`.
+ *
+ * - The old format is stored as before, and `application_details` is built from it.
+ * - The new format is stored in `application_details` only, and clears the deprecated fields.
+ * - A request cannot use both formats.
  *
  * TODO(phase 2): remove together with the deprecated fields.
  */
 object LegacyApplicationMapping {
     private val legacyFields = listOf(MAX_UP, MAX_DOWN, RAMPING_CAPABILITY, RAMPING_DESCRIPTION, ADDITIONAL_INFORMATION)
 
-    /** The fields that an mFRR section needs, which together make up the legacy mFRR fields. */
+    /** The fields of the mFRR section, which are deprecated fields of the application. */
     private val sectionFields = listOf(MAX_UP, MAX_DOWN, RAMPING_CAPABILITY, RAMPING_DESCRIPTION)
 
     /**
      * Maps the [body] of a create or update request, given the [current] application (null when creating).
-     * The sync only applies to applications with mFRR as only product type, and FCR applications must not
-     * use the deprecated fields.
+     * Only FCR applications and applications with mFRR as only product type have application details.
      */
-    fun apply(body: JsonObject, current: JsonObject?, types: List<ProductTypeRef>): Either<Violation, JsonObject> =
-        when {
-            types.any { it.group == FCR_GROUP } -> forFcr(body, current)
-            types.map { it.businessId } == listOf(MFRR) -> forMfrr(body, current)
+    fun apply(body: JsonObject, current: JsonObject?, types: List<ProductTypeRef>): Either<Violation, JsonObject> {
+        val isFcr = types.any { it.group == FCR_GROUP }
+        val isMfrr = types.map { it.businessId } == listOf(MFRR)
+        if (!isFcr && !isMfrr) return body.right()
+
+        val used = legacyFields.filter { body[it].isSet() }
+        return when {
+            body[APPLICATION_DETAILS] is JsonObject && used.isNotEmpty() ->
+                Violation(VAL013, "${used.joinToString()} cannot be used together with application_details").left()
+
+            body[APPLICATION_DETAILS] is JsonObject -> clearLegacy(body, current).right()
+
+            isFcr && used.isNotEmpty() ->
+                Violation(VAL013, "${used.joinToString()} cannot be used for FCR, use application_details").left()
+
+            isMfrr && legacyFields.any { it in body } -> fromLegacy(body, current)
+
             else -> body.right()
         }
+    }
 
-    private fun forFcr(body: JsonObject, current: JsonObject?): Either<Violation, JsonObject> {
-        val used = legacyFields.filter { body[it].isSet() }
-        if (used.isNotEmpty()) {
-            return Violation(VAL013, "${used.joinToString()} cannot be used for FCR, use application_details").left()
-        }
-        if (body[APPLICATION_DETAILS] !is JsonObject) return body.right()
-        // the application moved to FCR: the old values no longer apply
+    /** The new format: the deprecated fields of the application no longer apply. */
+    private fun clearLegacy(body: JsonObject, current: JsonObject?): JsonObject {
         val cleared = legacyFields.filter { it !in body && current?.get(it).isSet() }
-        return JsonObject(body + cleared.associateWith { JsonNull }).right()
+        return JsonObject(body + cleared.associateWith { JsonNull })
     }
 
-    private fun forMfrr(body: JsonObject, current: JsonObject?): Either<Violation, JsonObject> {
-        val legacyChanged = legacyFields.any { it in body }
-        val details = body[APPLICATION_DETAILS]
-        if (!legacyChanged && details == null) return body.right()
-
-        if (details !is JsonObject) {
-            return if (details == null) fromLegacy(body, current) else body.right()
-        }
-
-        val fromDetails = legacyOf(details)
-        val conflicting = legacyFields.filter { it in body && !same(body[it], fromDetails.getValue(it)) }
-        if (conflicting.isNotEmpty()) {
-            return Violation(
-                VAL013,
-                "${conflicting.joinToString()} differ from application_details, send only one of them",
-            ).left()
-        }
-        return JsonObject(body + fromDetails).right()
-    }
-
-    /** The old format: the application details are built from the deprecated fields, with those of [current] as fallback. */
+    /**
+     * The old format: the deprecated fields are completed with the values of [current], and the application
+     * details are built from them.
+     */
     private fun fromLegacy(body: JsonObject, current: JsonObject?): Either<Violation, JsonObject> {
-        val merged = legacyFields.associateWith { body[it] ?: current?.get(it) ?: JsonNull }
+        val currentDetails = current?.get(APPLICATION_DETAILS) as? JsonObject
+        val fromCurrentDetails = currentDetails?.let(::legacyOf).orEmpty()
+        val merged = legacyFields.associateWith { field ->
+            body[field] ?: current?.get(field)?.takeIf { it.isSet() } ?: fromCurrentDetails[field] ?: JsonNull
+        }
         val built = detailsOf(merged)
-        if (built != null) return JsonObject(body + (APPLICATION_DETAILS to built)).right()
-        return if (current?.get(APPLICATION_DETAILS).isSet()) {
+        if (built != null) return JsonObject(body + merged + (APPLICATION_DETAILS to built)).right()
+        return if (currentDetails != null) {
             Violation(VAL013, "${sectionFields.joinToString()} are required for manual frequency restoration").left()
         } else {
             // not an application with details: the rules of the database apply
@@ -108,13 +106,4 @@ object LegacyApplicationMapping {
     }
 
     private fun JsonElement?.isSet() = this != null && this !is JsonNull
-
-    private fun same(a: JsonElement?, b: JsonElement?): Boolean {
-        if (!a.isSet() || !b.isSet()) return !a.isSet() && !b.isSet()
-        val x = (a as? JsonPrimitive)?.contentOrNull
-        val y = (b as? JsonPrimitive)?.contentOrNull
-        val numberX = x?.toBigDecimalOrNull()
-        val numberY = y?.toBigDecimalOrNull()
-        return if (numberX != null && numberY != null) numberX.compareTo(numberY) == 0 else x == y
-    }
 }

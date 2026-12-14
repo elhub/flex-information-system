@@ -30,11 +30,12 @@ private val mfrrDetails = """
 private fun JsonObject.details() = this["application_details"] as JsonObject
 
 class LegacyApplicationMappingTest : FunSpec({
-    test("an mFRR application sent with the deprecated fields gets application details") {
+    test("an mFRR application in the old format keeps the deprecated fields and gets application details") {
         val body = json("""{$legacyBody, "additional_information": "Text"}""")
 
         val mapped = LegacyApplicationMapping.apply(body, null, listOf(mfrr)).shouldBeRight()
 
+        mapped["maximum_active_power_up"].toString() shouldBe "150.5"
         mapped.details() shouldBe json(
             """{"additional_information": "Text", "manual_frequency_restoration": {"manual_frequency_restoration": {
                 "maximum_active_power_up": 150.5, "maximum_active_power_down": 100,
@@ -42,32 +43,40 @@ class LegacyApplicationMappingTest : FunSpec({
         )
     }
 
-    test("an mFRR application sent with application details gets the deprecated fields") {
+    test("an mFRR application in the new format is stored in the application details only") {
         val body = json("""{"application_details": $mfrrDetails}""")
 
-        val mapped = LegacyApplicationMapping.apply(body, null, listOf(mfrr)).shouldBeRight()
-
-        mapped["maximum_active_power_up"].toString() shouldBe "150.5"
-        mapped["ramping_description"].toString() shouldBe "\"One by one\""
-        mapped["additional_information"] shouldBe JsonNull
+        LegacyApplicationMapping.apply(body, null, listOf(mfrr)) shouldBe Either.Right(body)
     }
 
-    test("an update of one deprecated field keeps the others of the current application") {
+    test("an update in the new format clears the deprecated fields of the current application") {
         val current = json("""{"id": 1, $legacyBody, "additional_information": null, "application_details": $mfrrDetails}""")
 
-        val mapped = LegacyApplicationMapping.apply(json("""{"maximum_active_power_up": 200}"""), current, listOf(mfrr)).shouldBeRight()
+        val mapped = LegacyApplicationMapping.apply(json("""{"application_details": $mfrrDetails}"""), current, listOf(mfrr)).shouldBeRight()
 
-        val section = ((mapped.details()["manual_frequency_restoration"] as JsonObject)["manual_frequency_restoration"] as JsonObject)
-        section["maximum_active_power_up"].toString() shouldBe "200"
-        section["ramping_capability"].toString() shouldBe "\"partial\""
+        mapped["maximum_active_power_up"] shouldBe JsonNull
+        mapped["ramping_description"] shouldBe JsonNull
+        mapped.containsKey("additional_information") shouldBe false
     }
 
-    test("the same values in both formats are accepted, and different values are not") {
-        val same = json("""{$legacyBody, "application_details": $mfrrDetails}""")
-        val different = json("""{"maximum_active_power_up": 1, "application_details": $mfrrDetails}""")
+    test("a request cannot use both formats") {
+        val both = json("""{"maximum_active_power_up": 150.5, "application_details": $mfrrDetails}""")
 
-        LegacyApplicationMapping.apply(same, null, listOf(mfrr)).shouldBeRight()
-        LegacyApplicationMapping.apply(different, null, listOf(mfrr)).shouldBeLeft().message shouldContain "differ from application_details"
+        LegacyApplicationMapping.apply(both, null, listOf(mfrr)).shouldBeLeft().message shouldContain "cannot be used together with application_details"
+    }
+
+    test("an update of one deprecated field is completed with the current fields, or the current details") {
+        val withColumns = json("""{"id": 1, $legacyBody, "additional_information": null, "application_details": $mfrrDetails}""")
+        val detailsOnly = json("""{"id": 1, "maximum_active_power_up": null, "application_details": $mfrrDetails}""")
+
+        for (current in listOf(withColumns, detailsOnly)) {
+            val mapped = LegacyApplicationMapping.apply(json("""{"maximum_active_power_up": 200}"""), current, listOf(mfrr)).shouldBeRight()
+
+            val section = ((mapped.details()["manual_frequency_restoration"] as JsonObject)["manual_frequency_restoration"] as JsonObject)
+            section["maximum_active_power_up"].toString() shouldBe "200"
+            section["ramping_capability"].toString() shouldBe "\"partial\""
+            mapped["ramping_description"].toString() shouldBe "\"One by one\""
+        }
     }
 
     test("an update that cannot make complete details is rejected when the application has details") {
