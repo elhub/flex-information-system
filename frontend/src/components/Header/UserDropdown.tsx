@@ -125,6 +125,10 @@ const UserDropdown = () => {
             icon: IconQuestionCircle,
             href: userGuideURL,
           },
+        ]
+      : []),
+    ...(userGuideCreateUsersURL
+      ? [
           {
             label: translate("text.user_dropdown_create_user_guide"),
             icon: IconQuestionCircle,
