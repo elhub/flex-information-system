@@ -122,14 +122,11 @@ const useMenuItems = () => {
                 label: translate("text.header_nav_user_guide"),
                 to: userGuideURL,
               },
-              ...(roleIdentity?.role === "flex_organisation"
-                ? [
-                    {
-                      label: translate("text.header_nav_create_user_guide"),
-                      to: userGuideCreateUsersURL,
-                    },
-                  ]
-                : []),
+
+              {
+                label: translate("text.header_nav_create_user_guide"),
+                to: userGuideCreateUsersURL,
+              },
             ],
           },
         ]

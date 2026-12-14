@@ -127,7 +127,7 @@ const UserDropdown = () => {
           },
         ]
       : []),
-    ...(userGuideCreateUsersURL && identity?.role === "flex_organisation"
+    ...(userGuideCreateUsersURL
       ? [
           {
             label: translate("text.user_dropdown_create_user_guide"),
