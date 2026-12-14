@@ -333,8 +333,8 @@ export const zSpgpaActivePower = z.object({
  * Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.
  */
 export const zSpgpaApplicationDetailsFcr = z.object({
-  service_provider_contact_information: z.string().max(512),
-  technical_contact_information: z.string().max(512),
+  service_provider_contact_information: z.string().min(1).max(512),
+  technical_contact_information: z.string().min(1).max(512),
   limited_energy_reservoir: z.boolean(),
   variable_production_consumption: z.boolean(),
   planned_prequalification_test_date: z.iso.date(),
@@ -349,7 +349,7 @@ export const zSpgpaApplicationDetailsMfrrSection = z.object({
   maximum_active_power_up: z.coerce.number().gte(0).lte(999999.999),
   maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
   ramping_capability: z.enum(["always", "partial", "never"]),
-  ramping_description: z.string(),
+  ramping_description: z.string().min(1),
 });
 
 /**
