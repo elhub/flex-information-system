@@ -244,6 +244,8 @@ export const ApplicationDetailsInputs = ({
   const translate = useTranslate();
   const layout = useApplicationDetailsLayout();
   const canWrite = useCanWriteApplicationDetails();
+  const productTypeIds = useWatch({ name: "product_type_ids" }) as
+    number[] | undefined;
 
   const additionalInformation = (
     <TextAreaInput
@@ -265,6 +267,16 @@ export const ApplicationDetailsInputs = ({
   );
 
   const sync = canWrite && <ApplicationDetailsSync layout={layout} />;
+
+  // the fields depend on the product types, so they are shown once one is selected
+  if (!productTypeIds?.length) {
+    return (
+      <>
+        {sync}
+        {additionalInformation}
+      </>
+    );
+  }
 
   if (layout.length === 0) {
     return (
