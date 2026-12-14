@@ -89,7 +89,7 @@ export const spgpaFormRefine =
     }
 
     const layout = applicationDetailsLayout(selected);
-    if (layout.length === 0) {
+    if (selected.length > 0 && layout.length === 0) {
       // product types without application details still use the deprecated fields
       for (const field of [
         "maximum_active_power_up",
