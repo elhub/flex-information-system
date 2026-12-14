@@ -1,8 +1,7 @@
 --liquibase formatted sql
 -- Manually managed file
 
--- changeset flex:energy-supplier-balance-responsibility-create runOnChange:false endDelimiter:--
---validCheckSum: 9:3e3749671951f267ae92a1209799a9b2
+-- changeset flex:energy-supplier-balance-responsibility-create runOnChange:true endDelimiter:--
 -- internal
 -- This table stores the balance responsible party chosen by each energy
 -- supplier in the different metering grid areas, in both possible directions.
