@@ -131,7 +131,9 @@ LANGUAGE plpgsql
 AS
 $$
 BEGIN
-    IF NULLIF(NEW.ramping_capability, '') IS NULL AND EXISTS (
+    -- applications with details have the ramping in application_details
+    IF NEW.application_details IS NULL
+    AND NULLIF(NEW.ramping_capability, '') IS NULL AND EXISTS (
        SELECT 1
        FROM unnest(NEW.product_type_ids) AS pt_update_id
        JOIN flex.product_type pt ON pt.id = pt_update_id
@@ -167,7 +169,9 @@ LANGUAGE plpgsql
 AS
 $$
 BEGIN
-    IF NULLIF(NEW.ramping_description, '') IS NULL AND EXISTS(
+    -- applications with details have the ramping in application_details
+    IF NEW.application_details IS NULL
+    AND NULLIF(NEW.ramping_description, '') IS NULL AND EXISTS(
        SELECT 1
        FROM unnest(NEW.product_type_ids) AS pt_update_id
        JOIN flex.product_type pt ON pt.id = pt_update_id
