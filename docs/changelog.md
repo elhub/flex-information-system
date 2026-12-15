@@ -4,6 +4,15 @@ This changelog tracks all changes that are visible in our API.
 
 <!-- markdownlint-disable MD013 -->
 
+## 2026-12-15
+
+* **Added `prequalified_to` field to the _Service Providing Group Product Application_ resource.**
+  It holds the time at which the prequalification or verification expires.
+
+## 2026-12-11
+
+* **Added `requested_at` field to the _Service Providing Group Product Application_ resource.**
+
 ## 2026-12-07
 
 * **Added the _Party Membership Setting_ resource.**
@@ -51,7 +60,3 @@ This changelog tracks all changes that are visible in our API.
 
 * **Initial public release of the Flexibility Information System API.**
   All endpoints are available under `Api-Version: 2026-06-08`.
-
-## 2026-12-11
-
-* **Added `requested_at` field to the _Service Providing Group Product Application_ resource.**

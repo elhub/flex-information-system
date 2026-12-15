@@ -154,12 +154,14 @@ const PrequalifiedToInput = ({
   value: string | null;
   onChange: (value: string | null) => void;
 }) => (
-  <FormItem id="spgpa-complete-at" size="large">
+  <FormItem id="spgpa-prequalified-to" size="large">
     <BodyText>
       In order to confirm this action, you must provide the time at which the
       prequalification will expire.
     </BodyText>
-    <FormItemLabel htmlFor="spgpa-complete-at">Prequalified to</FormItemLabel>
+    <FormItemLabel htmlFor="spgpa-prequalified-to">
+      Prequalified to
+    </FormItemLabel>
     <DateTimePicker
       id="spgpa-prequalified-to"
       selected={value ? parseISO(value, { in: tz("Europe/Oslo") }) : undefined}
@@ -229,7 +231,7 @@ const ActionButton = ({
             onChange={setPrequalifiedTo}
           />
         )}
-        {config.requiresComment && (
+        {(config.requiresComment || config.requiresPrequalifiedTo) && (
           <Textarea
             value={comment}
             onChange={(event) => setComment(event.target.value)}
@@ -244,6 +246,7 @@ const ActionButton = ({
     confirmText: config.label,
     confirmDisabled:
       (!!config.requiresCompleteAt && !completeAt) ||
+      (!!config.requiresPrequalifiedTo && !prequalifiedTo) ||
       (!!config.requiresComment && !comment.trim()),
     onConfirmMutation: {
       // The comment is written first: if it fails, the status is unchanged,
@@ -253,7 +256,11 @@ const ActionButton = ({
       mutationFn: async () => {
         const content = comment.trim();
 
-        if (config.requiresComment && postedComment.current !== content) {
+        if (
+          (config.requiresComment || config.requiresPrequalifiedTo) &&
+          content &&
+          postedComment.current !== content
+        ) {
           await createServiceProvidingGroupProductApplicationComment({
             body: {
               service_providing_group_product_application_id: spgpaId,
@@ -274,7 +281,7 @@ const ActionButton = ({
         setComment("");
       },
       onSettled: () => {
-        if (config.requiresComment) {
+        if (config.requiresComment || config.requiresPrequalifiedTo) {
           void queryClient.invalidateQueries({
             queryKey: ["spgpa_comments", spgpaId],
           });
