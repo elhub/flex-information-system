@@ -16,12 +16,6 @@ This changelog tracks all changes that are visible in our API.
   `manual_frequency_restoration_disruption` is renamed to
   `manual_frequency_restoration_disturbance`. The ids of the product types do not
   change.
-* **Added the `application_details` and `assessment_details` fields to the _Service Providing Group Product Application_ resource.**
-  They hold the product-specific details of the application and the response of the procuring system operator.
-  For now they are read-only, and are filled in for mFRR applications from the
-  deprecated fields.
-* **Deprecated the `maximum_active_power_up`, `maximum_active_power_down`, `additional_information`, `ramping_capability` and `ramping_description` fields of the _Service Providing Group Product Application_ resource.**
-  The values are moved to `application_details`.
 
 ## 2026-12-07
 
