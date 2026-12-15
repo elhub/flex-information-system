@@ -941,6 +941,10 @@ export const tooltips = {
     "When the product application was put to requested.",
   "service_providing_group_product_application.prequalification_expires_at":
     "When the prequalification expires.",
+  "service_providing_group_product_application.application_details":
+    "What the service provider applies for, keyed by product group and then by product type.",
+  "service_providing_group_product_application.assessment_details":
+    "The response of the procuring system operator, keyed by product group and then by product type.",
   "service_providing_group_product_application.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group_product_application.recorded_by":
@@ -977,6 +981,10 @@ export const tooltips = {
     "When the product application was put to requested.",
   "service_providing_group_product_application_history.prequalification_expires_at":
     "When the prequalification expires.",
+  "service_providing_group_product_application_history.application_details":
+    "What the service provider applies for, keyed by product group and then by product type.",
+  "service_providing_group_product_application_history.assessment_details":
+    "The response of the procuring system operator, keyed by product group and then by product type.",
   "service_providing_group_product_application_history.recorded_at":
     "When the resource was recorded (created or updated) in the system.",
   "service_providing_group_product_application_history.recorded_by":

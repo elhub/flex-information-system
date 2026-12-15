@@ -502,6 +502,92 @@ export type EventData =
       kind: "event.data.controllable_unit.lookup";
     } & EventDataControllableUnitLookup);
 
+/**
+ * Maximum active power in both regulation directions, in kilowatts.
+ */
+export type SpgpaActivePower = {
+  /**
+   * The maximum active power in regulation direction up. Stored in kilowatts.
+   */
+  maximum_active_power_up: number;
+  /**
+   * The maximum active power in regulation direction down. Stored in kilowatts.
+   */
+  maximum_active_power_down: number;
+};
+
+/**
+ * Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.
+ */
+export type SpgpaApplicationDetailsFcr = {
+  service_provider_contact_information: string;
+  technical_contact_information: string;
+  limited_energy_reservoir: boolean;
+  variable_production_consumption: boolean;
+  planned_prequalification_test_date: string;
+  /**
+   * Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are required, and must be equal.
+   */
+  automatic_frequency_containment_normal?: SpgpaActivePower;
+  /**
+   * Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions are required, use 0 for a direction that is not offered.
+   */
+  automatic_frequency_containment_disturbance?: SpgpaActivePower;
+};
+
+/**
+ * Application details of the product type Manual Frequency Restoration.
+ */
+export type SpgpaApplicationDetailsMfrrSection = {
+  /**
+   * The maximum active power in regulation direction up. Stored in kilowatts.
+   */
+  maximum_active_power_up: number;
+  /**
+   * The maximum active power in regulation direction down. Stored in kilowatts.
+   */
+  maximum_active_power_down: number;
+  ramping_capability: "always" | "partial" | "never";
+  ramping_description: string;
+};
+
+/**
+ * Application details of the group Manual Frequency Restoration.
+ */
+export type SpgpaApplicationDetailsMfrr = {
+  manual_frequency_restoration?: SpgpaApplicationDetailsMfrrSection;
+};
+
+/**
+ * What the service provider applies for, keyed by product group and then by product type. A group is present if and only if one of its product types is applied for.
+ */
+export type SpgpaApplicationDetails = {
+  additional_information?: string;
+  automatic_frequency_containment?: SpgpaApplicationDetailsFcr;
+  manual_frequency_restoration?: SpgpaApplicationDetailsMfrr;
+};
+
+/**
+ * Assessment of the group Automatic Frequency Containment by the procuring system operator.
+ */
+export type SpgpaAssessmentDetailsFcr = {
+  /**
+   * Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are required, and must be equal.
+   */
+  automatic_frequency_containment_normal?: SpgpaActivePower;
+  /**
+   * Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions are required, use 0 for a direction that is not offered.
+   */
+  automatic_frequency_containment_disturbance?: SpgpaActivePower;
+};
+
+/**
+ * The response of the procuring system operator, keyed by product group and then by product type.
+ */
+export type SpgpaAssessmentDetails = {
+  automatic_frequency_containment?: SpgpaAssessmentDetailsFcr;
+};
+
 export type NumericAggregation = {
   sum?: number;
   average?: number;
@@ -737,6 +823,8 @@ export type ServiceProvidingGroupProductApplicationStatus =
 
 /**
  * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
+ *
+ * @deprecated
  */
 export type ServiceProvidingGroupProductApplicationRampingCapability =
   "always" | "partial" | "never";
@@ -3123,14 +3211,20 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
   status?: ServiceProvidingGroupProductApplicationStatus;
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_up?: number;
+  maximum_active_power_up?: number | null;
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_down?: number;
+  maximum_active_power_down?: number | null;
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string | null;
   /**
@@ -3144,6 +3238,8 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string | null;
   /**
@@ -3158,6 +3254,14 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
    * When the prequalification expires.
    */
   prequalification_expires_at?: string | null;
+  /**
+   * What the service provider applies for, keyed by product group and then by product type.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
 };
 
 /**
@@ -3179,14 +3283,20 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
   status?: ServiceProvidingGroupProductApplicationStatus;
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number | null;
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number | null;
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string | null;
   /**
@@ -3200,6 +3310,8 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string | null;
   /**
@@ -3214,6 +3326,14 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
    * When the prequalification expires.
    */
   prequalification_expires_at?: string | null;
+  /**
+   * What the service provider applies for, keyed by product group and then by product type.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
 };
 
 /**
@@ -3239,14 +3359,20 @@ export type ServiceProvidingGroupProductApplication = {
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -3260,6 +3386,8 @@ export type ServiceProvidingGroupProductApplication = {
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -3278,6 +3406,14 @@ export type ServiceProvidingGroupProductApplication = {
    * When the prequalification expires.
    */
   prequalification_expires_at?: string;
+  /**
+   * What the service provider applies for, keyed by product group and then by product type.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -4674,14 +4810,20 @@ export type ServiceProvidingGroupProductApplicationHistory = {
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -4695,6 +4837,8 @@ export type ServiceProvidingGroupProductApplicationHistory = {
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -4713,6 +4857,14 @@ export type ServiceProvidingGroupProductApplicationHistory = {
    * When the prequalification expires.
    */
   prequalification_expires_at?: string;
+  /**
+   * What the service provider applies for, keyed by product group and then by product type.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -5953,14 +6105,20 @@ export type ServiceProvidingGroupProductApplicationWritable = {
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -5974,6 +6132,8 @@ export type ServiceProvidingGroupProductApplicationWritable = {
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -5988,6 +6148,14 @@ export type ServiceProvidingGroupProductApplicationWritable = {
    * When the prequalification expires.
    */
   prequalification_expires_at?: string;
+  /**
+   * What the service provider applies for, keyed by product group and then by product type.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * Embedded service_providing_group
    */
@@ -6913,14 +7081,20 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
   status: ServiceProvidingGroupProductApplicationStatus;
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_up: number;
+  maximum_active_power_up?: number;
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
+   *
+   * @deprecated
    */
-  maximum_active_power_down: number;
+  maximum_active_power_down?: number;
   /**
    * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   *
+   * @deprecated
    */
   additional_information?: string;
   /**
@@ -6934,6 +7108,8 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   *
+   * @deprecated
    */
   ramping_description?: string;
   /**
@@ -6948,6 +7124,14 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
    * When the prequalification expires.
    */
   prequalification_expires_at?: string;
+  /**
+   * What the service provider applies for, keyed by product group and then by product type.
+   */
+  application_details?: SpgpaApplicationDetails | null;
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  assessment_details?: SpgpaAssessmentDetails | null;
   /**
    * Reference to the resource that was updated.
    */
