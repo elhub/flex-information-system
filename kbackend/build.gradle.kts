@@ -36,6 +36,8 @@ dependencies {
     implementation(libs.storage.pdfbox)
     // Caching
     implementation(libs.caching.caffeine)
+    // Request validation against the OpenAPI document
+    implementation(libs.validation.json.schema)
     // Unit Testing
     testImplementation(testFixtures(libs.elhub.jsonapi))
     testImplementation(libs.database.postgresql)

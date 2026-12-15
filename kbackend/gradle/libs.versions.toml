@@ -115,6 +115,7 @@ test-wiremock = { group = "org.wiremock", name = "wiremock", version.ref = "wire
 storage-aws-s3 = { group = "aws.sdk.kotlin", name = "s3", version.ref = "aws-sdk-kotlin" }
 storage-pdfbox = { group = "org.apache.pdfbox", name = "pdfbox", version.ref = "pdfbox" }
 caching-caffeine = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "caffeine" }
+validation-json-schema = { group = "com.networknt", name = "json-schema-validator", version.ref = "json-schema-validator" }
 
 [metadata]
 format.version = "1.1"
@@ -159,3 +160,4 @@ aws-sdk-kotlin = "1.9.56"
 pdfbox = "3.0.8"
 s3mock = "5.2.3"
 caffeine = "3.3.1"
+json-schema-validator = "2.0.8"         # 2.x uses Jackson 2, like the rest of kbackend
