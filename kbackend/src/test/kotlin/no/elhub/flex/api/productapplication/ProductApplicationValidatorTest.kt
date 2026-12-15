@@ -69,29 +69,6 @@ class ProductApplicationValidatorTest : FunSpec({
             ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(normal = power(12, 10))).single().message shouldContain "must be equal"
             ProductApplicationValidator.validateApplicationDetails(listOf(fcrDisturbance), fcr(normal = null, disturbance = power(12, 0))).shouldBeEmpty()
         }
-
-        test("need both directions, a power in range, and no unknown fields") {
-            ProductApplicationValidator.validateApplicationDetails(listOf(fcrDisturbance), fcr(normal = null, disturbance = """{"maximum_active_power_up": 1}""")).single()
-                .message shouldContain "maximum_active_power_down"
-            ProductApplicationValidator.validateApplicationDetails(listOf(fcrDisturbance), fcr(normal = null, disturbance = power(-1, 0))).single().message shouldContain "must be between 0"
-            ProductApplicationValidator.validateApplicationDetails(
-                listOf(fcrDisturbance),
-                fcr(normal = null, disturbance = """{"maximum_active_power_up": 1.0001, "maximum_active_power_down": 0}"""),
-            ).single().message shouldContain "at most 3 decimals"
-            ProductApplicationValidator.validateApplicationDetails(listOf(fcrDisturbance), fcr(normal = null, disturbance = power(1, 1).replace("}", ""","extra": 1}"""))).single().message shouldContain "extra"
-        }
-
-        test("of mFRR need all its fields") {
-            val valid = Json.parseToJsonElement(
-                """{"manual_frequency_restoration": {"manual_frequency_restoration": {
-                    "maximum_active_power_up": 1, "maximum_active_power_down": 0,
-                    "ramping_capability": "always", "ramping_description": "text"}}}""",
-            )
-            val blank = Json.parseToJsonElement(valid.toString().replace("\"text\"", "\" \""))
-
-            ProductApplicationValidator.validateApplicationDetails(listOf(mfrr), valid).shouldBeEmpty()
-            ProductApplicationValidator.validateApplicationDetails(listOf(mfrr), blank).single().message shouldContain "ramping_description must not be empty"
-        }
     }
 
     context("the assessment details") {

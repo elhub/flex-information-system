@@ -8,6 +8,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.decodeFromJsonElement
+import no.elhub.flex.api.model.dto.generated.models.SpgpaActivePower
 import no.elhub.flex.api.model.dto.generated.models.SpgpaApplicationDetails
 import no.elhub.flex.api.model.dto.generated.models.SpgpaAssessmentDetails
 import no.elhub.flex.api.productapplication.ProductApplicationRegistry.FCR_DISTURBANCE
@@ -60,8 +61,9 @@ object ProductApplicationValidator {
             return if (expected.isEmpty()) emptyList() else listOf(required(APPLICATION_DETAILS, expected))
         }
         val decoded = decode<SpgpaApplicationDetails>(APPLICATION_DETAILS, details).getOrElse { return listOf(it) }
-        return compareSections(APPLICATION_DETAILS, expected, decoded.sections()).map { Violation(VAL013, it) } +
-            applicationValues(decoded).map { Violation(VAL013, it) }
+        val normal = decoded.automaticFrequencyContainment?.automaticFrequencyContainmentNormal
+        return (compareSections(APPLICATION_DETAILS, expected, decoded.sections()) + equalPower("$APPLICATION_DETAILS.$FCR_GROUP.$FCR_NORMAL", normal))
+            .map { Violation(VAL013, it) }
     }
 
     /** SPGPA-VAL013: the assessment details match the product types and are valid. */
@@ -69,12 +71,21 @@ object ProductApplicationValidator {
         if (details == null || details is JsonNull) return emptyList()
         val expected = expectedSections(types) { it.assessment }
         val decoded = decode<SpgpaAssessmentDetails>(ASSESSMENT_DETAILS, details).getOrElse { return listOf(it) }
-        val values = decoded.automaticFrequencyContainment?.let {
-            power("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_NORMAL", it.automaticFrequencyContainmentNormal, equal = true) +
-                power("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_DISTURBANCE", it.automaticFrequencyContainmentDisturbance)
-        }.orEmpty()
-        return (compareSections(ASSESSMENT_DETAILS, expected, decoded.sections()) + values).map { Violation(VAL013, it) }
+        val normal = decoded.automaticFrequencyContainment?.automaticFrequencyContainmentNormal
+        return (compareSections(ASSESSMENT_DETAILS, expected, decoded.sections()) + equalPower("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_NORMAL", normal))
+            .map { Violation(VAL013, it) }
     }
+
+    /**
+     * FCR-N has the same power in both directions. The other rules of the values are in the OpenAPI document, but
+     * JSON Schema cannot compare two fields.
+     */
+    private fun equalPower(path: String, power: SpgpaActivePower?): List<String> =
+        if (power != null && power.maximumActivePowerUp.compareTo(power.maximumActivePowerDown) != 0) {
+            listOf("$path.maximum_active_power_up and maximum_active_power_down must be equal")
+        } else {
+            emptyList()
+        }
 
     private fun required(root: String, expected: SectionMap) =
         Violation(VAL013, "$root is required for product type ${expected.values.flatten().joinToString()}")

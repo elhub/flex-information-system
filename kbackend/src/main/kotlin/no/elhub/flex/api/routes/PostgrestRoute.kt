@@ -1,6 +1,5 @@
 package no.elhub.flex.api.routes
 
-import arrow.core.Either
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.ParametersBuilder
@@ -48,12 +47,8 @@ suspend fun handlePostgrestRoute(
     buildPostgrestRequest(method, upstreamPath, query, scopes, headers, relations, asset).fold(
         ifLeft = { call.respondRejection(it) },
         ifRight = { request ->
-            val received = if (method == HttpMethod.Post || method == HttpMethod.Patch) call.receive<ByteArray>() else null
-            when (val body = received?.let { variant.transformBody(call, method, path, it) }) {
-                is Either.Left -> call.respondRejection(body.value)
-                is Either.Right -> postgrest.forward(call, method, request, body.value)
-                null -> postgrest.forward(call, method, request, null)
-            }
+            val body = if (method == HttpMethod.Post || method == HttpMethod.Patch) call.receive<ByteArray>() else null
+            postgrest.forward(call, method, request, body)
         },
     )
 }
