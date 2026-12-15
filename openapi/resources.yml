@@ -4529,9 +4529,9 @@ resources:
         nullable: true
         example: "2022-08-08T12:00:00+02"
         x-intl:
-          en: Expiry date
-          nb: Utløpsdato
-          nn: Utløpsdato
+          en: Prequalified to
+          nb: Prekvalifisert til
+          nn: Prekvalifisert til
       requested_at:
         description: When the product application was put to requested.
         format: date-time

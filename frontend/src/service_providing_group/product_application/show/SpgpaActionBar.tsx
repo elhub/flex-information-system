@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslate } from "ra-core";
-import { formatISO, parseISO } from "date-fns";
+import { addYears, formatISO, parseISO } from "date-fns";
 import { tz } from "@date-fns/tz";
 import { useConfirmAction } from "../../../components/ConfirmAction";
 import {
@@ -31,7 +31,7 @@ type ActionConfig = {
   className?: string;
   // whether the SO/FISO must input `complete_at` to confirm this action (cf SPGPA-VAL011)
   requiresCompleteAt?: boolean;
-  requiresExpiryDate?: boolean;
+  requiresPrequalifiedTo?: boolean;
   // whether the SO/FISO must add a comment (visible to all involved parties)
   requiresComment?: boolean;
   commentPlaceholder?: string;
@@ -89,7 +89,7 @@ const getSystemOperatorActions = (
           confirmTitle: "Mark as prequalified",
           confirmContent: "This will mark the application as prequalified.",
           variant: "primary",
-          requiresExpiryDate: true,
+          requiresPrequalifiedTo: true,
         },
         rejectAction,
       ];
@@ -147,29 +147,73 @@ const CompleteAtInput = ({
   </FormItem>
 );
 
+const PrequalifiedToInput = ({
+  value,
+  onChange,
+}: {
+  value: string | null;
+  onChange: (value: string | null) => void;
+}) => (
+  <FormItem id="spgpa-complete-at" size="large">
+    <BodyText>
+      In order to confirm this action, you must provide the time at which the
+      prequalification will expire.
+    </BodyText>
+    <FormItemLabel htmlFor="spgpa-complete-at">Prequalified to</FormItemLabel>
+    <DateTimePicker
+      id="spgpa-prequalified-to"
+      selected={value ? parseISO(value, { in: tz("Europe/Oslo") }) : undefined}
+      onChange={(date) =>
+        onChange(
+          date
+            ? formatISO(date, {
+                representation: "complete",
+                in: tz("Europe/Oslo"),
+              })
+            : null,
+        )
+      }
+      size="large"
+      navigateButtons={false}
+      fixedPopperPosition
+    />
+  </FormItem>
+);
+
 const ActionButton = ({
   config,
   spgpaId,
   spgId,
   defaultCompleteAt,
+  defaultPrequalifiedTo,
 }: {
   config: ActionConfig;
   spgpaId: number;
   spgId: number;
   defaultCompleteAt: string;
+  defaultPrequalifiedTo: string;
 }) => {
   const queryClient = useQueryClient();
   const [completeAt, setCompleteAt] = useState<string | null>(
     config.requiresCompleteAt ? defaultCompleteAt : null,
   );
 
+  const [prequalifiedTo, setPrequalifiedTo] = useState<string | null>(
+    config.requiresPrequalifiedTo ? defaultPrequalifiedTo : null,
+  );
+
   const [comment, setComment] = useState("");
   // content of a comment already saved by an attempt whose status update failed
   const postedComment = useRef<string | null>(null);
 
-  const payload = config.requiresCompleteAt
-    ? { ...config.payload, complete_at: completeAt ?? undefined }
-    : config.payload;
+  let payload: ServiceProvidingGroupProductApplicationUpdateRequest =
+    config.requiresCompleteAt
+      ? { ...config.payload, complete_at: completeAt ?? undefined }
+      : config.payload;
+
+  payload = config.requiresPrequalifiedTo
+    ? { ...payload, prequalified_to: prequalifiedTo ?? undefined }
+    : payload;
 
   const { buttonProps, dialog } = useConfirmAction({
     title: config.confirmTitle,
@@ -178,6 +222,12 @@ const ActionButton = ({
         <p>{config.confirmContent}</p>
         {config.requiresCompleteAt && (
           <CompleteAtInput value={completeAt} onChange={setCompleteAt} />
+        )}
+        {config.requiresPrequalifiedTo && (
+          <PrequalifiedToInput
+            value={prequalifiedTo}
+            onChange={setPrequalifiedTo}
+          />
         )}
         {config.requiresComment && (
           <Textarea
@@ -266,6 +316,12 @@ export const SpgpaActionBar = ({ spgpa, role }: Props) => {
     return null;
   }
 
+  //default is set to 5 years into the future
+  const defaultPrequalifiedTo = formatISO(
+    addYears(parseISO(spgpa.created_at, { in: tz("Europe/Oslo") }), 5),
+    { representation: "complete", in: tz("Europe/Oslo") },
+  );
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       {actions.map((config) => (
@@ -275,6 +331,7 @@ export const SpgpaActionBar = ({ spgpa, role }: Props) => {
           spgpaId={spgpa.id}
           spgId={spgpa.service_providing_group_id}
           defaultCompleteAt={spgpa.created_at}
+          defaultPrequalifiedTo={defaultPrequalifiedTo}
         />
       ))}
     </div>
