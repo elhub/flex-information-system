@@ -6,6 +6,7 @@ import { BodyText } from "../components/ui";
 import { usePartyOptions } from "../hooks/partyOptions";
 import type { Notice } from "../generated-client";
 import { noticeStatusVariantMap } from "./noticeStatus";
+import { tooltips } from "../tooltip/tooltips";
 import noticeTypes from "./noticeTypes";
 import { useNoticeSourceText } from "./NoticeSource";
 import { useNoticeList } from "./useNoticeList";
@@ -25,6 +26,7 @@ export const NoticeList = () => {
       "flexibility_information_system_operator",
     ],
     isFiso,
+    true,
   );
 
   const filters: ListFilterDef[] = [
@@ -35,6 +37,7 @@ export const NoticeList = () => {
             source: "party_id",
             className: "w-[24rem]",
             label: translate("field.notice.party_id"),
+            tooltip: tooltips["notice.party_id"],
             options: parties.data ?? [],
           },
         ]
@@ -44,6 +47,7 @@ export const NoticeList = () => {
       source: "type",
       className: "w-[24rem]",
       label: translate("field.notice.type"),
+      tooltip: tooltips["notice.type"],
       options: noticeTypes.map((nt) => ({ value: nt.id, label: nt.label })),
     },
     {
