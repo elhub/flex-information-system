@@ -121,53 +121,198 @@ application etc.
 
 ## Test data viewer
 
-Use the input boxes to change the SSN suffix and the user's first name.
+Use the input boxes to change the user id, first name and last name.
 Your test data will show up below.
 
 > [!TIP]
-> The values for the common test user is `0` and `Felles`.
+> The values for the common test user are `0`, `Felles` and `Felles`. The
+> viewer defaults to John Doe, user id `34`.
 <script type="text/javascript">
 
     // https://alpinejs.dev/advanced/csp
     document.addEventListener('alpine:init', () => {
+        const pad = (n, len) => String(n).padStart(len, '0');
+        const gs1Check = (code) => {
+            const sum = code.split('').reverse()
+                .map((n, i) => n * (i % 2 ? 1 : 3))
+                .reduce((sum, n) => sum + n, 0);
+            return Math.ceil(sum / 10) * 10 - sum;
+        };
+        const eicCode = (c) => c === '-' ? 36 : parseInt(c, 36);
+        const eicChar = (n) => n === 36 ? '-' : n.toString(36).toUpperCase();
+        const eicCheck = (code) => {
+            const sum = code.split('')
+                .reduce((sum, c, i) => sum + (16 - i) * eicCode(c), 0);
+            return eicChar(36 - ((sum - 1) % 37));
+        };
+        const organisations = [
+            { name: 'CSO AS', parties: [
+                { name: 'CSO Alpha', type: 'SO' },
+                { name: 'CSO Beta', type: 'SO' } ] },
+            { name: 'PSO AS', parties: [
+                { name: 'PSO', type: 'SO' } ] },
+            { name: 'SP AS', parties: [
+                { name: 'SP Gamma', type: 'SP' },
+                { name: 'SP Delta', type: 'SP' } ] },
+            { name: 'Kraft AS', parties: [
+                { name: 'Kraft ES', type: 'ES' },
+                { name: 'Kraft BRP', type: 'BRP' } ] },
+            { name: 'Strøm AS', parties: [
+                { name: 'Strøm ES', type: 'ES' },
+                { name: 'Strøm BRP', type: 'BRP' } ] },
+        ];
+        const csoCount = 2;
+        const mgasPerCso = 5;
+        const accountingPointsPerMga = 100;
+        const priceAreas = 5;
+
         Alpine.data('testdatainfo', () => {
             return {
-                suffix: 0,
-                firstName: 'Felles',
-                parties: ['BRP','EU','ES','SO','SP','TP','FISO'],
-                numAccountingPoints: 1000,
-                calculateCheckDigit(code) {
-                    const sum = code.split('')
-                        .reverse()
-                        .map((n, i) => n * (i % 2 ? 1 : 3))
-                        .reduce((sum, n) => sum + n, 0)
-
-                    const roundedUp = Math.ceil(sum / 10) * 10;
-
-                    const checkDigit = roundedUp - sum;
-
-                    return checkDigit;
+                userId: 34,
+                firstName: 'John',
+                lastName: 'Doe',
+                csoFilter: '',
+                priceAreaFilter: '',
+                rowCount: 0,
+                setCsoFilter(event) {
+                    this.csoFilter = event.target.value;
+                    this.refresh();
                 },
-                generateGLN() {
-                    var index = this.$data.index;
-                    const base = '13370' + this.suffix.toString().padStart(3, '0') + index.toString().padStart(4, '0');
-                    return base + this.calculateCheckDigit(base);
+                setPriceAreaFilter(event) {
+                    this.priceAreaFilter = event.target.value;
+                    this.refresh();
                 },
-                generateGSRN() {
-                    var index = this.$data.index - 1;
-                    const base = '13370000000' + this.suffix.toString().padStart(3, '0') + index.toString().padStart(3, '0');
-                    return base + this.calculateCheckDigit(base);
+                gln(increment) {
+                    const base = '7081' + pad(this.userId, 4) + pad(increment, 4);
+                    return base + gs1Check(base);
+                },
+                gsrn(mgaIncrement, increment) {
+                    const base = '70705' + pad(this.userId, 4)
+                        + pad(mgaIncrement, 4) + pad(increment, 4);
+                    return base + gs1Check(base);
+                },
+                eicY(increment) {
+                    const user = pad(this.userId, 4) + pad(increment, 4);
+                    for (let part = 0; ; part++) {
+                        const base = '50Y-' + pad(part, 2) + '-' + user;
+                        const check = eicCheck(base);
+                        if (check !== '-') return base + check;
+                    }
                 },
                 setFirstName(event) {
                     this.firstName = event.target.value;
+                    this.refresh();
                 },
-                setSuffix(event) {
-                    this.suffix = event.target.value;
+                setLastName(event) {
+                    this.lastName = event.target.value;
+                    this.refresh();
                 },
-                partyName() {
-                    var party = this.$data.party;
-                    return this.firstName + ' ' + party;
-                }
+                setUserId(event) {
+                    this.userId = Math.max(0, parseInt(event.target.value) || 0);
+                    this.refresh();
+                },
+                get birthDate() {
+                    const d = new Date(Date.UTC(1990, 11, 31 + this.userId));
+                    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1, 2)
+                        + '-' + pad(d.getUTCDate(), 2);
+                },
+                get ssn() {
+                    const d = this.birthDate.split('-');
+                    return d[2] + d[1] + d[0].slice(2) + pad(this.userId, 5);
+                },
+                get email() {
+                    return (this.firstName + '.' + this.lastName).toLowerCase()
+                        + '@flex.test';
+                },
+                get orgs() {
+                    let gln = 1;
+                    return organisations.map((org, i) => ({
+                        name: this.firstName + ' ' + org.name,
+                        orgNumber: '9' + pad(this.userId, 4) + pad(i + 1, 4),
+                        parties: org.parties.map((p) => ({
+                            type: p.type,
+                            name: this.firstName + ' ' + p.name,
+                            gln: this.gln(gln++),
+                        })),
+                    }));
+                },
+                get endUserParties() {
+                    return [
+                        {
+                            name: this.firstName + ' EU',
+                            id: this.ssn,
+                            owner: this.firstName + ' ' + this.lastName
+                                + ' Personal (' + this.ssn + ')',
+                        },
+                        {
+                            name: this.firstName + ' Strømkunde EU',
+                            id: '9' + pad(this.userId, 4)
+                                + pad(organisations.length + 1, 4),
+                            owner: this.firstName + ' Strømkunde AS (9'
+                                + pad(this.userId, 4)
+                                + pad(organisations.length + 1, 4) + ')',
+                        },
+                    ];
+                },
+                get mgas() {
+                    const result = [];
+                    for (let c = 0; c < csoCount; c++) {
+                        const cso = organisations[0].parties[c];
+                        for (let i = 1; i <= mgasPerCso; i++) {
+                            const increment = c * mgasPerCso + i;
+                            result.push({
+                                increment: increment,
+                                eic: this.eicY(increment),
+                                name: this.firstName + ' MGA ' + increment,
+                                cso: this.firstName + ' ' + cso.name,
+                                priceArea: 'NO' + ((increment - 1) % priceAreas + 1),
+                            });
+                        }
+                    }
+                    return result;
+                },
+                get accountingPoints() {
+                    const eu = this.endUserParties;
+                    const result = [];
+                    for (const mga of this.mgas) {
+                        for (let i = 1; i <= accountingPointsPerMga; i++) {
+                            result.push({
+                                gsrn: this.gsrn(mga.increment, i),
+                                cso: mga.cso,
+                                priceArea: mga.priceArea,
+                                endUser: eu[i % 2 ? 0 : 1].name,
+                                endUserId: eu[i % 2 ? 0 : 1].id,
+                            });
+                        }
+                    }
+                    return result;
+                },
+                get csoOptions() {
+                    return organisations[0].parties.slice(0, csoCount)
+                        .map((p) => ({ value: p.name, label: this.firstName + " " + p.name }));
+                },
+                get priceAreaOptions() {
+                    return Array.from({ length: priceAreas }, (_, i) => 'NO' + (i + 1));
+                },
+                // Renders the table as one HTML string, computed once per change.
+                // Per-row bindings are far too slow for 1000 rows.
+                refresh() {
+                    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+                    const cso = this.csoFilter;
+                    const area = this.priceAreaFilter;
+                    const rows = this.accountingPoints.filter((ap) =>
+                        (!cso || ap.cso.endsWith(' ' + cso))
+                        && (!area || ap.priceArea === area));
+                    this.rowCount = rows.length;
+                    this.$refs.rows.innerHTML = rows.map((ap) => '<tr><td>' + ap.gsrn
+                        + '</td><td>' + esc(ap.cso)
+                        + '</td><td>' + ap.priceArea
+                        + '</td><td>' + esc(ap.endUser)
+                        + '</td><td>' + ap.endUserId + '</td></tr>').join('');
+                },
+                init() {
+                    this.refresh();
+                },
             }
         })
     })
@@ -186,38 +331,93 @@ Your test data will show up below.
         }
     </style>
     <div class="input-box">
-        <label for="suffix">SSN Suffix:</label>
-        <input id="suffix" type="number" :value="suffix" @input="setSuffix" min="0" max="999" />
+        <label for="userId">User id:</label>
+        <input id="userId" type="number" :value="userId" @input.debounce.500ms="setUserId" min="0" max="9999" />
     </div>
     <div class="input-box">
-        <label for="firstName">User Firstname:</label>
-        <input id="firstName" type="text" :value="firstName" @input="setFirstName" pattern="[A-Za-z]+" />
+        <label for="firstName">First name:</label>
+        <input id="firstName" type="text" :value="firstName" @input.debounce.500ms="setFirstName" pattern="[A-Za-z]+" />
+    </div>
+    <div class="input-box">
+        <label for="lastName">Last name:</label>
+        <input id="lastName" type="text" :value="lastName" @input.debounce.500ms="setLastName" pattern="[A-Za-z]+" />
     </div>
 
-    <h3>Parties</h3>
+    <h3>Identifiers</h3>
+    <ul>
+        <li>Birth date: <span x-text="birthDate"></span></li>
+        <li>Social security number (end user): <span x-text="ssn"></span></li>
+        <li>Email (professional user): <span x-text="email"></span></li>
+    </ul>
+
+    <h3>Organisations and parties</h3>
     <p>
-        These are the test parties for <em x-text="firstName"></em>.
+        These are the organisations and parties of <em x-text="firstName"></em>.
+        The professional user acts on behalf of all of them.
     </p>
     <ul>
-        <template x-for="(party, index) in parties">
+        <template x-for="org in orgs">
             <li>
-                <span x-text="generateGLN"></span>
+                <span x-text="org.orgNumber"></span>
                 -
-                <span x-text="partyName"></span>
+                <span x-text="org.name"></span>
+                <ul>
+                    <template x-for="party in org.parties">
+                        <li>
+                            <span x-text="party.gln"></span>
+                            -
+                            <span x-text="party.name"></span>
+                            (<span x-text="party.type"></span>)
+                        </li>
+                    </template>
+                </ul>
             </li>
-
         </template>
     </ul>
+
+    <h3>End user parties</h3>
+    <ul>
+        <template x-for="eu in endUserParties">
+            <li>
+                <span x-text="eu.name"></span>
+                - owned by <span x-text="eu.owner"></span>
+            </li>
+        </template>
+    </ul>
+
     <h3>Accounting points</h3>
     <p>
         This list contains 1000 accounting points where
-        <em x-text="firstName"></em> is the connecting system operator.
+        <em x-text="firstName"></em> is the connecting system operator (CSO).
+        Showing <span x-text="rowCount"></span>.
     </p>
-    <ul>
-        <template x-for="index in numAccountingPoints">
-            <li>
-                <span x-text="generateGSRN"></span>
-            </li>
-        </template>
+    <div class="input-box">
+        <label for="csoFilter">CSO:</label>
+        <select id="csoFilter" @change="setCsoFilter">
+            <option value="">All</option>
+            <template x-for="cso in csoOptions">
+                <option :value="cso.value" x-text="cso.label"></option>
+            </template>
+        </select>
+        <label for="priceAreaFilter">Price area:</label>
+        <select id="priceAreaFilter" @change="setPriceAreaFilter">
+            <option value="">All</option>
+            <template x-for="area in priceAreaOptions">
+                <option :value="area" x-text="area"></option>
+            </template>
+        </select>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Accounting point (GSRN)</th>
+                <th>CSO</th>
+                <th>Price area</th>
+                <th>End user</th>
+                <th>End user identifier</th>
+            </tr>
+        </thead>
+        <tbody x-ref="rows"></tbody>
+    </table>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3/dist/cdn.min.js"></script>
