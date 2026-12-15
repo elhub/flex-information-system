@@ -14,14 +14,11 @@ CREATE TABLE IF NOT EXISTS service_providing_group_product_application (
         product_type_ids_exists(product_type_ids)
     ),
     status text NOT NULL DEFAULT 'requested',
-    -- the legacy fields are deprecated, the details are the source of truth
-    maximum_active_power_up decimal(9, 3) NULL,
-    maximum_active_power_down decimal(9, 3) NULL,
+    maximum_active_power_up decimal(9, 3) NOT NULL,
+    maximum_active_power_down decimal(9, 3) NOT NULL,
     additional_information text NULL,
     ramping_capability text NULL,
     ramping_description text NULL,
-    application_details jsonb NULL,
-    assessment_details jsonb NULL,
     prequalified_at timestamp with time zone NULL,
     verified_at timestamp with time zone NULL,
     created_at timestamp with time zone NOT NULL DEFAULT current_timestamp,
@@ -41,18 +38,6 @@ CREATE TABLE IF NOT EXISTS service_providing_group_product_application (
             'rejected',
             'inactive'
         )
-    ),
-    CONSTRAINT spg_product_application_maximum_active_power_required_check
-    CHECK (
-        application_details IS NOT null
-        OR (
-            maximum_active_power_up IS NOT null
-            AND maximum_active_power_down IS NOT null
-        )
-    ),
-    CONSTRAINT spg_product_application_details_object_check CHECK (
-        coalesce(jsonb_typeof(application_details), 'object') = 'object'
-        AND coalesce(jsonb_typeof(assessment_details), 'object') = 'object'
     ),
     CONSTRAINT spg_product_application_maximum_active_power_up_check CHECK (
         maximum_active_power_up >= 0
