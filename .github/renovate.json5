@@ -39,6 +39,13 @@
             "matchFileNames": ["frontend/**"],
             "allowedVersions": "<8",
         },
+        // cross-spawn 8 drops the named `sync` export that @hey-api/shared imports.
+        // Remove when @hey-api/openapi-ts supports cross-spawn 8.
+        {
+            "matchPackageNames": ["cross-spawn"],
+            "matchFileNames": ["frontend/**"],
+            "allowedVersions": "<8",
+        },
         {
             "groupName": "local",
             "matchFileNames": ["pyproject.toml", "uv.lock" ],
