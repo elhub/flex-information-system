@@ -122,7 +122,7 @@ PYEOF
 	rm -rf "$generated_dir"
 	mkdir -p "$generated_dir"
 
-	docker run --rm --user "$(id -u):$(id -g)" -v "$topdir":/workspace ghcr.io/fabrikt-io/fabrikt:latest \
+	docker run --rm --user "$(id -u):$(id -g)" -v "$topdir":/workspace ghcr.io/fabrikt-io/fabrikt:27.4.2 \
 		--output-directory 'kbackend' \
 		--base-package "$base_package" \
 		--api-file "$tmp_rel" \
