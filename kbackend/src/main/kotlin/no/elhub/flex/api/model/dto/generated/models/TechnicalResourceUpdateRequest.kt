@@ -6,7 +6,6 @@ import kotlin.collections.List
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
 
 /**
  * Request schema for update operations - Technical unit being part of a controllable unit.
@@ -19,12 +18,14 @@ public data class TechnicalResourceUpdateRequest(
   @SerialName("name")
   public val name: String? = null,
   /**
-   * Technologies of the technical resource. Multiple technologies can be given, e.g. solar and battery for hybrid inverters.
+   * Technologies of the technical resource. Multiple technologies can be given, e.g. solar and
+   * battery for hybrid inverters.
    */
   @SerialName("technology")
-  public val technology: List<JsonElement>? = null,
+  public val technology: List<Technology>? = null,
   /**
-   * Rated power in kilowatts. This is the maximum nominal continuous power of the device, typically defined by the manufacturer.
+   * Rated power in kilowatts. This is the maximum nominal continuous power of the device, typically
+   * defined by the manufacturer.
    */
   @Contextual
   @SerialName("maximum_active_power")

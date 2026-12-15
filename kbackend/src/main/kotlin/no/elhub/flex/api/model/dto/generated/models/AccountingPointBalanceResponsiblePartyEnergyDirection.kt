@@ -22,6 +22,7 @@ public enum class AccountingPointBalanceResponsiblePartyEnergyDirection(
     private val mapping: Map<String, AccountingPointBalanceResponsiblePartyEnergyDirection> =
         entries.associateBy(AccountingPointBalanceResponsiblePartyEnergyDirection::value)
 
-    public fun fromValue(`value`: String): AccountingPointBalanceResponsiblePartyEnergyDirection? = mapping[value]
+    public fun fromValue(`value`: String): AccountingPointBalanceResponsiblePartyEnergyDirection? =
+        mapping[value]
   }
 }

@@ -28,7 +28,8 @@ public data class ServiceProvidingGroupResponse(
   @SerialName("service_provider_id")
   public val serviceProviderId: Long,
   /**
-   * The bidding zone that restricts which CUs that can be added to the group. Also known as scheduling area or price area for TSO.
+   * The bidding zone that restricts which CUs that can be added to the group. Also known as
+   * scheduling area or price area for TSO.
    */
   @SerialName("bidding_zone")
   public val biddingZone: ServiceProvidingGroupBiddingZone,
@@ -68,19 +69,22 @@ public data class ServiceProvidingGroupResponse(
   @SerialName("recorded_by")
   public val recordedBy: Long? = null,
   /**
-   * Response schema - Per-substation breakdown of controllable units and their technical details for a service providing group.
+   * Response schema - Per-substation breakdown of controllable units and their technical details
+   * for a service providing group.
    */
   @SerialName("power_per_substation")
   public val powerPerSubstation: ServiceProvidingGroupPowerPerSubstationResponse? = null,
   /**
-   * Response schema - Aggregated summary of controllable units and technical resources belonging to a service providing group.
+   * Response schema - Aggregated summary of controllable units and technical resources belonging to
+   * a service providing group.
    */
   @SerialName("summary")
   public val summary: ServiceProvidingGroupSummaryResponse? = null,
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
+   * System.
    *
    * Example party types:
    *

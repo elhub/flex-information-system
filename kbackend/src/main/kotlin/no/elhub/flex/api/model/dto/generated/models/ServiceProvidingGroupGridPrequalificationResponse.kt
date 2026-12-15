@@ -17,7 +17,8 @@ public data class ServiceProvidingGroupGridPrequalificationResponse(
   @SerialName("id")
   public val id: Long? = null,
   /**
-   * Reference to the service providing group whose grid prequalification is tracked by the current resource.
+   * Reference to the service providing group whose grid prequalification is tracked by the current
+   * resource.
    */
   @SerialName("service_providing_group_id")
   public val serviceProvidingGroupId: Long,
@@ -60,7 +61,8 @@ public data class ServiceProvidingGroupGridPrequalificationResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
+   * System.
    *
    * Example party types:
    *

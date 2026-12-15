@@ -12,7 +12,8 @@ public data class NoticeDataPartyMissing(
   /**
    * Response schema - Entity - Natural or legal person
    *
-   * An entity is a natural or legal person that can be a party in the Flexibility Information System.
+   * An entity is a natural or legal person that can be a party in the Flexibility Information
+   * System.
    *
    * Example entity types:
    *
@@ -24,7 +25,8 @@ public data class NoticeDataPartyMissing(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
+   * System.
    *
    * Example party types:
    *

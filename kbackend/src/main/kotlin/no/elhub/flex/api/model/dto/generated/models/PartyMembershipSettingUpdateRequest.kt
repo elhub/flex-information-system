@@ -5,7 +5,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for update operations - Personal settings of an entity for its membership of a party.
+ * Request schema for update operations - Personal settings of an entity for its membership of a
+ * party.
  * One record exists per party membership and is created together with it.
  */
 @Serializable

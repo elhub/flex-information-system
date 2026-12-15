@@ -22,6 +22,7 @@ public enum class ServiceProvidingGroupGridPrequalificationCommentVisibility(
     private val mapping: Map<String, ServiceProvidingGroupGridPrequalificationCommentVisibility> =
         entries.associateBy(ServiceProvidingGroupGridPrequalificationCommentVisibility::value)
 
-    public fun fromValue(`value`: String): ServiceProvidingGroupGridPrequalificationCommentVisibility? = mapping[value]
+    public fun fromValue(`value`: String):
+        ServiceProvidingGroupGridPrequalificationCommentVisibility? = mapping[value]
   }
 }

@@ -6,7 +6,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for create operations - Comment made by a party involved in a service providing group product application.
+ * Request schema for create operations - Comment made by a party involved in a service providing
+ * group product application.
  */
 @Serializable
 public data class ServiceProvidingGroupProductApplicationCommentCreateRequest(
@@ -19,8 +20,8 @@ public data class ServiceProvidingGroupProductApplicationCommentCreateRequest(
    * The level of visibility of the comment.
    */
   @SerialName("visibility")
-  public val visibility:
-      ServiceProvidingGroupProductApplicationCommentVisibility = ServiceProvidingGroupProductApplicationCommentVisibility.SAME_PARTY,
+  public val visibility: ServiceProvidingGroupProductApplicationCommentVisibility =
+      ServiceProvidingGroupProductApplicationCommentVisibility.SAME_PARTY,
   /**
    * Free text content of the comment.
    */

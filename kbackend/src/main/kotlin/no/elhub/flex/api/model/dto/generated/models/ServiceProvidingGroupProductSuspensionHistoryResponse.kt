@@ -75,6 +75,6 @@ public data class ServiceProvidingGroupProductSuspensionHistoryResponse(
    * Embedded service_providing_group_product_suspension_comment_history
    */
   @SerialName("comment_history")
-  public val commentHistory:
-      List<ServiceProvidingGroupProductSuspensionCommentHistoryResponse>? = null,
+  public val commentHistory: List<ServiceProvidingGroupProductSuspensionCommentHistoryResponse>? =
+      null,
 )

@@ -21,7 +21,8 @@ public data class PartyMembershipCreateRequest(
   @SerialName("entity_id")
   public val entityId: Long,
   /**
-   * List of scopes granted to the entity when it acts as the party. Scopes are inspired from OAuth 2.0 and allow refinement of access control and privilege delegation mechanisms.
+   * List of scopes granted to the entity when it acts as the party. Scopes are inspired from OAuth
+   * 2.0 and allow refinement of access control and privilege delegation mechanisms.
    */
   @SerialName("scopes")
   public val scopes: List<AuthScope>,

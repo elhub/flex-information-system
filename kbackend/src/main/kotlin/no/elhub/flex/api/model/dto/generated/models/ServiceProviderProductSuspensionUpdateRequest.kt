@@ -6,7 +6,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for update operations - The relation allowing a procuring system operator to temporarily suspend a service provider from delivering them products of the given types.
+ * Request schema for update operations - The relation allowing a procuring system operator to
+ * temporarily suspend a service provider from delivering them products of the given types.
  */
 @Serializable
 public data class ServiceProviderProductSuspensionUpdateRequest(

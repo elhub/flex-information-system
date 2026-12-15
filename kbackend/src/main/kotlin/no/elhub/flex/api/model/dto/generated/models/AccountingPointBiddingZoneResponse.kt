@@ -21,12 +21,14 @@ public data class AccountingPointBiddingZoneResponse(
   @SerialName("bidding_zone")
   public val biddingZone: AccountingPointBiddingZoneBiddingZone,
   /**
-   * The date from which the accounting point belongs to the bidding zone. Midnight aligned on Norwegian timezone.
+   * The date from which the accounting point belongs to the bidding zone. Midnight aligned on
+   * Norwegian timezone.
    */
   @SerialName("valid_from")
   public val validFrom: Instant? = null,
   /**
-   * The date until which the accounting point belongs to the bidding zone. Midnight aligned on Norwegian timezone.
+   * The date until which the accounting point belongs to the bidding zone. Midnight aligned on
+   * Norwegian timezone.
    */
   @SerialName("valid_to")
   public val validTo: Instant? = null,

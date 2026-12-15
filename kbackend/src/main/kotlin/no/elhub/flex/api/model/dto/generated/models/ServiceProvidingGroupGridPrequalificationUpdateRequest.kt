@@ -13,8 +13,8 @@ public data class ServiceProvidingGroupGridPrequalificationUpdateRequest(
    * The status of the grid prequalification for this service providing group.
    */
   @SerialName("status")
-  public val status:
-      ServiceProvidingGroupGridPrequalificationStatus = ServiceProvidingGroupGridPrequalificationStatus.REQUESTED,
+  public val status: ServiceProvidingGroupGridPrequalificationStatus =
+      ServiceProvidingGroupGridPrequalificationStatus.REQUESTED,
   /**
    * When the current grid prequalification was last approved.
    */

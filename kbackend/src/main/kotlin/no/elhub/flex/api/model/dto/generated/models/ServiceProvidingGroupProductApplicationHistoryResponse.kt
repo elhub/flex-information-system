@@ -52,7 +52,8 @@ public data class ServiceProvidingGroupProductApplicationHistoryResponse(
   @SerialName("maximum_active_power_down")
   public val maximumActivePowerDown: BigDecimal,
   /**
-   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
+   * Free text field for extra information about the application if needed (bidding periods,
+   * unavailabilities, etc).
    */
   @SerialName("additional_information")
   public val additionalInformation: String? = null,
@@ -67,12 +68,14 @@ public data class ServiceProvidingGroupProductApplicationHistoryResponse(
   @SerialName("verified_at")
   public val verifiedAt: Instant? = null,
   /**
-   * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
+   * Whether the service providing group can ramp in accordance with the product requirements during
+   * both activation and deactivation.
    */
   @SerialName("ramping_capability")
   public val rampingCapability: ServiceProvidingGroupProductApplicationRampingCapability? = null,
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
+   * Free text description of ramping details. Only required for product Manual Frequency
+   * Restoration (mFRR).
    */
   @SerialName("ramping_description")
   public val rampingDescription: String? = null,
@@ -141,6 +144,6 @@ public data class ServiceProvidingGroupProductApplicationHistoryResponse(
    * Embedded service_providing_group_product_application_comment_history
    */
   @SerialName("comment_history")
-  public val commentHistory:
-      List<ServiceProvidingGroupProductApplicationCommentHistoryResponse>? = null,
+  public val commentHistory: List<ServiceProvidingGroupProductApplicationCommentHistoryResponse>? =
+      null,
 )

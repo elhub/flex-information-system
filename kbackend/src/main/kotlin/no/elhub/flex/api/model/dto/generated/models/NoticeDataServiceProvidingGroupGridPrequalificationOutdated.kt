@@ -9,7 +9,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Format of the data field in a notice with data.kind = notice.data.service_providing_group_grid_prequalification.outdated
+ * Format of the data field in a notice with data.kind =
+ * notice.data.service_providing_group_grid_prequalification.outdated
  */
 @SerialName("notice.data.service_providing_group_grid_prequalification.outdated")
 @Serializable
@@ -20,7 +21,8 @@ public data class NoticeDataServiceProvidingGroupGridPrequalificationOutdated(
   @SerialName("service_providing_group_id")
   public val serviceProvidingGroupId: Long? = null,
   /**
-   * When the service providing group was last grid prequalified. The changes are computed relative to the state at this time.
+   * When the service providing group was last grid prequalified. The changes are computed relative
+   * to the state at this time.
    */
   @SerialName("prequalified_at")
   public val prequalifiedAt: Instant? = null,
@@ -35,12 +37,14 @@ public data class NoticeDataServiceProvidingGroupGridPrequalificationOutdated(
   @SerialName("removed")
   public val removed: Int? = null,
   /**
-   * Number of controllable units whose maximum active power changed since the grid prequalification.
+   * Number of controllable units whose maximum active power changed since the grid
+   * prequalification.
    */
   @SerialName("changed")
   public val changed: Int? = null,
   /**
-   * Net change in maximum active power (kW) of the controllable units under the system operator since the grid prequalification.
+   * Net change in maximum active power (kW) of the controllable units under the system operator
+   * since the grid prequalification.
    */
   @Contextual
   @SerialName("maximum_active_power_diff")

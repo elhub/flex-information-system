@@ -5,7 +5,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Partial timeline data that is relevant to mention, in a notice for instance. Multirange format, i.e., array of start/end timestamp pairs.
+ * Partial timeline data that is relevant to mention, in a notice for instance. Multirange format,
+ * i.e., array of start/end timestamp pairs.
  */
 @Serializable
 public data class TimelineMultiRange(

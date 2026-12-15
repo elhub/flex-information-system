@@ -20,7 +20,8 @@ public data class ControllableUnitSummaryResponse(
   @SerialName("controllable_unit_id")
   public val controllableUnitId: Long? = null,
   /**
-   * Aggregated statistics on technical resources belonging to the controllable unit, including counts and maximum active power breakdowns (sum, average, min, max) by category and technology.
+   * Aggregated statistics on technical resources belonging to the controllable unit, including
+   * counts and maximum active power breakdowns (sum, average, min, max) by category and technology.
    */
   @SerialName("technical_resource")
   public val technicalResource: ControllableUnitSummaryResponseTechnicalResource? = null,

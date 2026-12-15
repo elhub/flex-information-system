@@ -22,6 +22,7 @@ public enum class ControllableUnitSuspensionCommentVisibility(
     private val mapping: Map<String, ControllableUnitSuspensionCommentVisibility> =
         entries.associateBy(ControllableUnitSuspensionCommentVisibility::value)
 
-    public fun fromValue(`value`: String): ControllableUnitSuspensionCommentVisibility? = mapping[value]
+    public fun fromValue(`value`: String): ControllableUnitSuspensionCommentVisibility? =
+        mapping[value]
   }
 }

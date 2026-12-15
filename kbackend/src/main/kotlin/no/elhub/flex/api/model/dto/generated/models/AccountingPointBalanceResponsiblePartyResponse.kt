@@ -26,12 +26,14 @@ public data class AccountingPointBalanceResponsiblePartyResponse(
   @SerialName("energy_direction")
   public val energyDirection: AccountingPointBalanceResponsiblePartyEnergyDirection? = null,
   /**
-   * The date from which the relation between the accounting point and the balance responsible party is valid. Midnight aligned on Norwegian timezone.
+   * The date from which the relation between the accounting point and the balance responsible party
+   * is valid. Midnight aligned on Norwegian timezone.
    */
   @SerialName("valid_from")
   public val validFrom: Instant? = null,
   /**
-   * The date until which the relation between the accounting point and the balance responsible party is valid. Midnight aligned on Norwegian timezone.
+   * The date until which the relation between the accounting point and the balance responsible
+   * party is valid. Midnight aligned on Norwegian timezone.
    */
   @SerialName("valid_to")
   public val validTo: Instant? = null,
@@ -43,7 +45,8 @@ public data class AccountingPointBalanceResponsiblePartyResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
+   * System.
    *
    * Example party types:
    *

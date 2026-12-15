@@ -5,7 +5,8 @@ import kotlin.collections.Map
 import kotlinx.serialization.SerialName
 
 /**
- * The bidding zone that restricts which CUs that can be added to the group. Also known as scheduling area or price area for TSO.
+ * The bidding zone that restricts which CUs that can be added to the group. Also known as
+ * scheduling area or price area for TSO.
  */
 public enum class ServiceProvidingGroupBiddingZone(
   public val `value`: String,

@@ -29,4 +29,4 @@ public data class TokenExchangeRequest(
    */
   @SerialName("scope")
   public val scope: String,
-) : ApplicationXWwwFormUrlEncoded
+)

@@ -5,7 +5,8 @@ import kotlin.collections.Map
 import kotlinx.serialization.SerialName
 
 /**
- * The type of business identifier. For persons, `email`. For organisations, `org` (organisation number, 9 digits).
+ * The type of business identifier. For persons, `email`. For organisations, `org` (organisation
+ * number, 9 digits).
  */
 public enum class EntityLookupRequestBusinessIdType(
   public val `value`: String,

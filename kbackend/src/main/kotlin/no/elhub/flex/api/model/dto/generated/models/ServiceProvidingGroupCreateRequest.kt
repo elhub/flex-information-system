@@ -21,7 +21,8 @@ public data class ServiceProvidingGroupCreateRequest(
   @SerialName("service_provider_id")
   public val serviceProviderId: Long,
   /**
-   * The bidding zone that restricts which CUs that can be added to the group. Also known as scheduling area or price area for TSO.
+   * The bidding zone that restricts which CUs that can be added to the group. Also known as
+   * scheduling area or price area for TSO.
    */
   @SerialName("bidding_zone")
   public val biddingZone: ServiceProvidingGroupBiddingZone,

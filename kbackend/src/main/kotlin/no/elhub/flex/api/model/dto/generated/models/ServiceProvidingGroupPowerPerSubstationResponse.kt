@@ -6,7 +6,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Response schema - Per-substation breakdown of controllable units and their technical details for a service providing group.
+ * Response schema - Per-substation breakdown of controllable units and their technical details for
+ * a service providing group.
  */
 @Serializable
 public data class ServiceProvidingGroupPowerPerSubstationResponse(
@@ -21,7 +22,10 @@ public data class ServiceProvidingGroupPowerPerSubstationResponse(
   @SerialName("service_providing_group_id")
   public val serviceProvidingGroupId: Long? = null,
   /**
-   * List of per-substation aggregates for the controllable units currently in the service providing group. Each element contains the substation identifier and name, plus controllable unit and technical resource aggregates. An element with null substation fields groups controllable units whose grid location has not yet been assigned.
+   * List of per-substation aggregates for the controllable units currently in the service providing
+   * group. Each element contains the substation identifier and name, plus controllable unit and
+   * technical resource aggregates. An element with null substation fields groups controllable units
+   * whose grid location has not yet been assigned.
    */
   @SerialName("substations")
   public val substations: List<ServiceProvidingGroupPowerPerSubstationResponseSubstations>? = null,

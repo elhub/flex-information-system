@@ -7,7 +7,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for update operations - The electrical (topological) location of an accounting point in the common grid model (Nemo).
+ * Request schema for update operations - The electrical (topological) location of an accounting
+ * point in the common grid model (Nemo).
  */
 @Serializable
 public data class AccountingPointGridLocationUpdateRequest(
@@ -38,7 +39,8 @@ public data class AccountingPointGridLocationUpdateRequest(
   @SerialName("additional_information")
   public val additionalInformation: String? = null,
   /**
-   * Indicates how the grid location was determined. Guessed means that Flexibility Information System has estimated the location, while confirmed means that someone has verified it.
+   * Indicates how the grid location was determined. Guessed means that Flexibility Information
+   * System has estimated the location, while confirmed means that someone has verified it.
    */
   @SerialName("quality")
   public val quality: AccountingPointGridLocationQuality? = null,

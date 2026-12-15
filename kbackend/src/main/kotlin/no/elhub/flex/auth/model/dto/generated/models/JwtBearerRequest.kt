@@ -19,4 +19,4 @@ public data class JwtBearerRequest(
    */
   @SerialName("assertion")
   public val assertion: String,
-) : ApplicationXWwwFormUrlEncoded
+)

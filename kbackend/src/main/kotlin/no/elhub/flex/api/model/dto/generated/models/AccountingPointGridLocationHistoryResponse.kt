@@ -50,12 +50,15 @@ public data class AccountingPointGridLocationHistoryResponse(
   @SerialName("additional_information")
   public val additionalInformation: String? = null,
   /**
-   * How the grid location was determined. When a system operator creates or updates a grid location, this field is set automatically: `cso` if the SO is the connecting system operator, `so` otherwise.
+   * How the grid location was determined. When a system operator creates or updates a grid
+   * location, this field is set automatically: `cso` if the SO is the connecting system operator, `so`
+   * otherwise.
    */
   @SerialName("source")
   public val source: AccountingPointGridLocationSource? = null,
   /**
-   * Indicates how the grid location was determined. Guessed means that Flexibility Information System has estimated the location, while confirmed means that someone has verified it.
+   * Indicates how the grid location was determined. Guessed means that Flexibility Information
+   * System has estimated the location, while confirmed means that someone has verified it.
    */
   @SerialName("quality")
   public val quality: AccountingPointGridLocationQuality,

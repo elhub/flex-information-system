@@ -24,6 +24,7 @@ public enum class ServiceProvidingGroupGridSuspensionReason(
     private val mapping: Map<String, ServiceProvidingGroupGridSuspensionReason> =
         entries.associateBy(ServiceProvidingGroupGridSuspensionReason::value)
 
-    public fun fromValue(`value`: String): ServiceProvidingGroupGridSuspensionReason? = mapping[value]
+    public fun fromValue(`value`: String): ServiceProvidingGroupGridSuspensionReason? =
+        mapping[value]
   }
 }

@@ -29,12 +29,15 @@ public data class ControllableUnitCreateRequest(
   @SerialName("status")
   public val status: ControllableUnitStatus = ControllableUnitStatus.NEW,
   /**
-   * The regulation direction of the controllable unit. `up` means it can be used to increase production or decrease consumption, while `down` means to decrease production or increase consumption.
+   * The regulation direction of the controllable unit. `up` means it can be used to increase
+   * production or decrease consumption, while `down` means to decrease production or increase
+   * consumption.
    */
   @SerialName("regulation_direction")
   public val regulationDirection: ControllableUnitRegulationDirection,
   /**
-   * Maximum continuous active power (flexible power) that the controllable unit can produce or consume, i.e. deliver for balancing and congestion services, in kilowatts.
+   * Maximum continuous active power (flexible power) that the controllable unit can produce or
+   * consume, i.e. deliver for balancing and congestion services, in kilowatts.
    */
   @Contextual
   @SerialName("maximum_active_power")
