@@ -924,6 +924,170 @@
                     }
                 }
             },
+            "spgpa_active_power": {
+                "type": "object",
+                "description": "Maximum active power in both regulation directions, in kilowatts.",
+                "additionalProperties": false,
+                "required": [
+                    "maximum_active_power_up",
+                    "maximum_active_power_down"
+                ],
+                "properties": {
+                    "maximum_active_power_up": {
+                        "description": "The maximum active power in regulation direction up. Stored in kilowatts.",
+                        "format": "decimal",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 999999.999,
+                        "multipleOf": 0.001,
+                        "example": 150.5
+                    },
+                    "maximum_active_power_down": {
+                        "description": "The maximum active power in regulation direction down. Stored in kilowatts.",
+                        "format": "decimal",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 999999.999,
+                        "multipleOf": 0.001,
+                        "example": 150.5
+                    }
+                }
+            },
+            "spgpa_application_details_fcr": {
+                "type": "object",
+                "description": "Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.",
+                "additionalProperties": false,
+                "required": [
+                    "service_provider_contact_information",
+                    "technical_contact_information",
+                    "limited_energy_reservoir",
+                    "variable_production_consumption",
+                    "planned_prequalification_test_date"
+                ],
+                "properties": {
+                    "service_provider_contact_information": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                    },
+                    "technical_contact_information": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                    },
+                    "limited_energy_reservoir": {
+                        "type": "boolean"
+                    },
+                    "variable_production_consumption": {
+                        "type": "boolean"
+                    },
+                    "planned_prequalification_test_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "automatic_frequency_containment_normal": {
+                        "description": "Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are required, and must be equal.",
+                        "$ref": "#/components/schemas/spgpa_active_power"
+                    },
+                    "automatic_frequency_containment_disturbance": {
+                        "description": "Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions are required, use 0 for a direction that is not offered.",
+                        "$ref": "#/components/schemas/spgpa_active_power"
+                    }
+                }
+            },
+            "spgpa_application_details_mfrr_section": {
+                "type": "object",
+                "description": "Application details of the product type Manual Frequency Restoration.",
+                "additionalProperties": false,
+                "required": [
+                    "maximum_active_power_up",
+                    "maximum_active_power_down",
+                    "ramping_capability",
+                    "ramping_description"
+                ],
+                "properties": {
+                    "maximum_active_power_up": {
+                        "description": "The maximum active power in regulation direction up. Stored in kilowatts.",
+                        "format": "decimal",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 999999.999,
+                        "multipleOf": 0.001
+                    },
+                    "maximum_active_power_down": {
+                        "description": "The maximum active power in regulation direction down. Stored in kilowatts.",
+                        "format": "decimal",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 999999.999,
+                        "multipleOf": 0.001
+                    },
+                    "ramping_capability": {
+                        "type": "string",
+                        "enum": [
+                            "always",
+                            "partial",
+                            "never"
+                        ]
+                    },
+                    "ramping_description": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            },
+            "spgpa_application_details_mfrr": {
+                "type": "object",
+                "description": "Application details of the group Manual Frequency Restoration.",
+                "additionalProperties": false,
+                "properties": {
+                    "manual_frequency_restoration": {
+                        "$ref": "#/components/schemas/spgpa_application_details_mfrr_section"
+                    }
+                }
+            },
+            "spgpa_application_details": {
+                "type": "object",
+                "description": "What the service provider applies for, keyed by product group and then by product type. A group is present if and only if one of its product types is applied for.",
+                "additionalProperties": false,
+                "properties": {
+                    "additional_information": {
+                        "type": "string",
+                        "maxLength": 512
+                    },
+                    "automatic_frequency_containment": {
+                        "$ref": "#/components/schemas/spgpa_application_details_fcr"
+                    },
+                    "manual_frequency_restoration": {
+                        "$ref": "#/components/schemas/spgpa_application_details_mfrr"
+                    }
+                }
+            },
+            "spgpa_assessment_details_fcr": {
+                "type": "object",
+                "description": "Assessment of the group Automatic Frequency Containment by the procuring system operator.",
+                "additionalProperties": false,
+                "properties": {
+                    "automatic_frequency_containment_normal": {
+                        "description": "Maximum active power of Frequency Containment Normal (FCR-N), in kilowatts. Both directions are required, and must be equal.",
+                        "$ref": "#/components/schemas/spgpa_active_power"
+                    },
+                    "automatic_frequency_containment_disturbance": {
+                        "description": "Maximum active power of Frequency Containment Disturbance (FCR-D), in kilowatts. Both directions are required, use 0 for a direction that is not offered.",
+                        "$ref": "#/components/schemas/spgpa_active_power"
+                    }
+                }
+            },
+            "spgpa_assessment_details": {
+                "type": "object",
+                "description": "The response of the procuring system operator, keyed by product group and then by product type.",
+                "additionalProperties": false,
+                "properties": {
+                    "automatic_frequency_containment": {
+                        "$ref": "#/components/schemas/spgpa_assessment_details_fcr"
+                    }
+                }
+            },
             "numeric_aggregation": {
                 "type": "object",
                 "properties": {
@@ -1350,6 +1514,7 @@
                 "example": "prequalification"
             },
             "service_providing_group_product_application_ramping_capability": {
+                "deprecated": true,
                 "description": "Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.",
                 "format": "text",
                 "type": "string",
@@ -6480,6 +6645,8 @@
                         "default": "requested"
                     },
                     "maximum_active_power_up": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction up. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -6489,6 +6656,8 @@
                         "example": 150.5
                     },
                     "maximum_active_power_down": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction down. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -6498,6 +6667,7 @@
                         "example": 150.5
                     },
                     "additional_information": {
+                        "deprecated": true,
                         "description": "Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
                         "format": "text",
                         "type": "string",
@@ -6530,6 +6700,7 @@
                         "nullable": true
                     },
                     "ramping_description": {
+                        "deprecated": true,
                         "description": "Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
                         "format": "text",
                         "type": "string",
@@ -6549,6 +6720,32 @@
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
+                    },
+                    "application_details": {
+                        "description": "What the service provider applies for, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_application_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "assessment_details": {
+                        "description": "The response of the procuring system operator, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_assessment_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     }
                 }
             },
@@ -6587,6 +6784,8 @@
                         "default": "requested"
                     },
                     "maximum_active_power_up": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction up. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -6596,6 +6795,8 @@
                         "example": 150.5
                     },
                     "maximum_active_power_down": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction down. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -6605,6 +6806,7 @@
                         "example": 150.5
                     },
                     "additional_information": {
+                        "deprecated": true,
                         "description": "Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
                         "format": "text",
                         "type": "string",
@@ -6637,6 +6839,7 @@
                         "nullable": true
                     },
                     "ramping_description": {
+                        "deprecated": true,
                         "description": "Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
                         "format": "text",
                         "type": "string",
@@ -6656,14 +6859,38 @@
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
+                    },
+                    "application_details": {
+                        "description": "What the service provider applies for, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_application_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "assessment_details": {
+                        "description": "The response of the procuring system operator, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_assessment_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     }
                 },
                 "required": [
                     "service_providing_group_id",
                     "procuring_system_operator_id",
-                    "product_type_ids",
-                    "maximum_active_power_up",
-                    "maximum_active_power_down"
+                    "product_type_ids"
                 ]
             },
             "service_providing_group_product_application_response": {
@@ -6708,6 +6935,8 @@
                         "default": "requested"
                     },
                     "maximum_active_power_up": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction up. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -6717,6 +6946,8 @@
                         "example": 150.5
                     },
                     "maximum_active_power_down": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction down. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -6726,6 +6957,7 @@
                         "example": 150.5
                     },
                     "additional_information": {
+                        "deprecated": true,
                         "description": "Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
                         "format": "text",
                         "type": "string",
@@ -6758,6 +6990,7 @@
                         "nullable": true
                     },
                     "ramping_description": {
+                        "deprecated": true,
                         "description": "Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
                         "format": "text",
                         "type": "string",
@@ -6784,6 +7017,32 @@
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
+                    },
+                    "application_details": {
+                        "description": "What the service provider applies for, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_application_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "assessment_details": {
+                        "description": "The response of the procuring system operator, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_assessment_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "recorded_at": {
                         "description": "When the resource was recorded (created or updated) in the system.",
@@ -6860,8 +7119,6 @@
                     "procuring_system_operator_id",
                     "product_type_ids",
                     "status",
-                    "maximum_active_power_up",
-                    "maximum_active_power_down",
                     "created_at",
                     "recorded_at",
                     "recorded_by"
@@ -9821,6 +10078,8 @@
                         "default": "requested"
                     },
                     "maximum_active_power_up": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction up. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -9830,6 +10089,8 @@
                         "example": 150.5
                     },
                     "maximum_active_power_down": {
+                        "deprecated": true,
+                        "nullable": true,
                         "description": "The maximum active power applied for in regulation direction down. Stored in kilowatts.",
                         "format": "decimal",
                         "type": "number",
@@ -9839,6 +10100,7 @@
                         "example": 150.5
                     },
                     "additional_information": {
+                        "deprecated": true,
                         "description": "Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).",
                         "format": "text",
                         "type": "string",
@@ -9871,6 +10133,7 @@
                         "nullable": true
                     },
                     "ramping_description": {
+                        "deprecated": true,
                         "description": "Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).",
                         "format": "text",
                         "type": "string",
@@ -9897,6 +10160,32 @@
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
+                    },
+                    "application_details": {
+                        "description": "What the service provider applies for, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_application_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "assessment_details": {
+                        "description": "The response of the procuring system operator, keyed by product group and then by product type.",
+                        "type": "object",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/spgpa_assessment_details"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "nullable": true
                     },
                     "recorded_at": {
                         "description": "When the resource was recorded (created or updated) in the system.",
@@ -9999,8 +10288,6 @@
                     "procuring_system_operator_id",
                     "product_type_ids",
                     "status",
-                    "maximum_active_power_up",
-                    "maximum_active_power_down",
                     "created_at",
                     "recorded_at",
                     "recorded_by",
