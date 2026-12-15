@@ -22,8 +22,7 @@ as input.
     adjusted/extended.
 
 Product types that share application data belong to the same product group
-(`product_group`). The Frequency Containment Normal (FCR-N) and Frequency
-Containment Disturbance (FCR-D) product types are in the same group.
+(`product_group`).
 
 | Business ID                                   | Name                              | Service               | Products             | Product group                     |
 |-----------------------------------------------|-----------------------------------|-----------------------|----------------------|-----------------------------------|

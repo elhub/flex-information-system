@@ -115,11 +115,6 @@ $defs:
         type: boolean
         description: Whether the field value may be null.
 
-      deprecated:
-        type: boolean
-        description: >-
-          If true, the field is marked as deprecated in the OpenAPI specification.
-
       required:
         type: boolean
         description: >-

@@ -26,9 +26,7 @@ WITH (security_invoker = true) AS (
         created_at,
         complete_at,
         requested_at,
-        prequalification_expires_at,
-        application_details,
-        assessment_details
+        prequalification_expires_at
     FROM flex.service_providing_group_product_application
 );
 -- changeset flex:api-service-providing-group-product-application-history-create endDelimiter:-- runOnChange:true
@@ -58,9 +56,7 @@ WITH (
         created_at,
         complete_at,
         requested_at,
-        prequalification_expires_at,
-        application_details,
-        assessment_details
+        prequalification_expires_at
     FROM flex.service_providing_group_product_application
     UNION ALL
     SELECT
@@ -84,8 +80,6 @@ WITH (
         created_at,
         complete_at,
         requested_at,
-        prequalification_expires_at,
-        application_details,
-        assessment_details
+        prequalification_expires_at
     FROM flex.service_providing_group_product_application_history
 );

@@ -45,13 +45,13 @@ public data class ServiceProvidingGroupProductApplicationResponse(
    */
   @Contextual
   @SerialName("maximum_active_power_up")
-  public val maximumActivePowerUp: BigDecimal? = null,
+  public val maximumActivePowerUp: BigDecimal,
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
    */
   @Contextual
   @SerialName("maximum_active_power_down")
-  public val maximumActivePowerDown: BigDecimal? = null,
+  public val maximumActivePowerDown: BigDecimal,
   /**
    * Free text field for extra information about the application if needed (bidding periods,
    * unavailabilities, etc).
@@ -100,17 +100,6 @@ public data class ServiceProvidingGroupProductApplicationResponse(
    */
   @SerialName("prequalification_expires_at")
   public val prequalificationExpiresAt: Instant? = null,
-  /**
-   * What the service provider applies for, keyed by product group and then by product type. A group
-   * is present if and only if one of its product types is applied for.
-   */
-  @SerialName("application_details")
-  public val applicationDetails: SpgpaApplicationDetails? = null,
-  /**
-   * The response of the procuring system operator, keyed by product group and then by product type.
-   */
-  @SerialName("assessment_details")
-  public val assessmentDetails: SpgpaAssessmentDetails? = null,
   /**
    * When the resource was recorded (created or updated) in the system.
    */

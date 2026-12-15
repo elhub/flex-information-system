@@ -166,9 +166,6 @@ for field, prop in properties.items():
     if readonly:
         format += "<br/>Read only"
 
-    if prop.get("deprecated"):
-        format += "<br/>Deprecated"
-
     if non_updatable:
         format += "<br/>Non-updatable"
 

@@ -81,15 +81,4 @@ public data class ServiceProvidingGroupProductApplicationUpdateRequest(
    */
   @SerialName("prequalification_expires_at")
   public val prequalificationExpiresAt: Instant? = null,
-  /**
-   * What the service provider applies for, keyed by product group and then by product type. A group
-   * is present if and only if one of its product types is applied for.
-   */
-  @SerialName("application_details")
-  public val applicationDetails: SpgpaApplicationDetails? = null,
-  /**
-   * The response of the procuring system operator, keyed by product group and then by product type.
-   */
-  @SerialName("assessment_details")
-  public val assessmentDetails: SpgpaAssessmentDetails? = null,
 )
