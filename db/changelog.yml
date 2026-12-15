@@ -56,7 +56,7 @@ databaseChangeLog:
   - include:
       file: ./test_data/changelog.yml
       relativeToChangelogFile: true
-      context: "@test"
+      context: "@test OR @dev"
   # make sure the changes made by Liquibase are exposed in PostgREST
   - changeSet:
       id: notify-postgrest
