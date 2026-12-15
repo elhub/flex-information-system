@@ -10,8 +10,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Response schema - Relation between a service providing group and a system operator for a product
- * type, for the SPG to deliver a product to the SO later.
+ * Response schema - Relation between a service providing group and a system operator for a product type, for the SPG to deliver a product to the SO later.
  */
 @Serializable
 public data class ServiceProvidingGroupProductApplicationResponse(
@@ -53,8 +52,7 @@ public data class ServiceProvidingGroupProductApplicationResponse(
   @SerialName("maximum_active_power_down")
   public val maximumActivePowerDown: BigDecimal,
   /**
-   * Free text field for extra information about the application if needed (bidding periods,
-   * unavailabilities, etc).
+   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
    */
   @SerialName("additional_information")
   public val additionalInformation: String? = null,
@@ -69,14 +67,12 @@ public data class ServiceProvidingGroupProductApplicationResponse(
   @SerialName("verified_at")
   public val verifiedAt: Instant? = null,
   /**
-   * Whether the service providing group can ramp in accordance with the product requirements during
-   * both activation and deactivation.
+   * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
    */
   @SerialName("ramping_capability")
   public val rampingCapability: ServiceProvidingGroupProductApplicationRampingCapability? = null,
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency
-   * Restoration (mFRR).
+   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
    */
   @SerialName("ramping_description")
   public val rampingDescription: String? = null,
@@ -90,6 +86,11 @@ public data class ServiceProvidingGroupProductApplicationResponse(
    */
   @SerialName("complete_at")
   public val completeAt: Instant? = null,
+  /**
+   * When the prequalification or verification expires.
+   */
+  @SerialName("prequalified_to")
+  public val prequalifiedTo: Instant? = null,
   /**
    * When the product application was put to requested.
    */
@@ -113,8 +114,7 @@ public data class ServiceProvidingGroupProductApplicationResponse(
   /**
    * Response schema - The body that interacts with the Flexibility Information System
    *
-   * A party is the thing that is authorized to access or modify data in the Flexiblity Information
-   * System.
+   * A party is the thing that is authorized to access or modify data in the Flexiblity Information System.
    *
    * Example party types:
    *

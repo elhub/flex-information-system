@@ -3147,6 +3147,10 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
    */
   complete_at?: string | null;
   /**
+   * When the prequalification or verification expires.
+   */
+  prequalified_to?: string | null;
+  /**
    * When the product application was put to requested.
    */
   requested_at?: string | null;
@@ -3198,6 +3202,10 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
    * When the application was last marked complete by the procuring system operator.
    */
   complete_at?: string | null;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalified_to?: string | null;
   /**
    * When the product application was put to requested.
    */
@@ -3258,6 +3266,10 @@ export type ServiceProvidingGroupProductApplication = {
    * When the application was last marked complete by the procuring system operator.
    */
   complete_at?: string;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalified_to?: string;
   /**
    * When the product application was put to requested.
    */
@@ -4690,6 +4702,10 @@ export type ServiceProvidingGroupProductApplicationHistory = {
    */
   complete_at?: string;
   /**
+   * When the prequalification or verification expires.
+   */
+  prequalified_to?: string;
+  /**
    * When the product application was put to requested.
    */
   requested_at?: string;
@@ -5961,6 +5977,10 @@ export type ServiceProvidingGroupProductApplicationWritable = {
    */
   complete_at?: string;
   /**
+   * When the prequalification or verification expires.
+   */
+  prequalified_to?: string;
+  /**
    * When the product application was put to requested.
    */
   requested_at?: string;
@@ -6916,6 +6936,10 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
    * When the application was last marked complete by the procuring system operator.
    */
   complete_at?: string;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalified_to?: string;
   /**
    * When the product application was put to requested.
    */

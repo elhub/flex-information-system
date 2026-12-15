@@ -8,6 +8,7 @@ import kotlin.time.Instant
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Response schema - Technical unit being part of a controllable unit.
@@ -30,20 +31,17 @@ public data class TechnicalResourceResponse(
   @SerialName("controllable_unit_id")
   public val controllableUnitId: Long,
   /**
-   * Technologies of the technical resource. Multiple technologies can be given, e.g. solar and
-   * battery for hybrid inverters.
+   * Technologies of the technical resource. Multiple technologies can be given, e.g. solar and battery for hybrid inverters.
    */
   @SerialName("technology")
-  public val technology: List<Technology>,
+  public val technology: List<JsonElement>,
   /**
-   * Categories derived from the technologies of the technical resource. Automatically computed
-   * based on the selected technologies.
+   * Categories derived from the technologies of the technical resource. Automatically computed based on the selected technologies.
    */
   @SerialName("category")
-  public val category: List<Category>? = null,
+  public val category: List<JsonElement>? = null,
   /**
-   * Rated power in kilowatts. This is the maximum nominal continuous power of the device, typically
-   * defined by the manufacturer.
+   * Rated power in kilowatts. This is the maximum nominal continuous power of the device, typically defined by the manufacturer.
    */
   @Contextual
   @SerialName("maximum_active_power")

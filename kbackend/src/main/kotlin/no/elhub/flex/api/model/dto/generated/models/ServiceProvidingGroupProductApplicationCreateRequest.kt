@@ -10,8 +10,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Request schema for create operations - Relation between a service providing group and a system
- * operator for a product type, for the SPG to deliver a product to the SO later.
+ * Request schema for create operations - Relation between a service providing group and a system operator for a product type, for the SPG to deliver a product to the SO later.
  */
 @Serializable
 public data class ServiceProvidingGroupProductApplicationCreateRequest(
@@ -34,8 +33,8 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
    * The status of the application.
    */
   @SerialName("status")
-  public val status: ServiceProvidingGroupProductApplicationStatus =
-      ServiceProvidingGroupProductApplicationStatus.REQUESTED,
+  public val status:
+      ServiceProvidingGroupProductApplicationStatus = ServiceProvidingGroupProductApplicationStatus.REQUESTED,
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
    */
@@ -49,8 +48,7 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
   @SerialName("maximum_active_power_down")
   public val maximumActivePowerDown: BigDecimal,
   /**
-   * Free text field for extra information about the application if needed (bidding periods,
-   * unavailabilities, etc).
+   * Free text field for extra information about the application if needed (bidding periods, unavailabilities, etc).
    */
   @SerialName("additional_information")
   public val additionalInformation: String? = null,
@@ -65,14 +63,12 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
   @SerialName("verified_at")
   public val verifiedAt: Instant? = null,
   /**
-   * Whether the service providing group can ramp in accordance with the product requirements during
-   * both activation and deactivation.
+   * Whether the service providing group can ramp in accordance with the product requirements during both activation and deactivation.
    */
   @SerialName("ramping_capability")
   public val rampingCapability: ServiceProvidingGroupProductApplicationRampingCapability? = null,
   /**
-   * Free text description of ramping details. Only required for product Manual Frequency
-   * Restoration (mFRR).
+   * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
    */
   @SerialName("ramping_description")
   public val rampingDescription: String? = null,
@@ -81,6 +77,11 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
    */
   @SerialName("complete_at")
   public val completeAt: Instant? = null,
+  /**
+   * When the prequalification or verification expires.
+   */
+  @SerialName("prequalified_to")
+  public val prequalifiedTo: Instant? = null,
   /**
    * When the product application was put to requested.
    */

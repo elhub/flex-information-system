@@ -5381,6 +5381,7 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application
@@ -5397,6 +5398,7 @@ GRANT UPDATE (
     ramping_capability,
     ramping_description,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application
@@ -5419,6 +5421,7 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application
@@ -5430,6 +5433,7 @@ GRANT UPDATE (
     prequalified_at,
     verified_at,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application
@@ -5466,6 +5470,7 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application
@@ -5507,6 +5512,7 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application_history
@@ -5532,6 +5538,7 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application_history
@@ -5557,6 +5564,7 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
+    prequalified_to,
     requested_at
 ) ON TABLE
 api.service_providing_group_product_application_history

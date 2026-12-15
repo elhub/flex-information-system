@@ -455,6 +455,7 @@ export type FieldLabel =
   | "service_providing_group_product_application.maximum_active_power_down"
   | "service_providing_group_product_application.maximum_active_power_up"
   | "service_providing_group_product_application.prequalified_at"
+  | "service_providing_group_product_application.prequalified_to"
   | "service_providing_group_product_application.procuring_system_operator_id"
   | "service_providing_group_product_application.product_type_ids"
   | "service_providing_group_product_application.ramping_capability"
@@ -491,6 +492,7 @@ export type FieldLabel =
   | "service_providing_group_product_application_history.maximum_active_power_down"
   | "service_providing_group_product_application_history.maximum_active_power_up"
   | "service_providing_group_product_application_history.prequalified_at"
+  | "service_providing_group_product_application_history.prequalified_to"
   | "service_providing_group_product_application_history.procuring_system_operator_id"
   | "service_providing_group_product_application_history.product_type_ids"
   | "service_providing_group_product_application_history.ramping_capability"
@@ -1274,6 +1276,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Ramping description",
     "service_providing_group_product_application.created_at": "Created at",
     "service_providing_group_product_application.complete_at": "Complete at",
+    "service_providing_group_product_application.prequalified_to":
+      "Expiry date",
     "service_providing_group_product_application.requested_at": "Requested at",
     "service_providing_group_product_application.recorded_at": "Recorded at",
     "service_providing_group_product_application.recorded_by": "Recorded by",
@@ -1303,6 +1307,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Created at",
     "service_providing_group_product_application_history.complete_at":
       "Complete at",
+    "service_providing_group_product_application_history.prequalified_to":
+      "Expiry date",
     "service_providing_group_product_application_history.requested_at":
       "Requested at",
     "service_providing_group_product_application_history.recorded_at":
@@ -2078,6 +2084,7 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Rampingbeskrivelse",
     "service_providing_group_product_application.created_at": "Opprettet",
     "service_providing_group_product_application.complete_at": "Fullført",
+    "service_providing_group_product_application.prequalified_to": "Utløpsdato",
     "service_providing_group_product_application.requested_at":
       "Tidspunkt for forespørsel",
     "service_providing_group_product_application.recorded_at": "Registrert",
@@ -2108,6 +2115,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Opprettet",
     "service_providing_group_product_application_history.complete_at":
       "Fullført",
+    "service_providing_group_product_application_history.prequalified_to":
+      "Utløpsdato",
     "service_providing_group_product_application_history.requested_at":
       "Tidspunkt for forespørsel",
     "service_providing_group_product_application_history.recorded_at":
@@ -2882,6 +2891,7 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Rampingbeskriving",
     "service_providing_group_product_application.created_at": "Oppretta",
     "service_providing_group_product_application.complete_at": "Fullført",
+    "service_providing_group_product_application.prequalified_to": "Utløpsdato",
     "service_providing_group_product_application.requested_at":
       "Tidpunkt for forespørsel",
     "service_providing_group_product_application.recorded_at": "Registrert",
@@ -2912,6 +2922,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Oppretta",
     "service_providing_group_product_application_history.complete_at":
       "Fullført",
+    "service_providing_group_product_application_history.prequalified_to":
+      "Utløpsdato",
     "service_providing_group_product_application_history.requested_at":
       "Tidpunkt for forespørsel",
     "service_providing_group_product_application_history.recorded_at":

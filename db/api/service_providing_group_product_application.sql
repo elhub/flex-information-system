@@ -25,6 +25,7 @@ WITH (security_invoker = true) AS (
         ramping_description,
         created_at,
         complete_at,
+        prequalified_to,
         requested_at
     FROM flex.service_providing_group_product_application
 );
@@ -54,6 +55,7 @@ WITH (
         ramping_description,
         created_at,
         complete_at,
+        prequalified_to,
         requested_at
     FROM flex.service_providing_group_product_application
     UNION ALL
@@ -77,6 +79,7 @@ WITH (
         ramping_description,
         created_at,
         complete_at,
+        prequalified_to,
         requested_at
     FROM flex.service_providing_group_product_application_history
 );
