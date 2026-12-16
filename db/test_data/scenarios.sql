@@ -7,7 +7,7 @@
 -- service providing group of three controllable units (one per technology)
 -- on new accounting points in the first MGA of CSO Alpha. The SP has a
 -- qualified product application, and the group has a product application in
--- prequalification, both towards CSO Alpha. The group name identifies the
+-- prequalification, both towards the PSO. The group name identifies the
 -- scenario: if SP Gamma already has a group with that name, nothing is added
 -- and its id is returned. Use different names to add several groups.
 CREATE OR REPLACE FUNCTION test_data.scenario_simple_spg(
@@ -17,7 +17,7 @@ CREATE OR REPLACE FUNCTION test_data.scenario_simple_spg(
 RETURNS bigint
 AS $$
 DECLARE
-  l_so_id bigint;
+  l_pso_id bigint;
   l_sp_id bigint;
   l_es_id bigint;
   l_eu_id bigint;
@@ -29,9 +29,9 @@ DECLARE
   l_technology text;
   l_bidding_zone text;
 BEGIN
-  SELECT p.id INTO l_so_id
+  SELECT p.id INTO l_pso_id
   FROM flex.party p
-  WHERE p.business_id = test_data.gln(in_user_id, 1)
+  WHERE p.business_id = test_data.gln(in_user_id, 3)
     AND p.type = 'system_operator';
   SELECT p.id INTO l_sp_id FROM flex.party p
   WHERE p.business_id = test_data.gln(in_user_id, 4)
@@ -56,12 +56,12 @@ BEGIN
   FROM flex.metering_grid_area_price_area mgapa
   WHERE mgapa.metering_grid_area_id = l_mga_id;
 
-  IF l_so_id IS NULL OR l_sp_id IS NULL OR l_es_id IS NULL
+  IF l_pso_id IS NULL OR l_sp_id IS NULL OR l_es_id IS NULL
     OR l_eu_id IS NULL OR l_mga_id IS NULL THEN
     RAISE EXCEPTION 'test account % does not exist', in_user_id;
   END IF;
 
-  l_product_type_id := test_data.system_operator_product_type(l_so_id);
+  l_product_type_id := test_data.system_operator_product_type(l_pso_id);
   l_spg_id := test_data.service_providing_group(
     in_spg_name, l_sp_id, l_bidding_zone
   );
@@ -85,14 +85,14 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM flex.service_provider_product_application sppa
     WHERE sppa.service_provider_id = l_sp_id
-      AND sppa.system_operator_id = l_so_id
+      AND sppa.system_operator_id = l_pso_id
   ) THEN
     PERFORM test_data.service_provider_product_application(
-      l_sp_id, l_so_id, l_product_type_id
+      l_sp_id, l_pso_id, l_product_type_id
     );
   END IF;
   PERFORM test_data.service_providing_group_product_application(
-    l_spg_id, l_so_id, l_product_type_id
+    l_spg_id, l_pso_id, l_product_type_id
   );
 
   UPDATE flex.service_providing_group_grid_prequalification

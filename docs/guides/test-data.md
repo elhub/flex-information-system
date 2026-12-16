@@ -116,8 +116,9 @@ functions that can be repeated safely.
 
 ### `simple_spg`
 
-A simple SPG with 3 controllable units in one CSOs MGA. Complete with product
-application etc.
+SP Gamma has a group with three controllable units in CSO Alpha's first MGA.
+The PSO is the counterparty for both the qualified service provider product
+application and the group product application in prequalification.
 
 ## Test data viewer
 
