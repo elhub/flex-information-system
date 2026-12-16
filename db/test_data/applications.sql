@@ -6,7 +6,7 @@
 -- Add a product type to a system operator, if it is not already there
 CREATE OR REPLACE FUNCTION test_data.system_operator_product_type(
     in_system_operator_id bigint,
-    in_product_type text DEFAULT 'manual_congestion'
+    in_product_type text DEFAULT 'manual_frequency_restoration'
 )
 RETURNS bigint
 AS $$

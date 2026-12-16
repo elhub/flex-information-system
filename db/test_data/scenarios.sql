@@ -7,9 +7,10 @@
 -- service providing group of three controllable units (one per technology)
 -- on new accounting points in the first MGA of CSO Alpha. The SP has a
 -- qualified product application, and the group has a product application in
--- prequalification, both towards the PSO. The group name identifies the
--- scenario: if SP Gamma already has a group with that name, nothing is added
--- and its id is returned. Use different names to add several groups.
+-- prequalification, both towards the PSO for manual frequency restoration.
+-- The group name identifies the scenario: if SP Gamma already has a group
+-- with that name, its id is returned without adding anything. Use different
+-- names to add several groups.
 CREATE OR REPLACE FUNCTION test_data.scenario_simple_spg(
     in_user_id bigint,
     in_spg_name text
@@ -86,6 +87,7 @@ BEGIN
     SELECT 1 FROM flex.service_provider_product_application sppa
     WHERE sppa.service_provider_id = l_sp_id
       AND sppa.system_operator_id = l_pso_id
+      AND l_product_type_id = ANY (sppa.product_type_ids)
   ) THEN
     PERFORM test_data.service_provider_product_application(
       l_sp_id, l_pso_id, l_product_type_id

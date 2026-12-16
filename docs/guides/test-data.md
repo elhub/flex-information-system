@@ -117,8 +117,9 @@ functions that can be repeated safely.
 ### `simple_spg`
 
 SP Gamma has a group with three controllable units in CSO Alpha's first MGA.
-The PSO is the counterparty for both the qualified service provider product
-application and the group product application in prequalification.
+Both the qualified service provider product application and the group product
+application in prequalification are for `manual_frequency_restoration` with
+the PSO.
 
 ## Test data viewer
 
