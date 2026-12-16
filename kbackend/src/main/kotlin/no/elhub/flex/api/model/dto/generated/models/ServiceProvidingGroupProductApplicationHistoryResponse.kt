@@ -95,7 +95,7 @@ public data class ServiceProvidingGroupProductApplicationHistoryResponse(
   @SerialName("requested_at")
   public val requestedAt: Instant? = null,
   /**
-   * When the prequalification or verification expires.
+   * When the prequalification expires.
    */
   @SerialName("prequalification_expires_at")
   public val prequalificationExpiresAt: Instant? = null,

@@ -3151,7 +3151,7 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
    */
   requested_at?: string | null;
   /**
-   * When the prequalification or verification expires.
+   * When the prequalification expires.
    */
   prequalification_expires_at?: string | null;
 };
@@ -3207,7 +3207,7 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
    */
   requested_at?: string | null;
   /**
-   * When the prequalification or verification expires.
+   * When the prequalification expires.
    */
   prequalification_expires_at?: string | null;
 };
@@ -3271,7 +3271,7 @@ export type ServiceProvidingGroupProductApplication = {
    */
   requested_at?: string;
   /**
-   * When the prequalification or verification expires.
+   * When the prequalification expires.
    */
   prequalification_expires_at?: string;
   /**
@@ -4706,7 +4706,7 @@ export type ServiceProvidingGroupProductApplicationHistory = {
    */
   requested_at?: string;
   /**
-   * When the prequalification or verification expires.
+   * When the prequalification expires.
    */
   prequalification_expires_at?: string;
   /**
@@ -5981,7 +5981,7 @@ export type ServiceProvidingGroupProductApplicationWritable = {
    */
   requested_at?: string;
   /**
-   * When the prequalification or verification expires.
+   * When the prequalification expires.
    */
   prequalification_expires_at?: string;
   /**
@@ -6941,7 +6941,7 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
    */
   requested_at?: string;
   /**
-   * When the prequalification or verification expires.
+   * When the prequalification expires.
    */
   prequalification_expires_at?: string;
   /**

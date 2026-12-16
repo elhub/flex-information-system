@@ -6542,7 +6542,7 @@
                         "example": "2022-08-08T12:00:00+02"
                     },
                     "prequalification_expires_at": {
-                        "description": "When the prequalification or verification expires.",
+                        "description": "When the prequalification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
@@ -6656,7 +6656,7 @@
                         "example": "2022-08-08T12:00:00+02"
                     },
                     "prequalification_expires_at": {
-                        "description": "When the prequalification or verification expires.",
+                        "description": "When the prequalification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
@@ -6791,7 +6791,7 @@
                         "example": "2022-08-08T12:00:00+02"
                     },
                     "prequalification_expires_at": {
-                        "description": "When the prequalification or verification expires.",
+                        "description": "When the prequalification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
@@ -9911,7 +9911,7 @@
                         "example": "2022-08-08T12:00:00+02"
                     },
                     "prequalification_expires_at": {
-                        "description": "When the prequalification or verification expires.",
+                        "description": "When the prequalification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
