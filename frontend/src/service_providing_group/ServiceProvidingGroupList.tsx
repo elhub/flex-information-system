@@ -11,6 +11,7 @@ import type { ServiceProvidingGroup } from "../generated-client";
 import { spgStatusVariantMap } from "./serviceProvidingGroupStatus";
 import { ServiceProvidingGroupExpandedRow } from "./ServiceProvidingGroupExpandedRow";
 import { useServiceProvidingGroupList } from "./useServiceProvidingGroupList";
+import { SpgSlug } from "./shared/SpgSlug";
 
 export const ServiceProvidingGroupList = () => {
   const { permissions } = usePermissions<Permissions>();
@@ -56,6 +57,14 @@ export const ServiceProvidingGroupList = () => {
       render: (spg) => (
         <BodyText size="small" weight="semibold">
           {spg.name}
+        </BodyText>
+      ),
+    },
+    {
+      header: translate("text.spg_slug"),
+      render: (spg) => (
+        <BodyText size="small">
+          <SpgSlug spg={spg} />
         </BodyText>
       ),
     },
