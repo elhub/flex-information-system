@@ -116,16 +116,14 @@ export const formatDurationDHM = (
   return `${sign}${daysPart}${hours}h ${minutes}m`;
 };
 
-// Find the currently valid record from a list of time-ranged records
-export const findCurrentlyValidRecord = <
+// Find all valid records at `now` from a list of time-ranged records
+export const findCurrentlyValidRecords = <
   T extends { valid_from?: string; valid_to?: string },
 >(
-  data: T[] | undefined,
-): T | undefined => {
-  if (!data) return undefined;
-
-  const now = new Date();
-  return data.find((record) => {
+  data: T[] | null | undefined,
+  now = new Date(),
+): T[] =>
+  (data ?? []).filter((record) => {
     const validFrom = record.valid_from ? new Date(record.valid_from) : null;
     const validTo = record.valid_to ? new Date(record.valid_to) : null;
 
@@ -139,7 +137,13 @@ export const findCurrentlyValidRecord = <
       return false;
     return true;
   });
-};
+
+// Find the currently valid record from a list of time-ranged records
+export const findCurrentlyValidRecord = <
+  T extends { valid_from?: string; valid_to?: string },
+>(
+  data: T[] | undefined,
+): T | undefined => findCurrentlyValidRecords(data)[0];
 
 // Whether timestamp `a` is at or before timestamp `b`. Returns `false` if
 // either timestamp is missing.
