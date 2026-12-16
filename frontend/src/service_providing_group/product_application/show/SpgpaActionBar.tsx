@@ -325,7 +325,7 @@ export const SpgpaActionBar = ({ spgpa, role }: Props) => {
 
   //default is set to 5 years into the future
   const defaultPrequalifiedTo = formatISO(
-    addYears(parseISO(spgpa.created_at, { in: tz("Europe/Oslo") }), 5),
+    addYears(new Date(), 5, { in: tz("Europe/Oslo") }),
     { representation: "complete", in: tz("Europe/Oslo") },
   );
 
