@@ -1,9 +1,9 @@
 import { test as setup, expect } from "@playwright/test";
 import { STORAGE_STATE } from "../playwright.config";
 
-const USER = process.env.E2E_USER ?? "13370000001"; // Test Suite
+const USER = process.env.E2E_USER ?? "test.suite@flex.test";
 const PASSWORD = process.env.E2E_PASSWORD ?? "welcome";
-const PARTY = process.env.E2E_PARTY ?? "Test FISO";
+const PARTY = process.env.E2E_PARTY ?? "Felles FISO";
 
 setup("log in and assume party", async ({ page, baseURL }) => {
   await page.goto("/#/login");
