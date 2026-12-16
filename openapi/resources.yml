@@ -4533,7 +4533,7 @@ resources:
           nn: Tidpunkt for forespørsel
       prequalification_expires_at:
         description: >-
-          When the prequalification or verification expires.
+          When the prequalification expires.
         format: date-time
         type: string
         nullable: true
