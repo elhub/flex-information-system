@@ -46,7 +46,6 @@ $$ LANGUAGE plpgsql SECURITY DEFINER VOLATILE;
 
 -- changeset flex:test-data-service-providing-group-activate runOnChange:true endDelimiter:--
 -- Activate a service providing group, which needs at least one member.
--- Activating it creates the grid prequalifications, which are put in progress.
 CREATE OR REPLACE FUNCTION test_data.activate_service_providing_group(
     in_service_providing_group_id bigint
 )
@@ -55,9 +54,5 @@ AS $$
 BEGIN
   UPDATE flex.service_providing_group SET status = 'active'
   WHERE id = in_service_providing_group_id;
-
-  UPDATE flex.service_providing_group_grid_prequalification
-  SET status = 'in_progress'
-  WHERE service_providing_group_id = in_service_providing_group_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER VOLATILE;

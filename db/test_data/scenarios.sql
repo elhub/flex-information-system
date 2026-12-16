@@ -95,6 +95,10 @@ BEGIN
     l_spg_id, l_so_id, l_product_type_id
   );
 
+  UPDATE flex.service_providing_group_grid_prequalification
+  SET status = 'in_progress'
+  WHERE service_providing_group_id = l_spg_id;
+
   RETURN l_spg_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER VOLATILE;
