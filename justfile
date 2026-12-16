@@ -61,38 +61,18 @@ load: liquibase
     set -euo pipefail
     export PGHOST=localhost
 
-    psql -X -v ON_ERROR_STOP=1 -d flex -U postgres -f ./local/postgres/users.sql
+    COMMON_PUBLIC_KEY=$(cat ./test/keys/.common.pub.pem)
+    TEST_PUBLIC_KEY=$(cat ./test/keys/.test.pub.pem)
+    psql -X -v ON_ERROR_STOP=1 -d flex -U postgres \
+        -v common_public_key="$COMMON_PUBLIC_KEY" \
+        -v test_public_key="$TEST_PUBLIC_KEY" \
+        -f ./local/postgres/users.sql
 
     psql -X -v ON_ERROR_STOP=1 -d flex -U postgres \
         -c "ALTER ROLE postgres SET search_path TO flex, public;"
 
     psql -X -v ON_ERROR_STOP=1 -d postgres -U postgres \
         -c "ALTER USER flex_authenticator PASSWORD 'authenticator_password';"
-
-    # set fixed client IDs so we can use them in the tests
-    # each entry is "client name|uuid|key entity" (key entity defaults to test)
-    CLIENTS=(
-        "Test Person Client|3733e21b-5def-400d-8133-06bcda02465e|test"
-        "Common Person Client|df8bee5f-6e60-4a21-8927-e5bcdd4ce768|common"
-        "Test SO Client|0191f286-2405-4c79-896c-cef7a6e42456|test"
-        "Test SP Client|85f46ccc-1b07-4591-b830-d2cf4e206e5d|test"
-        "Test Organisation Client|eed86ad4-9d5c-4d83-a93a-e7675e13a977|test"
-        "Test Scopes Client|5a1c6d5e-2f0b-4b0e-9a55-0d3f1c8f7a01|test"
-        "Test Party Membership Only Client|5a1c6d5e-2f0b-4b0e-9a55-0d3f1c8f7a02|test"
-        "Test Grid Client|5a1c6d5e-2f0b-4b0e-9a55-0d3f1c8f7a03|test"
-        "Test Data Only Client|5a1c6d5e-2f0b-4b0e-9a55-0d3f1c8f7a04|test"
-    )
-
-    for client in "${CLIENTS[@]}";
-    do
-        IFS='|' read -r NAME UUID KEY_ENTITY <<< "${client}"
-        PUBKEY=$(cat "./test/keys/.${KEY_ENTITY}.pub.pem")
-        psql -X -v ON_ERROR_STOP=1 -d flex -U postgres \
-            -c "BEGIN" \
-            -c "SELECT set_config('flex.current_identity', '0', true);" \
-            -c "UPDATE flex.entity_client SET client_id = '${UUID}', public_key = '${PUBKEY}', recorded_by = 0 WHERE name = '${NAME}';" \
-            -c "COMMIT"
-    done
 
     docker compose kill -s SIGUSR1 postgrest
     docker compose restart kbackend kbackend-event-worker
