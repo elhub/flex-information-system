@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS service_providing_group_product_application (
     verified_at timestamp with time zone NULL,
     created_at timestamp with time zone NOT NULL DEFAULT current_timestamp,
     complete_at timestamp with time zone NULL,
-    prequalified_to timestamp with time zone NULL,
+    prequalification_expires_at timestamp with time zone NULL,
     record_time_range tstzrange NOT NULL DEFAULT tstzrange(
         localtimestamp, null, '[)'
     ),

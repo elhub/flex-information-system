@@ -234,6 +234,7 @@ export type TextKey =
   | "spgpa_reject_title"
   | "spgpa_reject_description"
   | "spgpa_reject_placeholder"
+  | "spgpa_prequalify_placeholder"
   | "spgpa_resend_label"
   | "spgpa_resend_title"
   | "spgpa_resend_description"
@@ -749,6 +750,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     spgpa_reject_description:
       "This will reject the application. The service provider will be notified. Explain below why it is rejected, and state clearly whether the service provider can update the application and request it again, or whether the application will be rejected regardless. The explanation is added as a comment visible to all involved parties.",
     spgpa_reject_placeholder: "Explain why the application is rejected",
+    spgpa_prequalify_placeholder: "Add a comment (optional)",
     spgpa_resend_label: "Resend application",
     spgpa_resend_title: "Resend application",
     spgpa_resend_description:
@@ -1322,6 +1324,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     spgpa_reject_description:
       "Dette avslår søknaden. Tjenesteleverandøren varsles. Forklar nedenfor hvorfor søknaden avslås, og presiser om tjenesteleverandøren kan oppdatere søknaden og be om den på nytt, eller om søknaden vil bli avslått uansett. Forklaringen legges til som en kommentar som er synlig for alle involverte parter.",
     spgpa_reject_placeholder: "Forklar hvorfor søknaden avslås",
+    spgpa_prequalify_placeholder: "Legg til en kommentar (valgfritt)",
     spgpa_resend_label: "Send søknad på nytt",
     spgpa_resend_title: "Send søknad på nytt",
     spgpa_resend_description:

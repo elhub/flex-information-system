@@ -82,13 +82,13 @@ public data class ServiceProvidingGroupProductApplicationCreateRequest(
   @SerialName("complete_at")
   public val completeAt: Instant? = null,
   /**
-   * When the prequalification or verification expires.
-   */
-  @SerialName("prequalified_to")
-  public val prequalifiedTo: Instant? = null,
-  /**
    * When the product application was put to requested.
    */
   @SerialName("requested_at")
   public val requestedAt: Instant? = null,
+  /**
+   * When the prequalification or verification expires.
+   */
+  @SerialName("prequalification_expires_at")
+  public val prequalificationExpiresAt: Instant? = null,
 )

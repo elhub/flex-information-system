@@ -5381,8 +5381,8 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_flexibility_information_system_operator;
@@ -5398,8 +5398,8 @@ GRANT UPDATE (
     ramping_capability,
     ramping_description,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_flexibility_information_system_operator;
@@ -5421,8 +5421,8 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_system_operator;
@@ -5433,8 +5433,8 @@ GRANT UPDATE (
     prequalified_at,
     verified_at,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_system_operator;
@@ -5470,8 +5470,8 @@ GRANT SELECT (
     recorded_by,
     created_at,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application
 TO flex_service_provider;
@@ -5512,8 +5512,8 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application_history
 TO flex_flexibility_information_system_operator;
@@ -5538,8 +5538,8 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application_history
 TO flex_system_operator;
@@ -5564,8 +5564,8 @@ GRANT SELECT (
     replaced_by,
     created_at,
     complete_at,
-    prequalified_to,
-    requested_at
+    requested_at,
+    prequalification_expires_at
 ) ON TABLE
 api.service_providing_group_product_application_history
 TO flex_service_provider;

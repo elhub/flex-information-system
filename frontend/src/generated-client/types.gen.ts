@@ -3147,13 +3147,13 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
    */
   complete_at?: string | null;
   /**
-   * When the prequalification or verification expires.
-   */
-  prequalified_to?: string | null;
-  /**
    * When the product application was put to requested.
    */
   requested_at?: string | null;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalification_expires_at?: string | null;
 };
 
 /**
@@ -3203,13 +3203,13 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
    */
   complete_at?: string | null;
   /**
-   * When the prequalification or verification expires.
-   */
-  prequalified_to?: string | null;
-  /**
    * When the product application was put to requested.
    */
   requested_at?: string | null;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalification_expires_at?: string | null;
 };
 
 /**
@@ -3267,13 +3267,13 @@ export type ServiceProvidingGroupProductApplication = {
    */
   complete_at?: string;
   /**
-   * When the prequalification or verification expires.
-   */
-  prequalified_to?: string;
-  /**
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalification_expires_at?: string;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -4702,13 +4702,13 @@ export type ServiceProvidingGroupProductApplicationHistory = {
    */
   complete_at?: string;
   /**
-   * When the prequalification or verification expires.
-   */
-  prequalified_to?: string;
-  /**
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalification_expires_at?: string;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -5977,13 +5977,13 @@ export type ServiceProvidingGroupProductApplicationWritable = {
    */
   complete_at?: string;
   /**
-   * When the prequalification or verification expires.
-   */
-  prequalified_to?: string;
-  /**
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalification_expires_at?: string;
   /**
    * Embedded service_providing_group
    */
@@ -6937,13 +6937,13 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
    */
   complete_at?: string;
   /**
-   * When the prequalification or verification expires.
-   */
-  prequalified_to?: string;
-  /**
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * When the prequalification or verification expires.
+   */
+  prequalification_expires_at?: string;
   /**
    * Reference to the resource that was updated.
    */

@@ -6,7 +6,7 @@ This changelog tracks all changes that are visible in our API.
 
 ## 2026-12-15
 
-* **Added `prequalified_to` field to the _Service Providing Group Product Application_ resource.**
+* **Added `prequalification_expires_at` field to the _Service Providing Group Product Application_ resource.**
   It holds the time at which the prequalification or verification expires.
 
 ## 2026-12-11

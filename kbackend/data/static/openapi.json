@@ -6534,15 +6534,15 @@
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "prequalified_to": {
-                        "description": "When the prequalification or verification expires.",
+                    "requested_at": {
+                        "description": "When the product application was put to requested.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "requested_at": {
-                        "description": "When the product application was put to requested.",
+                    "prequalification_expires_at": {
+                        "description": "When the prequalification or verification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
@@ -6648,15 +6648,15 @@
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "prequalified_to": {
-                        "description": "When the prequalification or verification expires.",
+                    "requested_at": {
+                        "description": "When the product application was put to requested.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "requested_at": {
-                        "description": "When the product application was put to requested.",
+                    "prequalification_expires_at": {
+                        "description": "When the prequalification or verification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
@@ -6783,15 +6783,15 @@
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "prequalified_to": {
-                        "description": "When the prequalification or verification expires.",
+                    "requested_at": {
+                        "description": "When the product application was put to requested.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "requested_at": {
-                        "description": "When the product application was put to requested.",
+                    "prequalification_expires_at": {
+                        "description": "When the prequalification or verification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
@@ -9903,15 +9903,15 @@
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "prequalified_to": {
-                        "description": "When the prequalification or verification expires.",
+                    "requested_at": {
+                        "description": "When the product application was put to requested.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,
                         "example": "2022-08-08T12:00:00+02"
                     },
-                    "requested_at": {
-                        "description": "When the product application was put to requested.",
+                    "prequalification_expires_at": {
+                        "description": "When the prequalification or verification expires.",
                         "format": "date-time",
                         "type": "string",
                         "nullable": true,

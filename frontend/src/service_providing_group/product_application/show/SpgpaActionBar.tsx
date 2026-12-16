@@ -31,7 +31,7 @@ type ActionConfig = {
   className?: string;
   // whether the SO/FISO must input `complete_at` to confirm this action (cf SPGPA-VAL011)
   requiresCompleteAt?: boolean;
-  requiresPrequalifiedTo?: boolean;
+  requiresPrequalificationExpiresAt?: boolean;
   // whether the SO/FISO must add a comment (visible to all involved parties)
   requiresComment?: boolean;
   commentPlaceholder?: string;
@@ -89,7 +89,8 @@ const getSystemOperatorActions = (
           confirmTitle: "Mark as prequalified",
           confirmContent: "This will mark the application as prequalified.",
           variant: "primary",
-          requiresPrequalifiedTo: true,
+          requiresPrequalificationExpiresAt: true,
+          commentPlaceholder: translate("text.spgpa_prequalify_placeholder"),
         },
         rejectAction,
       ];
@@ -147,23 +148,23 @@ const CompleteAtInput = ({
   </FormItem>
 );
 
-const PrequalifiedToInput = ({
+const PrequalificationExpiresAtInput = ({
   value,
   onChange,
 }: {
   value: string | null;
   onChange: (value: string | null) => void;
 }) => (
-  <FormItem id="spgpa-prequalified-to" size="large">
+  <FormItem id="spgpa-prequalification-expires-at" size="large">
     <BodyText>
       In order to confirm this action, you must provide the time at which the
       prequalification will expire.
     </BodyText>
-    <FormItemLabel htmlFor="spgpa-prequalified-to">
-      Prequalified to
+    <FormItemLabel htmlFor="spgpa-prequalification-expires-at">
+      Prequalification expires at
     </FormItemLabel>
     <DateTimePicker
-      id="spgpa-prequalified-to"
+      id="spgpa-prequalification-expires-at"
       selected={value ? parseISO(value, { in: tz("Europe/Oslo") }) : undefined}
       onChange={(date) =>
         onChange(
@@ -187,21 +188,25 @@ const ActionButton = ({
   spgpaId,
   spgId,
   defaultCompleteAt,
-  defaultPrequalifiedTo,
+  defaultPrequalificationExpiresAt,
 }: {
   config: ActionConfig;
   spgpaId: number;
   spgId: number;
   defaultCompleteAt: string;
-  defaultPrequalifiedTo: string;
+  defaultPrequalificationExpiresAt: string;
 }) => {
   const queryClient = useQueryClient();
   const [completeAt, setCompleteAt] = useState<string | null>(
     config.requiresCompleteAt ? defaultCompleteAt : null,
   );
 
-  const [prequalifiedTo, setPrequalifiedTo] = useState<string | null>(
-    config.requiresPrequalifiedTo ? defaultPrequalifiedTo : null,
+  const [prequalificationExpiresAt, setPrequalificationExpiresAt] = useState<
+    string | null
+  >(
+    config.requiresPrequalificationExpiresAt
+      ? defaultPrequalificationExpiresAt
+      : null,
   );
 
   const [comment, setComment] = useState("");
@@ -213,8 +218,11 @@ const ActionButton = ({
       ? { ...config.payload, complete_at: completeAt ?? undefined }
       : config.payload;
 
-  payload = config.requiresPrequalifiedTo
-    ? { ...payload, prequalified_to: prequalifiedTo ?? undefined }
+  payload = config.requiresPrequalificationExpiresAt
+    ? {
+        ...payload,
+        prequalification_expires_at: prequalificationExpiresAt ?? undefined,
+      }
     : payload;
 
   const { buttonProps, dialog } = useConfirmAction({
@@ -225,13 +233,14 @@ const ActionButton = ({
         {config.requiresCompleteAt && (
           <CompleteAtInput value={completeAt} onChange={setCompleteAt} />
         )}
-        {config.requiresPrequalifiedTo && (
-          <PrequalifiedToInput
-            value={prequalifiedTo}
-            onChange={setPrequalifiedTo}
+        {config.requiresPrequalificationExpiresAt && (
+          <PrequalificationExpiresAtInput
+            value={prequalificationExpiresAt}
+            onChange={setPrequalificationExpiresAt}
           />
         )}
-        {(config.requiresComment || config.requiresPrequalifiedTo) && (
+        {(config.requiresComment ||
+          config.requiresPrequalificationExpiresAt) && (
           <Textarea
             value={comment}
             onChange={(event) => setComment(event.target.value)}
@@ -246,7 +255,8 @@ const ActionButton = ({
     confirmText: config.label,
     confirmDisabled:
       (!!config.requiresCompleteAt && !completeAt) ||
-      (!!config.requiresPrequalifiedTo && !prequalifiedTo) ||
+      (!!config.requiresPrequalificationExpiresAt &&
+        !prequalificationExpiresAt) ||
       (!!config.requiresComment && !comment.trim()),
     onConfirmMutation: {
       // The comment is written first: if it fails, the status is unchanged,
@@ -257,7 +267,8 @@ const ActionButton = ({
         const content = comment.trim();
 
         if (
-          (config.requiresComment || config.requiresPrequalifiedTo) &&
+          (config.requiresComment ||
+            config.requiresPrequalificationExpiresAt) &&
           content &&
           postedComment.current !== content
         ) {
@@ -281,7 +292,10 @@ const ActionButton = ({
         setComment("");
       },
       onSettled: () => {
-        if (config.requiresComment || config.requiresPrequalifiedTo) {
+        if (
+          config.requiresComment ||
+          config.requiresPrequalificationExpiresAt
+        ) {
           void queryClient.invalidateQueries({
             queryKey: ["spgpa_comments", spgpaId],
           });
@@ -324,7 +338,7 @@ export const SpgpaActionBar = ({ spgpa, role }: Props) => {
   }
 
   //default is set to 5 years into the future
-  const defaultPrequalifiedTo = formatISO(
+  const defaultPrequalificationExpiresAt = formatISO(
     addYears(new Date(), 5, { in: tz("Europe/Oslo") }),
     { representation: "complete", in: tz("Europe/Oslo") },
   );
@@ -338,7 +352,7 @@ export const SpgpaActionBar = ({ spgpa, role }: Props) => {
           spgpaId={spgpa.id}
           spgId={spgpa.service_providing_group_id}
           defaultCompleteAt={spgpa.created_at}
-          defaultPrequalifiedTo={defaultPrequalifiedTo}
+          defaultPrequalificationExpiresAt={defaultPrequalificationExpiresAt}
         />
       ))}
     </div>
