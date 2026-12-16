@@ -1,5 +1,8 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import kotlin.Boolean
 import kotlin.String
 import kotlinx.datetime.LocalDate
@@ -13,23 +16,38 @@ import kotlinx.serialization.Serializable
 @Serializable
 public data class SpgpaApplicationDetailsFcr(
   @SerialName("service_provider_contact_information")
+  @get:NotNull
+  @get:Size(
+    min = 1,
+    max = 512,
+  )
   public val serviceProviderContactInformation: String,
   @SerialName("technical_contact_information")
+  @get:NotNull
+  @get:Size(
+    min = 1,
+    max = 512,
+  )
   public val technicalContactInformation: String,
   @SerialName("limited_energy_reservoir")
+  @get:NotNull
   public val limitedEnergyReservoir: Boolean,
   @SerialName("variable_production_consumption")
+  @get:NotNull
   public val variableProductionConsumption: Boolean,
   @SerialName("planned_prequalification_test_date")
+  @get:NotNull
   public val plannedPrequalificationTestDate: LocalDate,
   /**
    * Maximum active power in both regulation directions, in kilowatts.
    */
   @SerialName("automatic_frequency_containment_normal")
+  @get:Valid
   public val automaticFrequencyContainmentNormal: SpgpaActivePower? = null,
   /**
    * Maximum active power in both regulation directions, in kilowatts.
    */
   @SerialName("automatic_frequency_containment_disturbance")
+  @get:Valid
   public val automaticFrequencyContainmentDisturbance: SpgpaActivePower? = null,
 )

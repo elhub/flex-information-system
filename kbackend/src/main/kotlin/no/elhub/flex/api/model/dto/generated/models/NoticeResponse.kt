@@ -1,5 +1,8 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Pattern
 import kotlin.Long
 import kotlin.String
 import kotlin.time.Instant
@@ -20,6 +23,7 @@ public data class NoticeResponse(
    * The status of the notice.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: NoticeStatus,
   /**
    * Reference to the party targeted by the notice.
@@ -30,13 +34,16 @@ public data class NoticeResponse(
    * The type of the notice.
    */
   @SerialName("type")
+  @get:Pattern(regexp = "^no.elhub.flex.")
   public val type: String? = null,
   /**
    * The URI of the resource concerned by the event.
    */
   @SerialName("source")
+  @get:Pattern(regexp = "^(\\/([a-z][a-z_]*|[0-9]+))+${'$'}")
   public val source: String? = null,
   @SerialName("data")
+  @get:Valid
   public val `data`: NoticeData? = null,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -61,5 +68,6 @@ public data class NoticeResponse(
    * * End User
    */
   @SerialName("party")
+  @get:Valid
   public val party: PartyResponse? = null,
 )

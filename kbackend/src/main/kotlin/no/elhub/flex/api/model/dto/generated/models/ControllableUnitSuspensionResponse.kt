@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlin.time.Instant
@@ -21,16 +23,19 @@ public data class ControllableUnitSuspensionResponse(
    * Reference to the suspended controllable unit.
    */
   @SerialName("controllable_unit_id")
+  @get:NotNull
   public val controllableUnitId: Long,
   /**
    * Reference to the impacted system operator suspending the controllable unit.
    */
   @SerialName("impacted_system_operator_id")
+  @get:NotNull
   public val impactedSystemOperatorId: Long,
   /**
    * The reason for the suspension.
    */
   @SerialName("reason")
+  @get:NotNull
   public val reason: ControllableUnitSuspensionReason,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -46,6 +51,7 @@ public data class ControllableUnitSuspensionResponse(
    * Response schema - Controllable unit
    */
   @SerialName("controllable_unit")
+  @get:Valid
   public val controllableUnit: ControllableUnitResponse? = null,
   /**
    * Response schema - The body that interacts with the Flexibility Information System
@@ -60,10 +66,12 @@ public data class ControllableUnitSuspensionResponse(
    * * End User
    */
   @SerialName("impacted_system_operator")
+  @get:Valid
   public val impactedSystemOperator: PartyResponse? = null,
   /**
    * Embedded controllable_unit_suspension_comment
    */
   @SerialName("comment")
+  @get:Valid
   public val comment: List<ControllableUnitSuspensionCommentResponse>? = null,
 )

@@ -1,5 +1,8 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Pattern
+import jakarta.validation.constraints.Size
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
@@ -16,11 +19,13 @@ public data class EntityClientCreateRequest(
    * Reference to the entity that this client is attached to.
    */
   @SerialName("entity_id")
+  @get:NotNull
   public val entityId: Long,
   /**
    * Name of the client.
    */
   @SerialName("name")
+  @get:Size(max = 256)
   public val name: String? = null,
   /**
    * Reference to the party this client allows to assume. A null value means the client cannot
@@ -35,11 +40,14 @@ public data class EntityClientCreateRequest(
    * delegation mechanisms.
    */
   @SerialName("scopes")
+  @get:NotNull
   public val scopes: List<AuthScope>,
   /**
    * The public key of the entity (X.509 SubjectPublicKeyInfo). For use with JWT grant
    * authentication method.
    */
   @SerialName("public_key")
+  @get:Pattern(regexp =
+      "^-----BEGIN PUBLIC KEY-----\\nMIIB[-A-Za-z0-9+/\\n]*={0,3}\\n-----END PUBLIC KEY-----${'$'}")
   public val publicKey: String? = null,
 )

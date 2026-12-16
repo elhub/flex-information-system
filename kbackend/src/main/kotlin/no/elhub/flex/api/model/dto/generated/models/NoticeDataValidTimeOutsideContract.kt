@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.collections.List
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,5 +16,6 @@ public data class NoticeDataValidTimeOutsideContract(
    * i.e., array of start/end timestamp pairs.
    */
   @SerialName("invalid_timeline")
+  @get:Valid
   public val invalidTimeline: List<TimelineMultiRange>? = null,
 ) : NoticeData

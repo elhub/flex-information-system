@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.String
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -17,9 +18,11 @@ public data class ServiceProvidingGroupPowerPerSubstationResponseSubstations(
   @SerialName("substation_name")
   public val substationName: String? = null,
   @SerialName("controllable_unit")
+  @get:Valid
   public val controllableUnit: ServiceProvidingGroupPowerPerSubstationResponseControllableUnit? =
       null,
   @SerialName("technical_resource")
+  @get:Valid
   public val technicalResource: ServiceProvidingGroupPowerPerSubstationResponseTechnicalResource? =
       null,
 )

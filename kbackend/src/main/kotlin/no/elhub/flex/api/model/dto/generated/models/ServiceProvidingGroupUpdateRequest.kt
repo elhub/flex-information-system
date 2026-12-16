@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import kotlin.String
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -13,6 +15,7 @@ public data class ServiceProvidingGroupUpdateRequest(
    * Free text name of the service providing group.
    */
   @SerialName("name")
+  @get:Size(max = 128)
   public val name: String? = null,
   /**
    * The bidding zone that restricts which CUs that can be added to the group. Also known as
@@ -24,6 +27,7 @@ public data class ServiceProvidingGroupUpdateRequest(
    * The status of the group.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: ServiceProvidingGroupStatus = ServiceProvidingGroupStatus.NEW,
   /**
    * Free text field for extra information about the service providing group if needed.

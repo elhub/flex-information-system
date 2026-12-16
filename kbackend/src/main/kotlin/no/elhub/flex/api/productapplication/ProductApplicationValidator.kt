@@ -26,6 +26,7 @@ const val VAL013 = "SPGPA-VAL013"
 
 private const val APPLICATION_DETAILS = "application_details"
 private const val ASSESSMENT_DETAILS = "assessment_details"
+private const val MAX_POWER_SCALE = 3
 
 /** The details must have no other fields than the ones in the OpenAPI document. */
 private val strictJson = Json {
@@ -61,9 +62,12 @@ object ProductApplicationValidator {
             return if (expected.isEmpty()) emptyList() else listOf(required(APPLICATION_DETAILS, expected))
         }
         val decoded = decode<SpgpaApplicationDetails>(APPLICATION_DETAILS, details).getOrElse { return listOf(it) }
-        val normal = decoded.automaticFrequencyContainment?.automaticFrequencyContainmentNormal
-        return (compareSections(APPLICATION_DETAILS, expected, decoded.sections()) + equalPower("$APPLICATION_DETAILS.$FCR_GROUP.$FCR_NORMAL", normal))
-            .map { Violation(VAL013, it) }
+        val fcr = decoded.automaticFrequencyContainment
+        val mfrr = decoded.manualFrequencyRestoration?.manualFrequencyRestoration
+        val values = power("$APPLICATION_DETAILS.$FCR_GROUP.$FCR_NORMAL", fcr?.automaticFrequencyContainmentNormal, equal = true) +
+            power("$APPLICATION_DETAILS.$FCR_GROUP.$FCR_DISTURBANCE", fcr?.automaticFrequencyContainmentDisturbance) +
+            power("$APPLICATION_DETAILS.$MFRR_GROUP.$MFRR", mfrr?.let { SpgpaActivePower(it.maximumActivePowerUp, it.maximumActivePowerDown) })
+        return (compareSections(APPLICATION_DETAILS, expected, decoded.sections()) + values).map { Violation(VAL013, it) }
     }
 
     /** SPGPA-VAL013: the assessment details match the product types and are valid. */
@@ -71,21 +75,29 @@ object ProductApplicationValidator {
         if (details == null || details is JsonNull) return emptyList()
         val expected = expectedSections(types) { it.assessment }
         val decoded = decode<SpgpaAssessmentDetails>(ASSESSMENT_DETAILS, details).getOrElse { return listOf(it) }
-        val normal = decoded.automaticFrequencyContainment?.automaticFrequencyContainmentNormal
-        return (compareSections(ASSESSMENT_DETAILS, expected, decoded.sections()) + equalPower("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_NORMAL", normal))
-            .map { Violation(VAL013, it) }
+        val fcr = decoded.automaticFrequencyContainment
+        val values = power("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_NORMAL", fcr?.automaticFrequencyContainmentNormal, equal = true) +
+            power("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_DISTURBANCE", fcr?.automaticFrequencyContainmentDisturbance)
+        return (compareSections(ASSESSMENT_DETAILS, expected, decoded.sections()) + values).map { Violation(VAL013, it) }
     }
 
     /**
-     * FCR-N has the same power in both directions. The other rules of the values are in the OpenAPI document, but
-     * JSON Schema cannot compare two fields.
+     * The power of a section. FCR-N has the same power in both directions, and the power has at most three decimals.
+     * The other rules of the values are validation annotations of the generated models, which cannot compare two
+     * fields or express `multipleOf`.
      */
-    private fun equalPower(path: String, power: SpgpaActivePower?): List<String> =
-        if (power != null && power.maximumActivePowerUp.compareTo(power.maximumActivePowerDown) != 0) {
-            listOf("$path.maximum_active_power_up and maximum_active_power_down must be equal")
-        } else {
-            emptyList()
+    private fun power(path: String, power: SpgpaActivePower?, equal: Boolean = false): List<String> {
+        if (power == null) return emptyList()
+        return buildList {
+            mapOf("maximum_active_power_up" to power.maximumActivePowerUp, "maximum_active_power_down" to power.maximumActivePowerDown)
+                .forEach { (name, value) ->
+                    if (value.stripTrailingZeros().scale() > MAX_POWER_SCALE) add("$path.$name must have at most $MAX_POWER_SCALE decimals")
+                }
+            if (equal && power.maximumActivePowerUp.compareTo(power.maximumActivePowerDown) != 0) {
+                add("$path.maximum_active_power_up and maximum_active_power_down must be equal")
+            }
         }
+    }
 
     private fun required(root: String, expected: SectionMap) =
         Violation(VAL013, "$root is required for product type ${expected.values.flatten().joinToString()}")

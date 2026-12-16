@@ -19,12 +19,14 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import no.elhub.flex.api.model.dto.generated.models.ErrorMessage
-import no.elhub.flex.api.openapi.OpenApiValidator
+import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationCreateRequest
+import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationUpdateRequest
 import no.elhub.flex.api.postgrest.databaseErrorMessage
 import no.elhub.flex.api.postgrest.databaseErrorStatus
 import no.elhub.flex.api.postgrest.defaultRequiredScope
 import no.elhub.flex.api.routes.data.DATA_API_MOUNT_PATH
 import no.elhub.flex.api.util.respondError
+import no.elhub.flex.api.validation.validateRequest
 import no.elhub.flex.auth.plugin.accessToken
 import no.elhub.flex.auth.plugin.requireCallerScope
 import no.elhub.flex.auth.token.toFlexPrincipal
@@ -55,11 +57,11 @@ private val notUpdatable = error(
 )
 
 /**
- * Creates and updates service providing group product applications. The request is checked against the OpenAPI
- * document, then the product types and the details are validated (SPGPA-VAL012 and SPGPA-VAL013) and the deprecated
+ * Creates and updates service providing group product applications. The request is checked against the generated
+ * request model and its validation annotations, then the product types and the details are validated (SPGPA-VAL012 and SPGPA-VAL013) and the deprecated
  * fields are mapped, and the application is written, in one transaction with the rights of the caller.
  */
-class SpgpaWriteHandler(private val validator: OpenApiValidator = OpenApiValidator.data) {
+class SpgpaWriteHandler {
     suspend fun create(call: RoutingCall) = handle(call, id = null)
 
     suspend fun update(call: RoutingCall) {
@@ -84,8 +86,11 @@ class SpgpaWriteHandler(private val validator: OpenApiValidator = OpenApiValidat
             ?: badRequest(listOf("The request body must be a JSON object")).left()
 
     private suspend fun write(call: RoutingCall, method: HttpMethod, id: Long?, body: JsonObject): Answer {
-        val schema = "${SPGPA_RESOURCE}_${if (id == null) "create" else "update"}_request"
-        val invalid = validator.validate(schema, body)
+        val invalid = if (id == null) {
+            validateRequest(ServiceProvidingGroupProductApplicationCreateRequest.serializer(), body)
+        } else {
+            validateRequest(ServiceProvidingGroupProductApplicationUpdateRequest.serializer(), body)
+        }
         if (invalid.isNotEmpty()) return badRequest(invalid)
 
         return try {

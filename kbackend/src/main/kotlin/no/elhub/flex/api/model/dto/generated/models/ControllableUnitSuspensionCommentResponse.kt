@@ -1,5 +1,8 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import kotlin.Long
 import kotlin.String
 import kotlin.time.Instant
@@ -20,6 +23,7 @@ public data class ControllableUnitSuspensionCommentResponse(
    * Reference to the controllable unit suspension.
    */
   @SerialName("controllable_unit_suspension_id")
+  @get:NotNull
   public val controllableUnitSuspensionId: Long,
   /**
    * Reference to the identity that created the comment.
@@ -35,11 +39,14 @@ public data class ControllableUnitSuspensionCommentResponse(
    * The level of visibility of the comment.
    */
   @SerialName("visibility")
+  @get:NotNull
   public val visibility: ControllableUnitSuspensionCommentVisibility,
   /**
    * Free text content of the comment.
    */
   @SerialName("content")
+  @get:NotNull
+  @get:Size(max = 2_048)
   public val content: String,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -56,5 +63,6 @@ public data class ControllableUnitSuspensionCommentResponse(
    * controllable unit.
    */
   @SerialName("controllable_unit_suspension")
+  @get:Valid
   public val controllableUnitSuspension: ControllableUnitSuspensionResponse? = null,
 )

@@ -1,5 +1,8 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
@@ -21,6 +24,7 @@ public data class ServiceProvidingGroupGridPrequalificationCommentHistoryRespons
    * Reference to the service providing group grid prequalification.
    */
   @SerialName("service_providing_group_grid_prequalification_id")
+  @get:NotNull
   public val serviceProvidingGroupGridPrequalificationId: Long,
   /**
    * Reference to the identity that created the comment.
@@ -36,11 +40,14 @@ public data class ServiceProvidingGroupGridPrequalificationCommentHistoryRespons
    * The level of visibility of the comment.
    */
   @SerialName("visibility")
+  @get:NotNull
   public val visibility: ServiceProvidingGroupGridPrequalificationCommentVisibility,
   /**
    * Free text content of the comment.
    */
   @SerialName("content")
+  @get:NotNull
+  @get:Size(max = 2_048)
   public val content: String,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -56,6 +63,7 @@ public data class ServiceProvidingGroupGridPrequalificationCommentHistoryRespons
    * Reference to the resource that was updated.
    */
   @SerialName("service_providing_group_grid_prequalification_comment_id")
+  @get:NotNull
   public val serviceProvidingGroupGridPrequalificationCommentId: Long,
   /**
    * The identity that updated the resource when it was replaced.
@@ -71,6 +79,7 @@ public data class ServiceProvidingGroupGridPrequalificationCommentHistoryRespons
    * Embedded service_providing_group_grid_prequalification_history
    */
   @SerialName("service_providing_group_grid_prequalification_history")
+  @get:Valid
   public val serviceProvidingGroupGridPrequalificationHistory:
       List<ServiceProvidingGroupGridPrequalificationHistoryResponse>? = null,
 )
