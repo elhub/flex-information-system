@@ -125,7 +125,7 @@ Use the input boxes to change the user id, first name and last name.
 Your test data will show up below.
 
 > [!TIP]
-> The values for the common test user are `0`, `Felles` and `Felles`. The
+> The values for the common test user are `1`, `Felles` and `Felles`. The
 > viewer defaults to John Doe, user id `34`.
 <script type="text/javascript">
 
