@@ -39,7 +39,7 @@ export const SpgInfoTab = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-5 grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
+      <div className="grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))]">
         <ResourceCard
           title={translate("text.service_providing_group")}
           content={[
