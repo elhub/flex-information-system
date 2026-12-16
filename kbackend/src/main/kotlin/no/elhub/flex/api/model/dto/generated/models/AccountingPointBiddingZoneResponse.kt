@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.time.Instant
 import kotlinx.serialization.SerialName
@@ -19,6 +21,7 @@ public data class AccountingPointBiddingZoneResponse(
    * The bidding zone of the accounting point.
    */
   @SerialName("bidding_zone")
+  @get:NotNull
   public val biddingZone: AccountingPointBiddingZoneBiddingZone,
   /**
    * The date from which the accounting point belongs to the bidding zone. Midnight aligned on
@@ -36,5 +39,6 @@ public data class AccountingPointBiddingZoneResponse(
    * Response schema - Accounting point for a controllable unit.
    */
   @SerialName("accounting_point")
+  @get:Valid
   public val accountingPoint: AccountingPointResponse? = null,
 )

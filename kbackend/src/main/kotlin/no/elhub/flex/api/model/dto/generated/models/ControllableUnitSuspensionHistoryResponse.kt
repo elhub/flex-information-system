@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlin.time.Instant
@@ -20,16 +22,19 @@ public data class ControllableUnitSuspensionHistoryResponse(
    * Reference to the suspended controllable unit.
    */
   @SerialName("controllable_unit_id")
+  @get:NotNull
   public val controllableUnitId: Long,
   /**
    * Reference to the impacted system operator suspending the controllable unit.
    */
   @SerialName("impacted_system_operator_id")
+  @get:NotNull
   public val impactedSystemOperatorId: Long,
   /**
    * The reason for the suspension.
    */
   @SerialName("reason")
+  @get:NotNull
   public val reason: ControllableUnitSuspensionReason,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -45,6 +50,7 @@ public data class ControllableUnitSuspensionHistoryResponse(
    * Reference to the resource that was updated.
    */
   @SerialName("controllable_unit_suspension_id")
+  @get:NotNull
   public val controllableUnitSuspensionId: Long,
   /**
    * The identity that updated the resource when it was replaced.
@@ -60,15 +66,18 @@ public data class ControllableUnitSuspensionHistoryResponse(
    * Embedded controllable_unit_history
    */
   @SerialName("controllable_unit_history")
+  @get:Valid
   public val controllableUnitHistory: List<ControllableUnitHistoryResponse>? = null,
   /**
    * Embedded party_history
    */
   @SerialName("impacted_system_operator_history")
+  @get:Valid
   public val impactedSystemOperatorHistory: List<PartyHistoryResponse>? = null,
   /**
    * Embedded controllable_unit_suspension_comment_history
    */
   @SerialName("comment_history")
+  @get:Valid
   public val commentHistory: List<ControllableUnitSuspensionCommentHistoryResponse>? = null,
 )

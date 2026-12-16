@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
 import kotlin.String
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -28,5 +29,6 @@ public data class PartyUpdateRequest(
    * The status of the party.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: PartyStatus = PartyStatus.NEW,
 )

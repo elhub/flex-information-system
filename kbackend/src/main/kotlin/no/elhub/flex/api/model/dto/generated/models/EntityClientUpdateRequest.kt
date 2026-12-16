@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.Pattern
+import jakarta.validation.constraints.Size
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
@@ -16,6 +18,7 @@ public data class EntityClientUpdateRequest(
    * Name of the client.
    */
   @SerialName("name")
+  @get:Size(max = 256)
   public val name: String? = null,
   /**
    * Reference to the party this client allows to assume. A null value means the client cannot
@@ -36,5 +39,7 @@ public data class EntityClientUpdateRequest(
    * authentication method.
    */
   @SerialName("public_key")
+  @get:Pattern(regexp =
+      "^-----BEGIN PUBLIC KEY-----\\nMIIB[-A-Za-z0-9+/\\n]*={0,3}\\n-----END PUBLIC KEY-----${'$'}")
   public val publicKey: String? = null,
 )

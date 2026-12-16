@@ -1,5 +1,8 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import kotlin.String
 import kotlin.collections.List
@@ -22,6 +25,7 @@ public data class TechnicalResourceUpdateRequest(
    * battery for hybrid inverters.
    */
   @SerialName("technology")
+  @get:Size(min = 1)
   public val technology: List<Technology>? = null,
   /**
    * Rated power in kilowatts. This is the maximum nominal continuous power of the device, typically
@@ -29,6 +33,14 @@ public data class TechnicalResourceUpdateRequest(
    */
   @Contextual
   @SerialName("maximum_active_power")
+  @get:DecimalMin(
+    value = "0",
+    inclusive = true,
+  )
+  @get:DecimalMax(
+    value = "999999.999",
+    inclusive = true,
+  )
   public val maximumActivePower: BigDecimal? = null,
   /**
    * Type of device for technical resources.
@@ -39,16 +51,19 @@ public data class TechnicalResourceUpdateRequest(
    * The manufacturer of the device. Required if model or business id is provided.
    */
   @SerialName("make")
+  @get:Size(max = 128)
   public val make: String? = null,
   /**
    * The model of the device.
    */
   @SerialName("model")
+  @get:Size(max = 128)
   public val model: String? = null,
   /**
    * Business identifier of the device, such as a serial number or MAC address.
    */
   @SerialName("business_id")
+  @get:Size(max = 256)
   public val businessId: String? = null,
   /**
    * The type of business identifier used for the device.

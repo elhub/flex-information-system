@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlin.time.Instant
@@ -20,21 +22,25 @@ public data class ServiceProviderProductSuspensionHistoryResponse(
    * Reference to the procuring system operator suspending the service provider.
    */
   @SerialName("procuring_system_operator_id")
+  @get:NotNull
   public val procuringSystemOperatorId: Long,
   /**
    * Reference to the service provider being suspended.
    */
   @SerialName("service_provider_id")
+  @get:NotNull
   public val serviceProviderId: Long,
   /**
    * References to the suspended product types.
    */
   @SerialName("product_type_ids")
+  @get:NotNull
   public val productTypeIds: List<Long>,
   /**
    * The reason for the suspension.
    */
   @SerialName("reason")
+  @get:NotNull
   public val reason: ServiceProviderProductSuspensionReason,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -50,6 +56,7 @@ public data class ServiceProviderProductSuspensionHistoryResponse(
    * Reference to the resource that was updated.
    */
   @SerialName("service_provider_product_suspension_id")
+  @get:NotNull
   public val serviceProviderProductSuspensionId: Long,
   /**
    * The identity that updated the resource when it was replaced.
@@ -65,15 +72,18 @@ public data class ServiceProviderProductSuspensionHistoryResponse(
    * Embedded party_history
    */
   @SerialName("procuring_system_operator_history")
+  @get:Valid
   public val procuringSystemOperatorHistory: List<PartyHistoryResponse>? = null,
   /**
    * Embedded party_history
    */
   @SerialName("service_provider_history")
+  @get:Valid
   public val serviceProviderHistory: List<PartyHistoryResponse>? = null,
   /**
    * Embedded service_provider_product_suspension_comment_history
    */
   @SerialName("comment_history")
+  @get:Valid
   public val commentHistory: List<ServiceProviderProductSuspensionCommentHistoryResponse>? = null,
 )

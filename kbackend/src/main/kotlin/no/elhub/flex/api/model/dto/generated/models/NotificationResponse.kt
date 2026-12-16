@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Boolean
 import kotlin.Long
 import kotlin.time.Instant
@@ -20,16 +22,19 @@ public data class NotificationResponse(
    * Whether the notification was acknowledged by the target user.
    */
   @SerialName("acknowledged")
+  @get:NotNull
   public val acknowledged: Boolean,
   /**
    * Reference to the event notified by this resource.
    */
   @SerialName("event_id")
+  @get:NotNull
   public val eventId: Long,
   /**
    * Reference to the party concerned by this notification.
    */
   @SerialName("party_id")
+  @get:NotNull
   public val partyId: Long,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -45,6 +50,7 @@ public data class NotificationResponse(
    * Response schema - Event happening in the system.
    */
   @SerialName("event")
+  @get:Valid
   public val event: EventResponse? = null,
   /**
    * Response schema - The body that interacts with the Flexibility Information System
@@ -59,5 +65,6 @@ public data class NotificationResponse(
    * * End User
    */
   @SerialName("party")
+  @get:Valid
   public val party: PartyResponse? = null,
 )

@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlinx.serialization.SerialName
@@ -20,15 +21,18 @@ public data class ServiceProvidingGroupProductSuspensionCreateRequest(
    * Reference to the service providing group being suspended.
    */
   @SerialName("service_providing_group_id")
+  @get:NotNull
   public val serviceProvidingGroupId: Long,
   /**
    * References to the suspended product types.
    */
   @SerialName("product_type_ids")
+  @get:NotNull
   public val productTypeIds: List<Long>,
   /**
    * The reason for the suspension.
    */
   @SerialName("reason")
+  @get:NotNull
   public val reason: ServiceProvidingGroupProductSuspensionReason,
 )

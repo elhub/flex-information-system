@@ -1,5 +1,7 @@
 package no.elhub.flex.auth.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Pattern
 import kotlin.String
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -13,6 +15,8 @@ public data class ErrorMessage(
    * The error code.
    */
   @SerialName("code")
+  @get:NotNull
+  @get:Pattern(regexp = "^[A-Z0-9]+${'$'}")
   public val code: String,
   /**
    * Detailed information about the error.
@@ -28,5 +32,6 @@ public data class ErrorMessage(
    * The error message.
    */
   @SerialName("message")
+  @get:NotNull
   public val message: String,
 )

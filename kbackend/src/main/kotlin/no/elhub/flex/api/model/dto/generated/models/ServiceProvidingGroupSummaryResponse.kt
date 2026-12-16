@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.Long
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -25,6 +26,7 @@ public data class ServiceProvidingGroupSummaryResponse(
    * count and maximum active power information (sum, average, min, max).
    */
   @SerialName("controllable_unit")
+  @get:Valid
   public val controllableUnit: ServiceProvidingGroupSummaryResponseControllableUnit? = null,
   /**
    * Aggregated statistics on technical resources belonging to controllable units with active
@@ -32,10 +34,12 @@ public data class ServiceProvidingGroupSummaryResponse(
    * (sum, average, min, max) by category and technology.
    */
   @SerialName("technical_resource")
+  @get:Valid
   public val technicalResource: ServiceProvidingGroupSummaryResponseTechnicalResource? = null,
   /**
    * Response schema - Group of controllable units
    */
   @SerialName("service_providing_group")
+  @get:Valid
   public val serviceProvidingGroup: ServiceProvidingGroupResponse? = null,
 )

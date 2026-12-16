@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlin.time.Instant
@@ -22,6 +23,7 @@ public data class ServiceProviderProductApplicationUpdateRequest(
    * The status of the application.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: ServiceProviderProductApplicationStatus =
       ServiceProviderProductApplicationStatus.REQUESTED,
   /**

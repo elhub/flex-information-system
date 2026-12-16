@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.Long
 import kotlin.String
 import kotlinx.serialization.SerialName
@@ -48,6 +49,7 @@ public data class IdentityResponse(
    * * Organisation
    */
   @SerialName("entity")
+  @get:Valid
   public val entity: EntityResponse? = null,
   /**
    * Response schema - The body that interacts with the Flexibility Information System
@@ -62,5 +64,6 @@ public data class IdentityResponse(
    * * End User
    */
   @SerialName("party")
+  @get:Valid
   public val party: PartyResponse? = null,
 )

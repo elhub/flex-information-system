@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.Long
 import kotlin.time.Instant
 import kotlinx.serialization.SerialName
@@ -36,6 +37,7 @@ public data class AccountingPointEndUserResponse(
    * Response schema - Accounting point for a controllable unit.
    */
   @SerialName("accounting_point")
+  @get:Valid
   public val accountingPoint: AccountingPointResponse? = null,
   /**
    * Response schema - The body that interacts with the Flexibility Information System
@@ -50,5 +52,6 @@ public data class AccountingPointEndUserResponse(
    * * End User
    */
   @SerialName("end_user")
+  @get:Valid
   public val endUser: PartyResponse? = null,
 )

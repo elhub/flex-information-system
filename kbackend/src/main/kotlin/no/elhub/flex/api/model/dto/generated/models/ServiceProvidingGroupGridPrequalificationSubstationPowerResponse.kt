@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import java.math.BigDecimal
 import kotlin.Int
 import kotlin.Long
@@ -54,6 +55,7 @@ public data class ServiceProvidingGroupGridPrequalificationSubstationPowerRespon
    * Response schema - Grid prequalification for service providing group
    */
   @SerialName("service_providing_group_grid_prequalification")
+  @get:Valid
   public val serviceProvidingGroupGridPrequalification:
       ServiceProvidingGroupGridPrequalificationResponse? = null,
 )

@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlin.time.Instant
@@ -20,17 +22,20 @@ public data class PartyMembershipHistoryResponse(
    * Reference to the party that the membership links to an entity.
    */
   @SerialName("party_id")
+  @get:NotNull
   public val partyId: Long,
   /**
    * Reference to the entity that the party represents.
    */
   @SerialName("entity_id")
+  @get:NotNull
   public val entityId: Long,
   /**
    * List of scopes granted to the entity when it acts as the party. Scopes are inspired from OAuth
    * 2.0 and allow refinement of access control and privilege delegation mechanisms.
    */
   @SerialName("scopes")
+  @get:NotNull
   public val scopes: List<AuthScope>,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -46,6 +51,7 @@ public data class PartyMembershipHistoryResponse(
    * Reference to the resource that was updated.
    */
   @SerialName("party_membership_id")
+  @get:NotNull
   public val partyMembershipId: Long,
   /**
    * The identity that updated the resource when it was replaced.
@@ -61,5 +67,6 @@ public data class PartyMembershipHistoryResponse(
    * Embedded party_history
    */
   @SerialName("party_history")
+  @get:Valid
   public val partyHistory: List<PartyHistoryResponse>? = null,
 )

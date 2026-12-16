@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -14,6 +15,7 @@ public data class ControllableUnitSuspensionCreateRequest(
    * Reference to the suspended controllable unit.
    */
   @SerialName("controllable_unit_id")
+  @get:NotNull
   public val controllableUnitId: Long,
   /**
    * Reference to the impacted system operator suspending the controllable unit.
@@ -24,5 +26,6 @@ public data class ControllableUnitSuspensionCreateRequest(
    * The reason for the suspension.
    */
   @SerialName("reason")
+  @get:NotNull
   public val reason: ControllableUnitSuspensionReason,
 )

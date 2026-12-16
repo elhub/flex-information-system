@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.Int
 import kotlin.String
 import kotlin.collections.Map
@@ -15,9 +16,12 @@ public data class ControllableUnitSummaryResponseTechnicalResource(
   @SerialName("count")
   public val count: Int? = null,
   @SerialName("maximum_active_power")
+  @get:Valid
   public val maximumActivePower: NumericAggregation? = null,
   @SerialName("by_category")
+  @get:Valid
   public val byCategory: Map<String, ByCategoryValue?>? = null,
   @SerialName("by_technology")
+  @get:Valid
   public val byTechnology: Map<String, ByTechnologyValue?>? = null,
 )
