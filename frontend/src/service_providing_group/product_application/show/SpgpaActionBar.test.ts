@@ -67,6 +67,28 @@ describe("getActionsForStatus", () => {
     expect(labels).toEqual(["Start prequalification", "Reject"]);
   });
 
+  it.each([
+    "flex_system_operator",
+    "flex_flexibility_information_system_operator",
+  ] as const)("lets %s mark a prequalification as prequalified", (role) => {
+    const [prequalify, reject] = getActionsForStatus(
+      spgpaWithStatus("prequalification"),
+      translate,
+      role,
+    );
+
+    expect(prequalify.label).toBe("Mark prequalified");
+    expect(prequalify.payload).toMatchObject({
+      status: "prequalified",
+      prequalified_at: expect.any(String),
+    });
+    expect(prequalify.requiresPrequalificationExpiresAt).toBe(true);
+    expect(prequalify.commentPlaceholder).toBe(
+      "text.spgpa_prequalify_placeholder",
+    );
+    expect(reject.label).toBe("Reject");
+  });
+
   it.each(["flex_energy_supplier", "flex_end_user", undefined] as const)(
     "offers no action to an unrelated role (%s)",
     (role) => {

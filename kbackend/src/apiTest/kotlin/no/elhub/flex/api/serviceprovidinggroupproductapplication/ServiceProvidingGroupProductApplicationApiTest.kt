@@ -27,6 +27,8 @@ import java.math.BigDecimal
 import java.time.Instant
 
 private val jan1 = Instant.parse("2024-01-01T08:00:00Z")
+private val expiresIn2029 = Instant.parse("2029-01-01T08:00:00Z")
+private val expiresIn2030 = Instant.parse("2030-01-01T08:00:00Z")
 
 private const val PATH = "/service_providing_group_product_application"
 
@@ -39,6 +41,8 @@ private fun createRequest(group: Long, systemOperator: Long, productTypes: List<
 )
 
 private fun updateRequest(status: ServiceProvidingGroupProductApplicationStatus) = buildJsonObject { put("status", status.value) }
+
+private fun prequalificationExpiry(expiresAt: Instant?) = buildJsonObject { put("prequalification_expires_at", expiresAt?.toString()) }
 
 private fun productTypes(vararg ids: Long) = buildJsonObject { putJsonArray("product_type_ids") { ids.forEach { add(it) } } }
 
@@ -66,10 +70,20 @@ private fun SeedScope.insertServiceProvidingGroupProductApplicationWithQualifica
     prequalifiedAt: Instant? = null,
     verifiedAt: Instant? = null,
     group: Long = insertServiceProvidingGroup(serviceProvider),
+    prequalificationExpiresAt: Instant? = null,
 ): Long {
     val productType = insertProductType()
     insertQualifiedServiceProviderProductApplication(serviceProvider, systemOperator, productType)
-    return insertServiceProvidingGroupProductApplication(group, systemOperator, listOf(productType), status, completeAt, prequalifiedAt, verifiedAt)
+    return insertServiceProvidingGroupProductApplication(
+        group,
+        systemOperator,
+        listOf(productType),
+        status,
+        completeAt,
+        prequalifiedAt,
+        verifiedAt,
+        prequalificationExpiresAt,
+    )
 }
 
 class ServiceProvidingGroupProductApplicationApiTest :
@@ -126,6 +140,28 @@ class ServiceProvidingGroupProductApplicationApiTest :
 
                 response.status shouldBe HttpStatusCode.OK
                 response.body<ServiceProvidingGroupProductApplicationResponse>().status shouldBe ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION
+            }
+
+            test("can set, change and clear the time the prequalification expires, and the history keeps the previous values") {
+                val fiso = seed { insertActor(TestPartyRole.FISO) }
+                val application = seed(Triggers.OFF) {
+                    insertServiceProvidingGroupProductApplicationWithQualification(
+                        insertParty(TestPartyRole.SP),
+                        insertParty(TestPartyRole.SO),
+                    )
+                }
+
+                for ((expiresAt, expected) in listOf(expiresIn2029 to expiresIn2029, expiresIn2030 to expiresIn2030, null to null)) {
+                    val response = api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(expiresAt))
+
+                    response.status shouldBe HttpStatusCode.OK
+                    response.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString() shouldBe expected?.toString()
+                }
+
+                val history = api.get("${PATH}_history", fiso.token(), "replaced_at" to "not.is.null")
+                history.status shouldBe HttpStatusCode.OK
+                history.body<List<ServiceProvidingGroupProductApplicationHistoryResponse>>().map { it.prequalificationExpiresAt?.toString() } shouldContainExactlyInAnyOrder
+                    listOf(null, expiresIn2029.toString(), expiresIn2030.toString())
             }
 
             test("cannot create an application") {
@@ -468,6 +504,23 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 api.patch("$PATH/$application", sp.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE)).status shouldBe HIDDEN_BY_RLS
             }
 
+            test("can read the time the prequalification expires, but not set it") {
+                val sp = seed { insertActor(TestPartyRole.SP) }
+                val application = seed(Triggers.OFF) {
+                    insertServiceProvidingGroupProductApplicationWithQualification(
+                        sp.partyId!!,
+                        insertParty(TestPartyRole.SO),
+                        prequalificationExpiresAt = expiresIn2029,
+                    )
+                }
+
+                val list = api.get(PATH, sp.token())
+                list.status shouldBe HttpStatusCode.OK
+                list.body<List<ServiceProvidingGroupProductApplicationResponse>>().single { it.id == application }
+                    .prequalificationExpiresAt?.toString() shouldBe expiresIn2029.toString()
+                api.patch("$PATH/$application", sp.token(), prequalificationExpiry(expiresIn2030)).status shouldBe HttpStatusCode.Forbidden
+            }
+
             // RLS: SPGPA-SP002
             // The service provider can change a requested application, take it back by making it inactive, and request it again
             // when it has been rejected or made inactive. It cannot do anything else with the status.
@@ -645,6 +698,21 @@ class ServiceProvidingGroupProductApplicationApiTest :
 
                 api.patch("$PATH/$sameGroup", so.token(), update).status shouldBe HIDDEN_BY_RLS
                 api.patch("$PATH/$own", so.token(), update).status shouldBe HttpStatusCode.OK
+            }
+
+            // RLS: SPGPA-SO002
+            test("can set the time the prequalification expires of an application it is the procuring system operator of, and not of the others it sees") {
+                val so = seed { insertActor(TestPartyRole.SO) }
+                val otherSo = seed { insertParty(TestPartyRole.SO, "Other SO") }
+                val sp = seed { insertParty(TestPartyRole.SP) }
+                val group = seed { insertServiceProvidingGroup(sp) }
+                val own = seed(Triggers.OFF) { insertServiceProvidingGroupProductApplicationWithQualification(sp, so.partyId!!, group = group) }
+                val sameGroup = seed(Triggers.OFF) { insertServiceProvidingGroupProductApplicationWithQualification(sp, otherSo, group = group) }
+
+                api.patch("$PATH/$sameGroup", so.token(), prequalificationExpiry(expiresIn2029)).status shouldBe HIDDEN_BY_RLS
+                val response = api.patch("$PATH/$own", so.token(), prequalificationExpiry(expiresIn2029))
+                response.status shouldBe HttpStatusCode.OK
+                response.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString() shouldBe expiresIn2029.toString()
             }
 
             test("cannot create an application") {

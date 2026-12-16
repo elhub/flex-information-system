@@ -1203,12 +1203,14 @@ class SeedScope(private val conn: Connection) {
         completeAt: Instant? = null,
         prequalifiedAt: Instant? = null,
         verifiedAt: Instant? = null,
+        prequalificationExpiresAt: Instant? = null,
     ): Long =
         queryLong(
             "INSERT INTO flex.service_providing_group_product_application " +
                 "(service_providing_group_id, procuring_system_operator_id, product_type_ids, status, " +
-                "maximum_active_power_up, maximum_active_power_down, complete_at, prequalified_at, verified_at) " +
-                "VALUES (?, ?, ?::bigint[], ?, 1.0, 1.0, ?::timestamptz, ?::timestamptz, ?::timestamptz) RETURNING id",
+                "maximum_active_power_up, maximum_active_power_down, complete_at, prequalified_at, verified_at, " +
+                "prequalification_expires_at) " +
+                "VALUES (?, ?, ?::bigint[], ?, 1.0, 1.0, ?::timestamptz, ?::timestamptz, ?::timestamptz, ?::timestamptz) RETURNING id",
             serviceProvidingGroupId,
             procuringSystemOperatorId,
             conn.createArrayOf("bigint", productTypeIds.toTypedArray()),
@@ -1216,6 +1218,7 @@ class SeedScope(private val conn: Connection) {
             completeAt?.atOffset(ZoneOffset.UTC),
             prequalifiedAt?.atOffset(ZoneOffset.UTC),
             verifiedAt?.atOffset(ZoneOffset.UTC),
+            prequalificationExpiresAt?.atOffset(ZoneOffset.UTC),
         )
 
     /**
