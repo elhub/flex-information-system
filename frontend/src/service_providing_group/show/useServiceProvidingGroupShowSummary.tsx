@@ -4,7 +4,7 @@ import { useParty } from "../../hooks/party";
 import { useTranslate } from "ra-core";
 import { useTranslateEnum } from "../../intl/intl";
 import { toDateTimeString } from "../../util";
-import { formatSpgSlug } from "../shared/spgSlug";
+import { formatSpgSlug } from "../shared/formatSpgSlug";
 
 type Props = {
   spg: ServiceProvidingGroup | undefined;

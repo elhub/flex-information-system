@@ -1,6 +1,6 @@
 import type { ServiceProvidingGroup } from "../../generated-client";
 import { useParty } from "../../hooks/party";
-import { formatSpgSlug } from "./spgSlug";
+import { formatSpgSlug } from "./formatSpgSlug";
 
 export type SpgSlugSource = Pick<
   ServiceProvidingGroup,

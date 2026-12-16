@@ -1,7 +1,10 @@
 import type { ServiceProvidingGroup } from "../../generated-client";
 
 export const firstWord = (value: string | null | undefined): string =>
-  (value ?? "").split(/[^\p{L}\p{N}]+/u).find((part) => part !== "") ?? "";
+  (value ?? "")
+    .normalize("NFC")
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .find((part) => part !== "") ?? "";
 
 type SpgSlugInput = Pick<ServiceProvidingGroup, "id" | "bidding_zone">;
 

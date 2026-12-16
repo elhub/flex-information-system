@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstWord, formatSpgSlug } from "./spgSlug";
+import { firstWord, formatSpgSlug } from "./formatSpgSlug";
 
 describe("firstWord", () => {
   it("returns the first word keeping its casing", () => {
@@ -14,6 +14,10 @@ describe("firstWord", () => {
   it("keeps Nordic characters", () => {
     expect(firstWord("Sør Øst")).toBe("Sør");
     expect(firstWord("Ærø Åsgård")).toBe("Ærø");
+  });
+
+  it("keeps decomposed Nordic characters intact", () => {
+    expect(firstWord("A\u030Asgard Energi AS")).toBe("\u00C5sgard");
   });
 
   it("ignores leading separators", () => {
