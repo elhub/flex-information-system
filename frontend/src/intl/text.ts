@@ -290,15 +290,20 @@ export type TextKey =
   | "spgpa_details.section.automatic_frequency_containment_normal"
   | "spgpa_details.section.automatic_frequency_containment_disturbance"
   | "spgpa_details.service_provider_contact_information"
-  | "spgpa_details.service_provider_contact_information_description"
   | "spgpa_details.technical_contact_information"
-  | "spgpa_details.technical_contact_information_description"
+  | "spgpa_details.contact.name"
+  | "spgpa_details.contact.organization"
+  | "spgpa_details.contact.email"
+  | "spgpa_details.contact.phone_number"
+  | "spgpa_details.contact_required"
   | "spgpa_details.limited_energy_reservoir"
+  | "spgpa_details.limited_energy_reservoir_tooltip"
   | "spgpa_details.variable_production_consumption"
+  | "spgpa_details.variable_production_consumption_tooltip"
   | "spgpa_details.planned_prequalification_test_date"
   | "spgpa_details.zero_if_not_offered"
   | "spgpa_details.combination_not_allowed"
-  | "spgpa_details.maximum_active_power_up_and_down"
+  | "spgpa_details.maximum_active_power"
   | "spgpa_details.maximum_active_power_up_and_down_description"
   | "spg_changes_to_label"
   | "spg_changes_since_label"
@@ -887,23 +892,29 @@ export const text: Record<string, Record<TextKey, string>> = {
     "spgpa_details.section.automatic_frequency_containment_normal": "FCR-N",
     "spgpa_details.section.automatic_frequency_containment_disturbance":
       "FCR-D",
-    "spgpa_details.service_provider_contact_information": "Contact person",
-    "spgpa_details.service_provider_contact_information_description":
-      "Name, phone number and e-mail of the contact person of the service provider for this application.",
+    "spgpa_details.service_provider_contact_information":
+      "Administrative contact person",
     "spgpa_details.technical_contact_information": "Technical contact person",
-    "spgpa_details.technical_contact_information_description":
-      "Name, phone number and e-mail of the technical contact person.",
+    "spgpa_details.contact.name": "Name",
+    "spgpa_details.contact.organization": "Organisation",
+    "spgpa_details.contact.email": "Email",
+    "spgpa_details.contact.phone_number": "Phone number",
+    "spgpa_details.contact_required":
+      "At least one of the contact details is required.",
     "spgpa_details.limited_energy_reservoir": "Limited energy reservoir (LER)",
+    "spgpa_details.limited_energy_reservoir_tooltip":
+      "Units that cannot sustain continuous activation of the applied maximum capacity for 2 hours.",
     "spgpa_details.variable_production_consumption":
       "Variable production or consumption",
+    "spgpa_details.variable_production_consumption_tooltip":
+      "By variable production/consumption, Statnett means production or consumption that will have problems following a constant baseline or plan (e.g. wind and solar power).",
     "spgpa_details.planned_prequalification_test_date":
       "Planned prequalification test date",
     "spgpa_details.zero_if_not_offered":
       "Use 0 for a direction that is not offered.",
     "spgpa_details.combination_not_allowed":
       "Only one product type, or FCR-N together with FCR-D, can be applied for.",
-    "spgpa_details.maximum_active_power_up_and_down":
-      "Maximum active power (up and down)",
+    "spgpa_details.maximum_active_power": "Maximum active power",
     "spgpa_details.maximum_active_power_up_and_down_description":
       "FCR-N is delivered with the same power in both directions.",
     spg_changes_to_label: "To",
@@ -1489,23 +1500,29 @@ export const text: Record<string, Record<TextKey, string>> = {
     "spgpa_details.section.automatic_frequency_containment_normal": "FCR-N",
     "spgpa_details.section.automatic_frequency_containment_disturbance":
       "FCR-D",
-    "spgpa_details.service_provider_contact_information": "Kontaktperson",
-    "spgpa_details.service_provider_contact_information_description":
-      "Navn, telefonnummer og e-post til kontaktpersonen hos tjenesteleverandøren for denne søknaden.",
+    "spgpa_details.service_provider_contact_information":
+      " Administrativ kontaktperson",
     "spgpa_details.technical_contact_information": "Teknisk kontaktperson",
-    "spgpa_details.technical_contact_information_description":
-      "Navn, telefonnummer og e-post til den tekniske kontaktpersonen.",
+    "spgpa_details.contact.name": "Navn",
+    "spgpa_details.contact.organization": "Organisasjon",
+    "spgpa_details.contact.email": "E-post",
+    "spgpa_details.contact.phone_number": "Telefonnummer",
+    "spgpa_details.contact_required":
+      "Minst én av kontaktopplysningene må fylles ut.",
     "spgpa_details.limited_energy_reservoir": "Begrenset energireservoar (LER)",
+    "spgpa_details.limited_energy_reservoir_tooltip":
+      "Enheter som ikke klarer 2 timer kontinuerlig aktivering av omsøkt maks kapasitet.",
     "spgpa_details.variable_production_consumption":
       "Variabel produksjon eller forbruk",
+    "spgpa_details.variable_production_consumption_tooltip":
+      "Med variabel produksjon/forbruk mener Statnett produksjon eller forbruk som vil ha problemer med å følge en konstant baseline eller plan (f.eks. vind og solkraft).",
     "spgpa_details.planned_prequalification_test_date":
       "Planlagt dato for prekvalifiseringstest",
     "spgpa_details.zero_if_not_offered":
       "Bruk 0 for en retning som ikke tilbys.",
     "spgpa_details.combination_not_allowed":
       "Det kan bare søkes om én produkttype, eller FCR-N sammen med FCR-D.",
-    "spgpa_details.maximum_active_power_up_and_down":
-      "Maksimal aktiv effekt (opp og ned)",
+    "spgpa_details.maximum_active_power": "Maksimal aktiv effekt",
     "spgpa_details.maximum_active_power_up_and_down_description":
       "FCR-N leveres med samme effekt i begge retninger.",
     spg_changes_to_label: "Til",

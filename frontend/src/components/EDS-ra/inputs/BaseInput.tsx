@@ -14,6 +14,8 @@ export type BaseInputProps = {
   source: string;
   required?: boolean;
   tooltip?: boolean;
+  // a tooltip text, for fields that have no generated tooltip (e.g. fields of a part of another field)
+  tooltipText?: string;
   disabled?: boolean;
   readOnly?: boolean;
   resource?: string;
@@ -37,6 +39,7 @@ export const BaseInput = ({
   source,
   required,
   tooltip = true,
+  tooltipText,
   disabled,
   readOnly,
   id,
@@ -96,7 +99,11 @@ export const BaseInput = ({
         <FormItemLabel htmlFor={id} size="large">
           {labelText}
         </FormItemLabel>
-        {tooltip && <FieldTooltip resource={resource} field={source} />}
+        {tooltipText ? (
+          <FieldTooltip text={tooltipText} />
+        ) : (
+          tooltip && <FieldTooltip resource={resource} field={source} />
+        )}
       </FlexDiv>
       {description || descriptionOverride ? (
         <FormItemDescription>{descriptionText}</FormItemDescription>
