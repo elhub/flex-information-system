@@ -306,7 +306,7 @@ const ActionButton = ({
         {config.requiresCompleteAt && (
           <CompleteAtInput value={completeAt} onChange={setCompleteAt} />
         )}
-        {config.requiresAssessment && (
+        {config.requiresAssessment && assessmentDetailsPayload && (
           <AssessmentInputs draft={assessment} onChange={setAssessment} />
         )}
         {config.requiresComment && (
