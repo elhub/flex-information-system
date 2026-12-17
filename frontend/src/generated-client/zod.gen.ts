@@ -329,12 +329,48 @@ export const zSpgpaActivePower = z.object({
   maximum_active_power_down: z.coerce.number().gte(0).lte(999999.999),
 });
 
+export const zContactName = z.string().min(1).max(256);
+
+export const zContactOrganization = z.string().min(1).max(256);
+
+export const zContactEmail = z
+  .string()
+  .max(320)
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+
+/**
+ * Phone number without spaces. Norwegian numbers can be given with or without +47, other numbers must start with + and the country code.
+ */
+export const zContactPhoneNumber = z
+  .string()
+  .regex(/^((\+47)?(0\d{4}|[2-9]\d{7})|\+(?!47)[1-9]\d{2,14})$/);
+
+/**
+ * Contact details of a person. At least one of the fields must be given.
+ */
+export const zContactInformation = z.object({
+  name: zContactName.optional(),
+  organization: zContactOrganization.optional(),
+  email: zContactEmail.optional(),
+  phone_number: zContactPhoneNumber.optional(),
+});
+
+/**
+ * Contact details of a technical contact person. All of the fields are required.
+ */
+export const zTechnicalContactInformation = z.object({
+  name: zContactName,
+  organization: zContactOrganization,
+  email: zContactEmail,
+  phone_number: zContactPhoneNumber,
+});
+
 /**
  * Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.
  */
 export const zSpgpaApplicationDetailsFcr = z.object({
-  service_provider_contact_information: z.string().min(1).max(512),
-  technical_contact_information: z.string().min(1).max(512),
+  service_provider_contact_information: zContactInformation,
+  technical_contact_information: zTechnicalContactInformation,
   limited_energy_reservoir: z.boolean(),
   variable_production_consumption: z.boolean(),
   planned_prequalification_test_date: z.iso.date(),

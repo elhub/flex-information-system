@@ -1096,8 +1096,17 @@ BEGIN
     '{
       "additional_information": "Available on weekdays only.",
       "automatic_frequency_containment": {
-        "service_provider_contact_information": "Kari Nordmann, +47 000 00 000",
-        "technical_contact_information": "Ola Nordmann, +47 000 00 001",
+        "service_provider_contact_information": {
+          "name": "Kari Nordmann",
+          "email": "kari.nordmann@example.org",
+          "phone_number": "+4791234567"
+        },
+        "technical_contact_information": {
+          "name": "Ola Nordmann",
+          "organization": "Example AS",
+          "email": "ola.nordmann@example.org",
+          "phone_number": "+4798765432"
+        },
         "limited_energy_reservoir": false,
         "variable_production_consumption": true,
         "planned_prequalification_test_date": "2027-01-15",

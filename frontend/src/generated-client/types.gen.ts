@@ -516,12 +516,43 @@ export type SpgpaActivePower = {
   maximum_active_power_down: number;
 };
 
+export type ContactName = string;
+
+export type ContactOrganization = string;
+
+export type ContactEmail = string;
+
+/**
+ * Phone number without spaces. Norwegian numbers can be given with or without +47, other numbers must start with + and the country code.
+ */
+export type ContactPhoneNumber = string;
+
+/**
+ * Contact details of a person. At least one of the fields must be given.
+ */
+export type ContactInformation = {
+  name?: ContactName;
+  organization?: ContactOrganization;
+  email?: ContactEmail;
+  phone_number?: ContactPhoneNumber;
+};
+
+/**
+ * Contact details of a technical contact person. All of the fields are required.
+ */
+export type TechnicalContactInformation = {
+  name: ContactName;
+  organization: ContactOrganization;
+  email: ContactEmail;
+  phone_number: ContactPhoneNumber;
+};
+
 /**
  * Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.
  */
 export type SpgpaApplicationDetailsFcr = {
-  service_provider_contact_information: string;
-  technical_contact_information: string;
+  service_provider_contact_information: ContactInformation;
+  technical_contact_information: TechnicalContactInformation;
   limited_energy_reservoir: boolean;
   variable_production_consumption: boolean;
   planned_prequalification_test_date: string;

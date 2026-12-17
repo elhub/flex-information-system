@@ -647,6 +647,60 @@ components:
           maximum: 999999.999
           multipleOf: 0.001
           example: 150.5
+    contact_name:
+      type: string
+      minLength: 1
+      maxLength: 256
+      example: Kari Nordmann
+    contact_organization:
+      type: string
+      minLength: 1
+      maxLength: 256
+      example: Example AS
+    contact_email:
+      type: string
+      maxLength: 320
+      pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+      example: kari.nordmann@example.org
+    contact_phone_number:
+      type: string
+      description: >-
+        Phone number without spaces. Norwegian numbers can be given with or without +47, other numbers
+        must start with + and the country code.
+      pattern: '^((\+47)?(0\d{4}|[2-9]\d{7})|\+(?!47)[1-9]\d{2,14})$'
+      example: "+4791234567"
+    contact_information:
+      type: object
+      description: Contact details of a person. At least one of the fields must be given.
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          $ref: "#/components/schemas/contact_name"
+        organization:
+          $ref: "#/components/schemas/contact_organization"
+        email:
+          $ref: "#/components/schemas/contact_email"
+        phone_number:
+          $ref: "#/components/schemas/contact_phone_number"
+    technical_contact_information:
+      type: object
+      description: Contact details of a technical contact person. All of the fields are required.
+      additionalProperties: false
+      required:
+        - name
+        - organization
+        - email
+        - phone_number
+      properties:
+        name:
+          $ref: "#/components/schemas/contact_name"
+        organization:
+          $ref: "#/components/schemas/contact_organization"
+        email:
+          $ref: "#/components/schemas/contact_email"
+        phone_number:
+          $ref: "#/components/schemas/contact_phone_number"
     spgpa_application_details_fcr:
       type: object
       description: >-
@@ -661,13 +715,9 @@ components:
         - planned_prequalification_test_date
       properties:
         service_provider_contact_information:
-          type: string
-          minLength: 1
-          maxLength: 512
+          $ref: "#/components/schemas/contact_information"
         technical_contact_information:
-          type: string
-          minLength: 1
-          maxLength: 512
+          $ref: "#/components/schemas/technical_contact_information"
         limited_energy_reservoir:
           type: boolean
         variable_production_consumption:
