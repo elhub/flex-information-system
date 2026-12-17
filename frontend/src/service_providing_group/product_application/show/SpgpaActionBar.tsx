@@ -10,7 +10,9 @@ import {
   DateTimePicker,
   FormItem,
   FormItemLabel,
+  Heading,
   Textarea,
+  TextField,
 } from "../../../components/ui";
 import {
   createServiceProvidingGroupProductApplicationComment,
@@ -20,6 +22,14 @@ import {
 } from "../../../generated-client";
 import { throwOnError } from "../../../util";
 import { Role } from "../../../auth/permissions";
+import {
+  AssessmentDraft,
+  FCR_DISTURBANCE,
+  FCR_NORMAL,
+  assessmentDetailsFromDraft,
+  initialAssessmentDraft,
+  isValidAssessmentDraft,
+} from "../details/productApplicationDetails";
 import { spgpaQueryKey } from "./useSpgpaShowViewModel";
 
 type ActionConfig = {
@@ -33,6 +43,8 @@ type ActionConfig = {
   requiresCompleteAt: boolean;
   // whether the SO/FISO must add a comment (visible to all involved parties)
   requiresComment?: boolean;
+  // whether the SO/FISO confirms the maximum active power approved per product type
+  requiresAssessment?: boolean;
   commentPlaceholder?: string;
 };
 
@@ -91,6 +103,7 @@ const getSystemOperatorActions = (
           confirmContent: "This will mark the application as prequalified.",
           variant: "primary",
           requiresCompleteAt: false,
+          requiresAssessment: true,
         },
         rejectAction,
       ];
@@ -148,29 +161,142 @@ const CompleteAtInput = ({
   </FormItem>
 );
 
+const PowerField = ({
+  id,
+  label,
+  description,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  description?: string;
+  value: string;
+  onChange: (value: string) => void;
+}) => (
+  <FormItem id={id} size="large">
+    <FormItemLabel htmlFor={id}>{label}</FormItemLabel>
+    {description && <BodyText size="small">{description}</BodyText>}
+    <div className="flex items-center gap-2">
+      <div className="w-48">
+        <TextField
+          id={id}
+          type="number"
+          inputMode="decimal"
+          step="0.1"
+          min="0"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </div>
+      <span>kW</span>
+    </div>
+  </FormItem>
+);
+
+const AssessmentInputs = ({
+  draft,
+  onChange,
+}: {
+  draft: AssessmentDraft;
+  onChange: (draft: AssessmentDraft) => void;
+}) => {
+  const translate = useTranslate();
+  const power = (direction: "up" | "down") =>
+    translate(
+      `field.service_providing_group_product_application.maximum_active_power_${direction}`,
+    );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <BodyText>{translate("text.spgpa_assessment_description")}</BodyText>
+      {draft.normal !== undefined && (
+        <div className="flex flex-col gap-2">
+          <Heading level={5} size="small">
+            {translate(`text.spgpa_details.section.${FCR_NORMAL}`)}
+          </Heading>
+          <PowerField
+            id="spgpa-assessment-normal"
+            label={translate("text.spgpa_details.maximum_active_power")}
+            description={translate(
+              "text.spgpa_details.maximum_active_power_up_and_down_description",
+            )}
+            value={draft.normal}
+            onChange={(normal) => onChange({ ...draft, normal })}
+          />
+        </div>
+      )}
+      {draft.disturbance !== undefined && (
+        <div className="flex flex-col gap-2">
+          <Heading level={5} size="small">
+            {translate(`text.spgpa_details.section.${FCR_DISTURBANCE}`)}
+          </Heading>
+          <BodyText size="small">
+            {translate("text.spgpa_details.zero_if_not_offered")}
+          </BodyText>
+          {(["up", "down"] as const).map((direction) => (
+            <PowerField
+              key={direction}
+              id={`spgpa-assessment-disturbance-${direction}`}
+              label={power(direction)}
+              value={draft.disturbance![direction]}
+              onChange={(value) =>
+                onChange({
+                  ...draft,
+                  disturbance: { ...draft.disturbance!, [direction]: value },
+                })
+              }
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const ActionButton = ({
   config,
   spgpaId,
   spgId,
   defaultCompleteAt,
+  applicationDetails,
+  assessmentDetails,
 }: {
   config: ActionConfig;
   spgpaId: number;
   spgId: number;
   defaultCompleteAt: string;
+  applicationDetails: ServiceProvidingGroupProductApplication["application_details"];
+  assessmentDetails: ServiceProvidingGroupProductApplication["assessment_details"];
 }) => {
   const queryClient = useQueryClient();
   const [completeAt, setCompleteAt] = useState<string | null>(
     config.requiresCompleteAt ? defaultCompleteAt : null,
   );
 
+  const [assessment, setAssessment] = useState<AssessmentDraft>(() =>
+    config.requiresAssessment
+      ? initialAssessmentDraft(applicationDetails, assessmentDetails)
+      : {},
+  );
+
   const [comment, setComment] = useState("");
   // content of a comment already saved by an attempt whose status update failed
   const postedComment = useRef<string | null>(null);
 
-  const payload = config.requiresCompleteAt
-    ? { ...config.payload, complete_at: completeAt ?? undefined }
-    : config.payload;
+  const assessmentDetailsPayload = config.requiresAssessment
+    ? assessmentDetailsFromDraft(assessment)
+    : null;
+
+  const payload: ServiceProvidingGroupProductApplicationUpdateRequest = {
+    ...config.payload,
+    ...(config.requiresCompleteAt
+      ? { complete_at: completeAt ?? undefined }
+      : {}),
+    ...(assessmentDetailsPayload
+      ? { assessment_details: assessmentDetailsPayload }
+      : {}),
+  };
 
   const { buttonProps, dialog } = useConfirmAction({
     title: config.confirmTitle,
@@ -179,6 +305,9 @@ const ActionButton = ({
         <p>{config.confirmContent}</p>
         {config.requiresCompleteAt && (
           <CompleteAtInput value={completeAt} onChange={setCompleteAt} />
+        )}
+        {config.requiresAssessment && (
+          <AssessmentInputs draft={assessment} onChange={setAssessment} />
         )}
         {config.requiresComment && (
           <Textarea
@@ -195,7 +324,8 @@ const ActionButton = ({
     confirmText: config.label,
     confirmDisabled:
       (!!config.requiresCompleteAt && !completeAt) ||
-      (!!config.requiresComment && !comment.trim()),
+      (!!config.requiresComment && !comment.trim()) ||
+      (!!config.requiresAssessment && !isValidAssessmentDraft(assessment)),
     onConfirmMutation: {
       // The comment is written first: if it fails, the status is unchanged,
       // so the action bar (and the draft) stays and the action can be retried.
@@ -276,6 +406,8 @@ export const SpgpaActionBar = ({ spgpa, role }: Props) => {
           spgpaId={spgpa.id}
           spgId={spgpa.service_providing_group_id}
           defaultCompleteAt={spgpa.created_at}
+          applicationDetails={spgpa.application_details}
+          assessmentDetails={spgpa.assessment_details}
         />
       ))}
     </div>

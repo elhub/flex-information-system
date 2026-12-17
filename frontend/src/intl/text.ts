@@ -240,6 +240,7 @@ export type TextKey =
   | "spgpa_resend_label"
   | "spgpa_resend_title"
   | "spgpa_resend_description"
+  | "spgpa_assessment_description"
   | "spg_product_application_empty"
   | "spg_activate_group_notice"
   | "spg_activate_group_title"
@@ -780,6 +781,8 @@ export const text: Record<string, Record<TextKey, string>> = {
     spgpa_resend_title: "Resend application",
     spgpa_resend_description:
       "This sets the application back to Requested and notifies the system operator, who will process it again. Make sure you have updated the application according to the rejection comment before continuing.",
+    spgpa_assessment_description:
+      "Confirm the maximum active power approved for each product type. The values are filled in from the application and can be edited.",
     spg_product_application_empty: "No product applications",
     spg_activate_group_notice:
       "Activating the service providing group will allow it to be used in a product application",
@@ -1387,6 +1390,8 @@ export const text: Record<string, Record<TextKey, string>> = {
     spgpa_resend_title: "Send søknad på nytt",
     spgpa_resend_description:
       "Dette setter søknaden tilbake til Forespurt og varsler systemoperatøren, som vil behandle den på nytt. Sørg for at du har oppdatert søknaden i tråd med kommentaren til avslaget før du fortsetter.",
+    spgpa_assessment_description:
+      "Bekreft godkjent maksimal aktiv effekt for hver produkttype. Verdiene er fylt ut fra søknaden og kan endres.",
     spg_product_application_empty: "Ingen produktprekvalifiseringer",
     spg_activate_group_notice:
       "Ved å aktivere gruppen vil den være mulig å bruke i en produktprekvalifisering",
