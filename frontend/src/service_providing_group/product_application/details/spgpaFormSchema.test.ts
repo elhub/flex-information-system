@@ -25,7 +25,10 @@ const productTypes = [
   },
 ] as ProductType[];
 
-const messages = { combinationNotAllowed: "not allowed" };
+const messages = {
+  combinationNotAllowed: "not allowed",
+  contactRequired: "contact required",
+};
 
 const resolve = (values: Record<string, unknown>) =>
   unTypedZodResolver(spgpaFormSchema(true), {
@@ -39,8 +42,13 @@ const base = {
 };
 
 const fcrGroup = {
-  service_provider_contact_information: "Kari",
-  technical_contact_information: "Ola",
+  service_provider_contact_information: { name: "Kari" },
+  technical_contact_information: {
+    name: "Ola",
+    organization: "Example AS",
+    email: "ola@example.org",
+    phone_number: "+4798765432",
+  },
   limited_energy_reservoir: false,
   variable_production_consumption: true,
   planned_prequalification_test_date: "2026-12-01",
@@ -73,7 +81,10 @@ describe("the product application form", () => {
       application_details: {
         [FCR_GROUP]: {
           ...fcrGroup,
-          technical_contact_information: " ",
+          technical_contact_information: {
+            ...fcrGroup.technical_contact_information,
+            name: " ",
+          },
           limited_energy_reservoir: null,
           [FCR_DISTURBANCE]: { maximum_active_power_up: null },
         },
@@ -81,7 +92,9 @@ describe("the product application form", () => {
     });
 
     const fcrErrors = (errors.application_details as any)[FCR_GROUP];
-    expect(fcrErrors.technical_contact_information.message).toBe("Required");
+    expect(fcrErrors.technical_contact_information.name.message).toBe(
+      "Required",
+    );
     expect(fcrErrors.limited_energy_reservoir.message).toBe("Required");
     expect(fcrErrors[FCR_DISTURBANCE].maximum_active_power_up.message).toBe(
       "Required",
@@ -89,6 +102,76 @@ describe("the product application form", () => {
     expect(fcrErrors[FCR_DISTURBANCE].maximum_active_power_down.message).toBe(
       "Required",
     );
+  });
+
+  it("requires all of the technical contact fields, and checks the email and phone number", async () => {
+    const empty = await resolve({
+      ...base,
+      product_type_ids: [6],
+      application_details: {
+        [FCR_GROUP]: { ...fcrGroup, technical_contact_information: undefined },
+      },
+    });
+    const emptyErrors = (empty.errors.application_details as any)[FCR_GROUP]
+      .technical_contact_information;
+    for (const field of ["name", "organization", "email", "phone_number"]) {
+      expect(emptyErrors[field].message).toBe("Required");
+    }
+
+    const invalid = await resolve({
+      ...base,
+      product_type_ids: [6],
+      application_details: {
+        [FCR_GROUP]: {
+          ...fcrGroup,
+          technical_contact_information: {
+            ...fcrGroup.technical_contact_information,
+            email: "ola",
+            phone_number: "+47 98 76 54 32",
+          },
+        },
+      },
+    });
+    const invalidErrors = (invalid.errors.application_details as any)[FCR_GROUP]
+      .technical_contact_information;
+    expect(invalidErrors.email.message).toBe("Wrong format");
+    expect(invalidErrors.phone_number.message).toBe("Wrong format");
+  });
+
+  it("requires at least one of the service provider contact fields, and omits the empty ones", async () => {
+    const none = await resolve({
+      ...base,
+      product_type_ids: [6],
+      application_details: {
+        [FCR_GROUP]: {
+          ...fcrGroup,
+          service_provider_contact_information: { name: " ", email: "" },
+        },
+      },
+    });
+    expect(
+      (none.errors.application_details as any)[FCR_GROUP]
+        .service_provider_contact_information.name.message,
+    ).toBe("contact required");
+
+    const some = await resolve({
+      ...base,
+      product_type_ids: [6],
+      application_details: {
+        [FCR_GROUP]: {
+          ...fcrGroup,
+          service_provider_contact_information: {
+            name: "",
+            email: "kari@example.org",
+          },
+        },
+      },
+    });
+    expect(some.errors).toEqual({});
+    expect(
+      some.values.application_details[FCR_GROUP]
+        .service_provider_contact_information,
+    ).toEqual({ email: "kari@example.org" });
   });
 
   it("sends the one FCR-N power field as both power up and down", async () => {

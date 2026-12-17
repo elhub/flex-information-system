@@ -5,6 +5,9 @@ import { useTooltipText } from "./useTooltipText";
 
 type TooltipProps =
   | {
+      text: string;
+    }
+  | {
       tooltipKey: TooltipKey;
     }
   | {
@@ -13,7 +16,10 @@ type TooltipProps =
     };
 
 export const FieldTooltip = (props: TooltipProps) => {
-  const title = useTooltipText(props);
+  const lookedUp = useTooltipText(
+    "text" in props ? { resource: undefined, field: undefined } : props,
+  );
+  const title = "text" in props ? props.text : lookedUp;
 
   if (!title) {
     return null;

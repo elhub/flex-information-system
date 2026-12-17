@@ -3,9 +3,9 @@ import { usePermissions, useTranslate } from "ra-core";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Heading, VerticalSpace } from "../../../components/ui";
 import {
-  BooleanInput,
   DateInput,
   EnumInput,
+  RadioInput,
   TextAreaInput,
   TextInput,
   UnitInput,
@@ -118,50 +118,87 @@ const PowerInputs = ({
   );
 };
 
+const CONTACT_FIELDS = [
+  { name: "organization", type: "text" },
+  { name: "name", type: "text" },
+  { name: "email", type: "email" },
+  { name: "phone_number", type: "tel" },
+] as const;
+
+const ContactInputs = ({
+  path,
+  title,
+  required,
+}: {
+  path: string;
+  title: string;
+  required: boolean;
+}) => {
+  const translate = useTranslate();
+  const label = (key: string) => translate(`text.spgpa_details.contact.${key}`);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Heading level={5} size="small">
+        {title}
+      </Heading>
+      {CONTACT_FIELDS.map(({ name, type }) => (
+        <TextInput
+          key={name}
+          source={`${path}.${name}`}
+          permissionSource={PERMISSION_SOURCE}
+          overrideLabel={label(name)}
+          type={type}
+          tooltip={false}
+          required={required}
+        />
+      ))}
+    </div>
+  );
+};
+
 const FcrGroupInputs = ({ sections }: { sections: string[] }) => {
   const translate = useTranslate();
   const path = `${DETAILS}.${FCR_GROUP}`;
   const label = (key: string) => translate(`text.spgpa_details.${key}`);
+  const yesNo = [
+    { value: true, label: translate("text.yes") },
+    { value: false, label: translate("text.no") },
+  ];
 
   return (
     <>
-      <TextInput
-        source={`${path}.service_provider_contact_information`}
-        permissionSource={PERMISSION_SOURCE}
-        overrideLabel={label("service_provider_contact_information")}
-        descriptionOverride={label(
-          "service_provider_contact_information_description",
-        )}
-        tooltip={false}
+      <ContactInputs
+        path={`${path}.service_provider_contact_information`}
+        title={label("service_provider_contact_information")}
+        required={false}
+      />
+      <ContactInputs
+        path={`${path}.technical_contact_information`}
+        title={label("technical_contact_information")}
         required
       />
-      <TextInput
-        source={`${path}.technical_contact_information`}
-        permissionSource={PERMISSION_SOURCE}
-        overrideLabel={label("technical_contact_information")}
-        descriptionOverride={label("technical_contact_information_description")}
-        tooltip={false}
-        required
-      />
-      <BooleanInput
+      <RadioInput
         source={`${path}.limited_energy_reservoir`}
+        options={yesNo}
         permissionSource={PERMISSION_SOURCE}
         overrideLabel={label("limited_energy_reservoir")}
-        tooltip={false}
+        tooltipText={label("limited_energy_reservoir_tooltip")}
         required
       />
-      <BooleanInput
+      <RadioInput
         source={`${path}.variable_production_consumption`}
+        options={yesNo}
         permissionSource={PERMISSION_SOURCE}
         overrideLabel={label("variable_production_consumption")}
-        tooltip={false}
+        tooltipText={label("variable_production_consumption_tooltip")}
         required
       />
       <DateInput
         source={`${path}.planned_prequalification_test_date`}
         permissionSource={PERMISSION_SOURCE}
         overrideLabel={label("planned_prequalification_test_date")}
-        tooltip={false}
+
         required
       />
       {sections.map((section) => (
@@ -174,10 +211,7 @@ const FcrGroupInputs = ({ sections }: { sections: string[] }) => {
             <UnitInput
               source={`${path}.${section}.maximum_active_power_up`}
               permissionSource={PERMISSION_SOURCE}
-              overrideLabel={label("maximum_active_power_up_and_down")}
-              descriptionOverride={label(
-                "maximum_active_power_up_and_down_description",
-              )}
+              overrideLabel={label("maximum_active_power")}
               units={POWER_UNITS}
               tooltip={false}
               required
