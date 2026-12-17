@@ -361,7 +361,7 @@ const ActionButton = ({
             onChange={setPrequalificationExpiresAt}
           />
         )}
-        {config.requiresAssessment && (
+        {config.requiresAssessment && assessmentDetailsPayload && (
           <AssessmentInputs draft={assessment} onChange={setAssessment} />
         )}
         {(config.requiresComment ||
