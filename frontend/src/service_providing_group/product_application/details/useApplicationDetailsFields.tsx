@@ -1,6 +1,9 @@
 import { useTranslate } from "ra-core";
 import type { LabelValueProps } from "../../../components/LabelValue";
-import type { SpgpaApplicationDetails } from "../../../generated-client";
+import type {
+  ContactInformation,
+  SpgpaApplicationDetails,
+} from "../../../generated-client";
 import { useTranslateEnum } from "../../../intl/intl";
 import { IDENTITY, KILO, Scale } from "../../../utils/scales";
 import {
@@ -16,6 +19,13 @@ const FIELD = "field.service_providing_group_product_application";
 const multiline = (value: string) => (
   <span className="whitespace-pre-wrap">{value}</span>
 );
+
+const contactDetails = (contact: ContactInformation) =>
+  multiline(
+    [contact.name, contact.organization, contact.email, contact.phone_number]
+      .filter(Boolean)
+      .join("\n"),
+  );
 
 /**
  * The application details as label and value pairs.
@@ -52,11 +62,11 @@ export const useApplicationDetailsFields = (
     fields.push(
       {
         label: text("service_provider_contact_information"),
-        value: fcr.service_provider_contact_information,
+        value: contactDetails(fcr.service_provider_contact_information),
       },
       {
         label: text("technical_contact_information"),
-        value: fcr.technical_contact_information,
+        value: contactDetails(fcr.technical_contact_information),
       },
       {
         label: text("limited_energy_reservoir"),

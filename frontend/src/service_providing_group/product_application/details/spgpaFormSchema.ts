@@ -1,5 +1,7 @@
 import { z } from "zod";
 import {
+  zContactEmail,
+  zContactPhoneNumber,
   zServiceProvidingGroupProductApplicationCreateRequest,
   zSpgpaApplicationDetails,
   zSpgpaApplicationDetailsFcr,
@@ -8,6 +10,7 @@ import {
 } from "../../../generated-client/zod.gen";
 import type { ProductType } from "../../../generated-client";
 import {
+  FCR_GROUP,
   applicationDetailsLayout,
   isAllowedCombination,
   selectedProductTypes,
@@ -17,6 +20,49 @@ import {
 // The generated schemas coerce numbers, which turns an empty power field into 0.
 const power = z.number().min(0).max(999999.999);
 const requiredText = z.string().trim().min(1, "Required").max(512);
+
+const trimmed = (value: unknown) =>
+  typeof value === "string" ? value.trim() : value;
+
+const emptyToUndefined = (value: unknown) => {
+  const text = trimmed(value);
+  return text === "" || text === null ? undefined : text;
+};
+
+// A missing contact is validated as an empty one, so that the errors are shown on its fields.
+const orEmpty = (value: unknown) => value ?? {};
+
+const contactName = z.string().max(256);
+
+// The fields of the service provider contact are optional, but at least one is required (see spgpaFormRefine).
+const serviceProviderContact = z.preprocess(
+  orEmpty,
+  z.object({
+    name: z.preprocess(emptyToUndefined, contactName.optional()),
+    organization: z.preprocess(emptyToUndefined, contactName.optional()),
+    email: z.preprocess(emptyToUndefined, zContactEmail.optional()),
+    phone_number: z.preprocess(
+      emptyToUndefined,
+      zContactPhoneNumber.optional(),
+    ),
+  }),
+);
+
+const technicalContact = z.preprocess(
+  orEmpty,
+  z.object({
+    name: z.preprocess(trimmed, z.string().min(1, "Required").max(256)),
+    organization: z.preprocess(trimmed, z.string().min(1, "Required").max(256)),
+    email: z.preprocess(
+      trimmed,
+      z.string().min(1, "Required").pipe(zContactEmail),
+    ),
+    phone_number: z.preprocess(
+      trimmed,
+      z.string().min(1, "Required").pipe(zContactPhoneNumber),
+    ),
+  }),
+);
 
 const powerSection = z.object({
   maximum_active_power_up: power,
@@ -39,8 +85,8 @@ const symmetricPowerSection = z.preprocess(
 const applicationDetailsFormSchema = zSpgpaApplicationDetails.extend({
   automatic_frequency_containment: zSpgpaApplicationDetailsFcr
     .extend({
-      service_provider_contact_information: requiredText,
-      technical_contact_information: requiredText,
+      service_provider_contact_information: serviceProviderContact,
+      technical_contact_information: technicalContact,
       automatic_frequency_containment_normal: symmetricPowerSection.optional(),
       automatic_frequency_containment_disturbance: powerSection.optional(),
     })
@@ -60,6 +106,7 @@ const applicationDetailsFormSchema = zSpgpaApplicationDetails.extend({
 
 export type SpgpaFormMessages = {
   combinationNotAllowed: string;
+  contactRequired: string;
 };
 
 type FormValues = Record<string, any>;
@@ -89,6 +136,27 @@ export const spgpaFormRefine =
     }
 
     const layout = applicationDetailsLayout(selected);
+
+    const contact =
+      data.application_details?.[FCR_GROUP]
+        ?.service_provider_contact_information;
+    if (
+      layout.some(({ group }) => group === FCR_GROUP) &&
+      contact &&
+      !Object.values(contact).some((value) => value != null)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: [
+          "application_details",
+          FCR_GROUP,
+          "service_provider_contact_information",
+          "name",
+        ],
+        message: messages.contactRequired,
+      });
+    }
+
     if (selected.length > 0 && layout.length === 0) {
       // product types without application details still use the deprecated fields
       for (const field of [

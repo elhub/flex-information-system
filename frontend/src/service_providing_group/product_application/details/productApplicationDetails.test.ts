@@ -57,7 +57,7 @@ describe("applicationDetailsLayout", () => {
 
 describe("shapeApplicationDetails", () => {
   const fcrGroup = {
-    service_provider_contact_information: "Kari",
+    service_provider_contact_information: { name: "Kari" },
     [FCR_NORMAL]: { maximum_active_power_up: 1, maximum_active_power_down: 1 },
   };
 
