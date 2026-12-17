@@ -1,6 +1,8 @@
 import type {
   ProductType,
   SpgpaApplicationDetails,
+  SpgpaAssessmentDetails,
+  SpgpaAssessmentDetailsFcr,
 } from "../../../generated-client";
 
 // Mirrors ProductApplicationRegistry in kbackend, which is what the API validates against.
@@ -195,3 +197,75 @@ const sortedKeys = (value: unknown): unknown =>
 export const sameDetails = (a: unknown, b: unknown): boolean =>
   JSON.stringify(sortedKeys(a ?? null)) ===
   JSON.stringify(sortedKeys(b ?? null));
+
+// The maximum active power of the assessment, as typed: FCR-N has one value for both directions.
+export type AssessmentDraft = {
+  normal?: string;
+  disturbance?: { up: string; down: string };
+};
+
+const text = (value: unknown): string => (value == null ? "" : String(value));
+
+/**
+ * The assessment to start from: the existing assessment, or else what is applied for. Only the
+ * product types of the application details have a section.
+ */
+export const initialAssessmentDraft = (
+  application: SpgpaApplicationDetails | null | undefined,
+  assessment: SpgpaAssessmentDetails | null | undefined,
+): AssessmentDraft => {
+  const source =
+    assessment?.automatic_frequency_containment ??
+    application?.automatic_frequency_containment;
+  const normal = source?.[FCR_NORMAL];
+  const disturbance = source?.[FCR_DISTURBANCE];
+  const draft: AssessmentDraft = {};
+  if (normal) draft.normal = text(normal.maximum_active_power_up);
+  if (disturbance) {
+    draft.disturbance = {
+      up: text(disturbance.maximum_active_power_up),
+      down: text(disturbance.maximum_active_power_down),
+    };
+  }
+  return draft;
+};
+
+const validPower = (value: string): boolean => {
+  const n = Number(value);
+  return (
+    value.trim() !== "" &&
+    Number.isFinite(n) &&
+    n >= 0 &&
+    n <= 999999.999 &&
+    Math.round(n * 1000) / 1000 === n
+  );
+};
+
+export const isValidAssessmentDraft = (draft: AssessmentDraft): boolean =>
+  (draft.normal === undefined || validPower(draft.normal)) &&
+  (draft.disturbance === undefined ||
+    (validPower(draft.disturbance.up) && validPower(draft.disturbance.down)));
+
+/** The assessment details to send, or null when the draft has no sections. */
+export const assessmentDetailsFromDraft = (
+  draft: AssessmentDraft,
+): SpgpaAssessmentDetails | null => {
+  if (draft.normal === undefined && draft.disturbance === undefined) {
+    return null;
+  }
+  const fcr: SpgpaAssessmentDetailsFcr = {};
+  if (draft.normal !== undefined) {
+    const power = Number(draft.normal);
+    fcr[FCR_NORMAL] = {
+      maximum_active_power_up: power,
+      maximum_active_power_down: power,
+    };
+  }
+  if (draft.disturbance !== undefined) {
+    fcr[FCR_DISTURBANCE] = {
+      maximum_active_power_up: Number(draft.disturbance.up),
+      maximum_active_power_down: Number(draft.disturbance.down),
+    };
+  }
+  return { [FCR_GROUP]: fcr };
+};
