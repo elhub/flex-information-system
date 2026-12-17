@@ -7,7 +7,9 @@ This changelog tracks all changes that are visible in our API.
 ## 2026-12-15
 
 * **Added `prequalification_expires_at` field to the _Service Providing Group Product Application_ resource.**
-  It holds the time at which the prequalification or verification expires.
+  It holds the time at which the prequalification expires. On update, the field is required for
+  `prequalified`, must be empty for `requested` and `prequalification`, and is optional for other
+  statuses. It is not changed automatically when the status changes.
 
 ## 2026-12-11
 

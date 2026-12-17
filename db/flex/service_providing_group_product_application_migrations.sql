@@ -357,3 +357,33 @@ ADD COLUMN IF NOT EXISTS prequalification_expires_at timestamp with time zone;
 
 ALTER TABLE flex.service_providing_group_product_application_history
 ADD COLUMN IF NOT EXISTS prequalification_expires_at timestamp with time zone;
+
+
+-- changeset flex:spgpa-backfill-prequalification-expires-at runOnChange:false endDelimiter:;
+SELECT public.disable_triggers();
+UPDATE flex.service_providing_group_product_application
+SET prequalification_expires_at = prequalified_at + interval '5 years'
+WHERE status = 'prequalified'
+    AND prequalification_expires_at IS NULL;
+
+
+UPDATE flex.service_providing_group_product_application_history
+SET prequalification_expires_at = prequalified_at + interval '5 years'
+WHERE status IN ('prequalified') AND prequalification_expires_at IS NULL;
+
+SELECT public.enable_triggers();
+
+
+-- changeset flex:spgpa-check-timestamp-on-status-prequalification-expires-at runOnChange:true endDelimiter:--
+-- SPGPA-VAL012
+CREATE OR REPLACE TRIGGER spgpa_verify_timestamp_on_status_prequalification_expires_at
+BEFORE UPDATE ON flex.service_providing_group_product_application
+FOR EACH ROW
+EXECUTE FUNCTION utils.check_timestamp_on_status_update(
+    'prequalification_expires_at', 'status',
+    '{prequalified}',
+    '{
+        requested,
+        prequalification
+    }'
+);

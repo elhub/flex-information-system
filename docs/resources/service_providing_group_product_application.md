@@ -81,6 +81,10 @@ The system also checks this regularly, so any missing grid prequalifications are
 | SPGPA-VAL009        | `product_type_ids` must not be empty.                                                                                            | DONE   |
 | SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                          | DONE   |
 | SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.     | DONE   |
+| SPGPA-VAL012        | On update, `prequalification_expires_at` is required for `prequalified` and must be unset for `requested` and `prequalification`. | DONE   |
+
+For other statuses, `prequalification_expires_at` is optional and is not changed
+automatically when the status changes.
 
 ## Notifications
 
