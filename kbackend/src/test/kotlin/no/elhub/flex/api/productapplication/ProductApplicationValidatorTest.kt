@@ -15,9 +15,15 @@ private val voltage = ProductTypeRef(5, "manual_voltage", "manual_voltage")
 
 private fun power(up: Int, down: Int) = """{"maximum_active_power_up": $up, "maximum_active_power_down": $down}"""
 
-private fun fcr(normal: String? = power(12, 12), disturbance: String? = null) = Json.parseToJsonElement(
+private fun fcr(
+    normal: String? = power(12, 12),
+    disturbance: String? = null,
+    serviceProviderContact: String = """{"name": "Kari", "phone_number": "+4791234567"}""",
+    technicalContact: String =
+        """{"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"}""",
+) = Json.parseToJsonElement(
     listOfNotNull(
-        """"service_provider_contact_information": "Kari", "technical_contact_information": "Ola"""",
+        """"service_provider_contact_information": $serviceProviderContact, "technical_contact_information": $technicalContact""",
         """"limited_energy_reservoir": false, "variable_production_consumption": true""",
         """"planned_prequalification_test_date": "2026-12-01"""",
         normal?.let { """"automatic_frequency_containment_normal": $it""" },
@@ -63,6 +69,13 @@ class ProductApplicationValidatorTest : FunSpec({
                 listOf("application_details.automatic_frequency_containment.automatic_frequency_containment_disturbance is required for product type automatic_frequency_containment_disturbance")
             ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(disturbance = power(1, 1))).map { it.message } shouldBe
                 listOf("application_details.automatic_frequency_containment.automatic_frequency_containment_disturbance is not allowed without product type automatic_frequency_containment_disturbance")
+        }
+
+        test("need at least one field of the service provider contact, and all fields of the technical contact") {
+            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = "{}")).map { it.message } shouldBe
+                listOf("application_details.automatic_frequency_containment.service_provider_contact_information must have at least one field")
+            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = """{"email": "kari@example.org"}""")).shouldBeEmpty()
+            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(technicalContact = """{"name": "Ola"}""")).single().message shouldContain "TechnicalContactInformation"
         }
 
         test("need the same power up and down for FCR-N, and not for FCR-D") {

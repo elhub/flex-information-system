@@ -455,7 +455,8 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     val bothTypes = productTypes(a, b).plus(
                         "application_details" to Json.parseToJsonElement(
                             """{"automatic_frequency_containment": {
-                                "service_provider_contact_information": "Kari", "technical_contact_information": "Ola",
+                                "service_provider_contact_information": {"name": "Kari", "email": "kari@example.org"},
+                                "technical_contact_information": {"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"},
                                 "limited_energy_reservoir": false, "variable_production_consumption": true,
                                 "planned_prequalification_test_date": "2026-12-01",
                                 "automatic_frequency_containment_normal": {"maximum_active_power_up": 1, "maximum_active_power_down": 1},

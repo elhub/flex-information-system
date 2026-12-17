@@ -2,9 +2,7 @@ package no.elhub.flex.api.model.dto.generated.models
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotNull
-import jakarta.validation.constraints.Size
 import kotlin.Boolean
-import kotlin.String
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,20 +13,20 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 public data class SpgpaApplicationDetailsFcr(
+  /**
+   * Contact details of a person. At least one of the fields must be given.
+   */
   @SerialName("service_provider_contact_information")
   @get:NotNull
-  @get:Size(
-    min = 1,
-    max = 512,
-  )
-  public val serviceProviderContactInformation: String,
+  @get:Valid
+  public val serviceProviderContactInformation: ContactInformation,
+  /**
+   * Contact details of a technical contact person. All of the fields are required.
+   */
   @SerialName("technical_contact_information")
   @get:NotNull
-  @get:Size(
-    min = 1,
-    max = 512,
-  )
-  public val technicalContactInformation: String,
+  @get:Valid
+  public val technicalContactInformation: TechnicalContactInformation,
   @SerialName("limited_energy_reservoir")
   @get:NotNull
   public val limitedEnergyReservoir: Boolean,

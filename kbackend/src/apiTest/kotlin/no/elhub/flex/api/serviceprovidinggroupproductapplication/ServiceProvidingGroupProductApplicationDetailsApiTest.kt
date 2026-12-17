@@ -42,8 +42,13 @@ private fun fcrDetails(normal: String = """{"maximum_active_power_up": 12, "maxi
     {
       "additional_information": "Weekdays only",
       "automatic_frequency_containment": {
-        "service_provider_contact_information": "Kari Nordmann",
-        "technical_contact_information": "Ola Nordmann",
+        "service_provider_contact_information": {"name": "Kari Nordmann", "email": "kari.nordmann@example.org"},
+        "technical_contact_information": {
+          "name": "Ola Nordmann",
+          "organization": "Example AS",
+          "email": "ola.nordmann@example.org",
+          "phone_number": "+4798765432"
+        },
         "limited_energy_reservoir": false,
         "variable_production_consumption": true,
         "planned_prequalification_test_date": "2026-12-01",
@@ -127,7 +132,8 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_DISTURBANCE)) }
                 val details = json(
                     """{"automatic_frequency_containment": {
-                        "service_provider_contact_information": "Kari", "technical_contact_information": "Ola",
+                        "service_provider_contact_information": {"name": "Kari", "email": "kari@example.org"},
+                                "technical_contact_information": {"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"},
                         "limited_energy_reservoir": true, "variable_production_consumption": false,
                         "planned_prequalification_test_date": "2026-12-01",
                         "$FCR_DISTURBANCE": {"maximum_active_power_up": 8, "maximum_active_power_down": 0}}}""",

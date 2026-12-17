@@ -2,7 +2,6 @@ package no.elhub.flex.api.validation
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import kotlinx.serialization.json.Json
@@ -16,9 +15,10 @@ private fun create(text: String) = validateRequest(ServiceProvidingGroupProductA
 
 private fun update(text: String) = validateRequest(ServiceProvidingGroupProductApplicationUpdateRequest.serializer(), json(text))
 
-private fun fcr(normal: String = """{"maximum_active_power_up": 12, "maximum_active_power_down": 12}""", contact: String = "Kari") = """
+private fun fcr(normal: String = """{"maximum_active_power_up": 12, "maximum_active_power_down": 12}""", email: String = "kari@example.org") = """
     {"automatic_frequency_containment": {
-        "service_provider_contact_information": "$contact", "technical_contact_information": "Ola",
+        "service_provider_contact_information": {"name": "Kari", "email": "$email"},
+        "technical_contact_information": {"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"},
         "limited_energy_reservoir": false, "variable_production_consumption": true,
         "planned_prequalification_test_date": "2026-12-01",
         "automatic_frequency_containment_normal": $normal}}
@@ -35,6 +35,14 @@ class RequestValidationTest : FunSpec({
             .shouldBeEmpty()
     }
 
+    test("the technical contact needs all of its fields, and the phone numbers are checked") {
+        val details = fcr().replace(""""organization": "Example AS", """, "")
+        update("""{"application_details": $details}""").single() shouldContain "organization"
+        val phone = fcr().replace("+4798765432", "12345")
+        update("""{"application_details": $phone}""").single() shouldContain
+            "application_details.automatic_frequency_containment.technical_contact_information.phone_number: must match"
+    }
+
     test("required fields are required") {
         create("""{"service_providing_group_id": 1}""").single() shouldContain "procuring_system_operator_id"
     }
@@ -47,9 +55,8 @@ class RequestValidationTest : FunSpec({
     }
 
     test("the annotations of the generated models are checked, also in nested objects") {
-        update("""{"application_details": ${fcr(contact = "")}}""") shouldContainExactly listOf(
-            "application_details.automatic_frequency_containment.service_provider_contact_information: size must be between 1 and 512",
-        )
+        update("""{"application_details": ${fcr(email = "kari")}}""").single() shouldContain
+            "application_details.automatic_frequency_containment.service_provider_contact_information.email: must match"
         val negative = fcr(normal = """{"maximum_active_power_up": -1, "maximum_active_power_down": 1}""")
         update("""{"application_details": $negative}""").single() shouldContain
             "application_details.automatic_frequency_containment.automatic_frequency_containment_normal.maximum_active_power_up:"

@@ -63,7 +63,15 @@ must be equal for FCR-N.
 | `manual_frequency_restoration`                | `manual_frequency_restoration`    | Section: `maximum_active_power_up`, `maximum_active_power_down`, `ramping_capability` and `ramping_description`                                                                     | None                                                  |
 
 The group fields are shared by the product types of the group, and are given
-once. Applications for other product types have no details.
+once.
+
+The `service_provider_contact_information` and `technical_contact_information`
+of the group are objects with the fields `name`, `organization`, `email` and
+`phone_number`. The service provider contact has at least one of the fields, and
+the technical contact has all of them. The `email` has the format
+`<text>@<text>.<text>` without spaces. The `phone_number` has no spaces, and is
+either a Norwegian number, with or without `+47`, or a number with `+` and the
+country code. Applications for other product types have no details.
 
 Only a single product type, or FCR-N together with FCR-D, can be applied for.
 Which product types can be combined can be extended without changing the
