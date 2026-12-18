@@ -140,6 +140,8 @@ export type TextKey =
   | "resource_card.see_system_operator"
   | "resource_card.see_service_provider"
   | "resource_card.see_group"
+  | "resource_card.see_balance_responsible_party"
+  | "resource_card.see_named_balance_responsible_party"
   | "resource_card.see_controllable_unit"
   | "events"
   | "print"
@@ -147,6 +149,7 @@ export type TextKey =
   | "spg_info_tab.name"
   | "spg_info_tab.procuring_system_operator"
   | "spg_info_tab.impacted_system_operator"
+  | "spg_info_tab.balance_responsible_party"
   | "tab.controllable_units"
   | "tab.technical_resources"
   | "tab.product_applications"
@@ -641,11 +644,16 @@ export const text: Record<string, Record<TextKey, string>> = {
     "resource_card.see_system_operator": "See system operator",
     "resource_card.see_service_provider": "See service provider",
     "resource_card.see_group": "See group",
+    "resource_card.see_balance_responsible_party":
+      "See balance responsible party",
+    "resource_card.see_named_balance_responsible_party":
+      "See balance responsible party: %{name}",
     "resource_card.see_controllable_unit": "See controllable unit",
     "tab.summary": "Summary",
     "spg_info_tab.name": "Name",
     "spg_info_tab.procuring_system_operator": "Procuring system operator",
     "spg_info_tab.impacted_system_operator": "Impacted system operator",
+    "spg_info_tab.balance_responsible_party": "Balance responsible party",
     "tab.controllable_units": "Controllable units",
     "tab.technical_resources": "Technical resources",
     "tab.product_applications": "Product applications",
@@ -1201,11 +1209,15 @@ export const text: Record<string, Record<TextKey, string>> = {
     "resource_card.see_system_operator": "Se systemoperatør",
     "resource_card.see_service_provider": "Se tjenesteleverandør",
     "resource_card.see_group": "Se gruppe",
+    "resource_card.see_balance_responsible_party": "Se balanseansvarlig",
+    "resource_card.see_named_balance_responsible_party":
+      "Se balanseansvarlig: %{name}",
     "resource_card.see_controllable_unit": "Se kontrollerbar enhet",
     "tab.summary": "Sammendrag",
     "spg_info_tab.name": "Navn",
     "spg_info_tab.procuring_system_operator": "Anskaffende systemoperatør",
     "spg_info_tab.impacted_system_operator": "Berørt systemoperatør",
+    "spg_info_tab.balance_responsible_party": "Balanseansvarlig",
     "tab.controllable_units": "Kontrollerbare enheter",
     "tab.technical_resources": "Tekniske ressurser",
     "tab.product_applications": "Produktprekvalifiseringer",

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Loader } from "../../components/ui";
 import { ServiceProvidingGroup } from "../../generated-client";
 import { ServiceProvidingGroupControllableUnitSummary } from "../summary/ServiceProvidingGroupControllableUnitSummary";
@@ -13,6 +14,8 @@ type Props = {
   impactedSystemOperatorId?: number;
   spg: ServiceProvidingGroup | undefined;
   powerScale?: Scale;
+  // Additional cards, shown after the system operator cards
+  extraCards?: ReactNode;
 };
 
 export const SpgInfoTab = ({
@@ -21,6 +24,7 @@ export const SpgInfoTab = ({
   impactedSystemOperatorId,
   spg,
   powerScale = KILO,
+  extraCards,
 }: Props) => {
   const translate = useTranslate();
   const procuringSystemOperator = useParty(spgProcuringSystemOperatorId);
@@ -35,7 +39,7 @@ export const SpgInfoTab = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))]">
         <ResourceCard
           title={translate("text.service_providing_group")}
           content={[
@@ -73,6 +77,7 @@ export const SpgInfoTab = ({
             linkText={translate("text.resource_card.see_system_operator")}
           />
         )}
+        {extraCards}
       </div>
       {spg.summary && (
         <>

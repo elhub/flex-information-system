@@ -9,6 +9,7 @@ import { useTabSearchParam } from "../../../hooks/useTabSearchParam";
 import { attachmentsEnabled } from "../../../httpConfig";
 import { Scale } from "../../../utils/scales";
 import { SpgInfoTab } from "../../shared/SpgInfoTab";
+import { SpgBalanceResponsiblePartiesCard } from "../../shared/SpgBalanceResponsiblePartiesCard";
 import { ServiceProvidingGroupProductApplicationHistoryList } from "../ServiceProvidingGroupProductApplicationHistoryList";
 import { SpgpaControllableUnitsTable } from "./SpgpaControllableUnitsTable";
 import { SpgpaChangesTab } from "./SpgpaChangesTab";
@@ -67,6 +68,7 @@ export const SpgpaShowTabs = ({
           spgProcuringSystemOperatorId={spgpa.procuring_system_operator_id}
           spg={spg}
           powerScale={powerScale}
+          extraCards={<SpgBalanceResponsiblePartiesCard spgId={spgId} />}
         />
       </Tabs.Panel>
       <Tabs.Panel value="controllable_units">
