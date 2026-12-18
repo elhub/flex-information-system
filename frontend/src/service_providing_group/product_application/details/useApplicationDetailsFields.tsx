@@ -1,5 +1,8 @@
 import { useTranslate } from "ra-core";
-import type { LabelValueProps } from "../../../components/LabelValue";
+import {
+  LabelValue,
+  type LabelValueProps,
+} from "../../../components/LabelValue";
 import type {
   ContactInformation,
   SpgpaApplicationDetails,
@@ -36,6 +39,7 @@ const contactDetails = (contact: ContactInformation) =>
 export const useApplicationDetailsFields = (
   details: SpgpaApplicationDetails | null | undefined,
   powerScale: Scale = IDENTITY,
+  size?: LabelValueProps["size"],
 ): LabelValueProps[] => {
   const translate = useTranslate();
   const translateEnum = useTranslateEnum();
@@ -88,26 +92,35 @@ export const useApplicationDetailsFields = (
     for (const section of FCR_SECTIONS) {
       const values = fcr[section];
       if (!values) continue;
-      const sectionLabel = text(`section.${section}`);
-      if (section === FCR_NORMAL) {
-        fields.push(
-          power(
-            `${sectionLabel}: ${text("maximum_active_power_up_and_down")}`,
-            values.maximum_active_power_up,
-          ),
-        );
-        continue;
-      }
-      fields.push(
-        power(
-          `${sectionLabel}: ${translate(`${FIELD}.maximum_active_power_up`)}`,
-          values.maximum_active_power_up,
+      const powers =
+        section === FCR_NORMAL
+          ? [
+              power(
+                text("maximum_active_power"),
+                values.maximum_active_power_up,
+              ),
+            ]
+          : [
+              power(
+                translate(`${FIELD}.maximum_active_power_up`),
+                values.maximum_active_power_up,
+              ),
+              power(
+                translate(`${FIELD}.maximum_active_power_down`),
+                values.maximum_active_power_down,
+              ),
+            ];
+      fields.push({
+        label: text(`section.${section}`),
+        valueAs: "div",
+        value: (
+          <div className="flex flex-col gap-2">
+            {powers.map((field) => (
+              <LabelValue key={field.label} size={size} {...field} />
+            ))}
+          </div>
         ),
-        power(
-          `${sectionLabel}: ${translate(`${FIELD}.maximum_active_power_down`)}`,
-          values.maximum_active_power_down,
-        ),
-      );
+      });
     }
   }
 
