@@ -188,6 +188,15 @@ EXECUTE FUNCTION utils.check_timestamp_on_status_update(
     '{rejected}'  -- SPGPA-VAL006
 );
 
+CREATE OR REPLACE TRIGGER spgpa_verify_timestamp_on_status_prequalification_expires_at
+BEFORE UPDATE ON service_providing_group_product_application
+FOR EACH ROW
+EXECUTE FUNCTION utils.check_timestamp_on_status_update(
+    'prequalification_expires_at', 'status',
+    '{prequalified}', -- SPGPA-VAL004
+    '{requested,prequalification,rejected}' -- SPGPA-VAL004, SPGPA-VAL006
+);
+
 -- changeset flex:service-providing-group-product-application-sync-grid-prequalifications-function runOnChange:true endDelimiter:--
 CREATE OR REPLACE FUNCTION spgpa_sync_grid_prequalifications()
 RETURNS trigger
