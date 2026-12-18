@@ -528,7 +528,7 @@ export type ContactEmail = string;
 export type ContactPhoneNumber = string;
 
 /**
- * Contact details of a person. At least one of the fields must be given.
+ * Contact details of a person.
  */
 export type ContactInformation = {
   name?: ContactName;
@@ -538,7 +538,7 @@ export type ContactInformation = {
 };
 
 /**
- * Contact details of a technical contact person. All of the fields are required.
+ * Contact details of a technical contact person.
  */
 export type TechnicalContactInformation = {
   name: ContactName;
