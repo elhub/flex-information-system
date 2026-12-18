@@ -18,9 +18,9 @@ private fun power(up: Int, down: Int) = """{"maximum_active_power_up": $up, "max
 private fun fcr(
     normal: String? = power(12, 12),
     disturbance: String? = null,
-    serviceProviderContact: String? = """{"name": "Kari", "phone_number": "+4791234567"}""",
+    serviceProviderContact: String? = """{"name": "Kari"}""",
     technicalContact: String =
-        """{"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"}""",
+        """{"name": "Ola", "organisation": "Example AS", "email": "ola@example.org"}""",
 ) = Json.parseToJsonElement(
     listOfNotNull(
         serviceProviderContact?.let { """"service_provider_contact_information": $it""" },
