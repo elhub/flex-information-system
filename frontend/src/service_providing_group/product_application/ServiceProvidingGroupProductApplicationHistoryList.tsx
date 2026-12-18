@@ -67,6 +67,7 @@ export const ServiceProvidingGroupProductApplicationHistoryList = ({
           enumKey="service_providing_group_product_application.status"
         />
         <DateField {...spgpaFields.prequalified_at} showTime />
+        <DateField {...spgpaFields.prequalification_expires_at} showTime />
         <DateField {...spgpaFields.verified_at} showTime />
         <DateField {...spgpaFields.recorded_at} showTime />
         <IdentityField {...spgpaFields.recorded_by} />

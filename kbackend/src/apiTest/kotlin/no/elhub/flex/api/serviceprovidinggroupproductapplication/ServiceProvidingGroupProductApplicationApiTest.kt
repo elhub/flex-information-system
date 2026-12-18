@@ -242,32 +242,13 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(null)).status shouldBe HttpStatusCode.BadRequest
                 }
 
-                // SPGPA-VAL004
-                test("requested and prequalification cannot have a prequalification expiry") {
+                test("statuses other than prequalified and rejected allow an expiry to be set or empty") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val sp = seed { insertParty(TestPartyRole.SP) }
                     val so = seed { insertParty(TestPartyRole.SO) }
                     for (status in listOf(
                         ServiceProvidingGroupProductApplicationStatus.REQUESTED,
                         ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION,
-                    )) {
-                        val application = seed(Triggers.OFF) {
-                            insertServiceProvidingGroupProductApplicationWithQualification(
-                                sp,
-                                so,
-                                status,
-                                completeAt = jan1,
-                            )
-                        }
-                        api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(expiresIn2029)).status shouldBe HttpStatusCode.BadRequest
-                    }
-                }
-
-                test("other statuses allow an expiry to be set or empty") {
-                    val fiso = seed { insertActor(TestPartyRole.FISO) }
-                    val sp = seed { insertParty(TestPartyRole.SP) }
-                    val so = seed { insertParty(TestPartyRole.SO) }
-                    for (status in listOf(
                         ServiceProvidingGroupProductApplicationStatus.TEMPORARY_QUALIFIED,
                         ServiceProvidingGroupProductApplicationStatus.VERIFIED,
                         ServiceProvidingGroupProductApplicationStatus.INACTIVE,

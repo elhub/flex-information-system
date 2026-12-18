@@ -75,6 +75,11 @@ export const SpgpaPrintSummary = ({
         label="Prequalified at"
         value={spgpa.prequalified_at}
       />
+      <LabelValue
+        size="small"
+        labelKey="service_providing_group_product_application.prequalification_expires_at"
+        value={spgpa.prequalification_expires_at}
+      />
       <LabelValue size="small" label="Verified at" value={spgpa.verified_at} />
 
       {spgpa.additional_information && (
