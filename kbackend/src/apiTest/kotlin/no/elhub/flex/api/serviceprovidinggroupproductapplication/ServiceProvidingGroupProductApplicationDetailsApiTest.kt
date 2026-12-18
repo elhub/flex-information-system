@@ -45,9 +45,8 @@ private fun fcrDetails(normal: String = """{"maximum_active_power_up": 12, "maxi
         "service_provider_contact_information": {"name": "Kari Nordmann", "email": "kari.nordmann@example.org"},
         "technical_contact_information": {
           "name": "Ola Nordmann",
-          "organization": "Example AS",
-          "email": "ola.nordmann@example.org",
-          "phone_number": "+4798765432"
+          "organisation": "Example AS",
+          "email": "ola.nordmann@example.org"
         },
         "limited_energy_reservoir": false,
         "variable_production_consumption": true,
@@ -133,7 +132,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 val details = json(
                     """{"automatic_frequency_containment": {
                         "service_provider_contact_information": {"name": "Kari", "email": "kari@example.org"},
-                                "technical_contact_information": {"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"},
+                                "technical_contact_information": {"name": "Ola", "organisation": "Example AS", "email": "ola@example.org"},
                         "limited_energy_reservoir": true, "variable_production_consumption": false,
                         "planned_prequalification_test_date": "2026-12-01",
                         "$FCR_DISTURBANCE": {"maximum_active_power_up": 8, "maximum_active_power_down": 0}}}""",

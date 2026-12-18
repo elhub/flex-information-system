@@ -171,6 +171,6 @@ object ProductApplicationValidator {
 
 /** The service provider contact has at least one field, which is `minProperties` in the OpenAPI document. */
 private fun serviceProviderContact(contact: ContactInformation?): List<String> {
-    if (contact == null || listOfNotNull(contact.name, contact.organization, contact.email, contact.phoneNumber).isNotEmpty()) return emptyList()
+    if (contact == null || listOfNotNull(contact.name, contact.email).isNotEmpty()) return emptyList()
     return listOf("$APPLICATION_DETAILS.$FCR_GROUP.service_provider_contact_information must have at least one field")
 }

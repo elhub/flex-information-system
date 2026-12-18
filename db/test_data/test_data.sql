@@ -1098,14 +1098,12 @@ BEGIN
       "automatic_frequency_containment": {
         "service_provider_contact_information": {
           "name": "Kari Nordmann",
-          "email": "kari.nordmann@example.org",
-          "phone_number": "+4791234567"
+          "email": "kari.nordmann@example.org"
         },
         "technical_contact_information": {
           "name": "Ola Nordmann",
-          "organization": "Example AS",
-          "email": "ola.nordmann@example.org",
-          "phone_number": "+4798765432"
+          "organisation": "Example AS",
+          "email": "ola.nordmann@example.org"
         },
         "limited_energy_reservoir": false,
         "variable_production_consumption": true,

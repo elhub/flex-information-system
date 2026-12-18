@@ -652,7 +652,7 @@ components:
       minLength: 1
       maxLength: 256
       example: Kari Nordmann
-    contact_organization:
+    contact_organisation:
       type: string
       minLength: 1
       maxLength: 256
@@ -662,13 +662,6 @@ components:
       maxLength: 320
       pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
       example: kari.nordmann@example.org
-    contact_phone_number:
-      type: string
-      description: >-
-        Phone number without spaces. Norwegian numbers can be given with or without +47, other numbers
-        must start with + and the country code.
-      pattern: '^((\+47)?(0\d{4}|[2-9]\d{7})|\+(?!47)[1-9]\d{2,14})$'
-      example: "+4791234567"
     contact_information:
       type: object
       description: Contact details of a person.
@@ -677,30 +670,23 @@ components:
       properties:
         name:
           $ref: "#/components/schemas/contact_name"
-        organization:
-          $ref: "#/components/schemas/contact_organization"
         email:
           $ref: "#/components/schemas/contact_email"
-        phone_number:
-          $ref: "#/components/schemas/contact_phone_number"
     technical_contact_information:
       type: object
       description: Contact details of a technical contact person.
       additionalProperties: false
       required:
         - name
-        - organization
+        - organisation
         - email
-        - phone_number
       properties:
         name:
           $ref: "#/components/schemas/contact_name"
-        organization:
-          $ref: "#/components/schemas/contact_organization"
+        organisation:
+          $ref: "#/components/schemas/contact_organisation"
         email:
           $ref: "#/components/schemas/contact_email"
-        phone_number:
-          $ref: "#/components/schemas/contact_phone_number"
     spgpa_application_details_fcr:
       type: object
       description: >-

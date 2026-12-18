@@ -18,7 +18,7 @@ private fun update(text: String) = validateRequest(ServiceProvidingGroupProductA
 private fun fcr(normal: String = """{"maximum_active_power_up": 12, "maximum_active_power_down": 12}""", email: String = "kari@example.org") = """
     {"automatic_frequency_containment": {
         "service_provider_contact_information": {"name": "Kari", "email": "$email"},
-        "technical_contact_information": {"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"},
+        "technical_contact_information": {"name": "Ola", "organisation": "Example AS", "email": "ola@example.org"},
         "limited_energy_reservoir": false, "variable_production_consumption": true,
         "planned_prequalification_test_date": "2026-12-01",
         "automatic_frequency_containment_normal": $normal}}
@@ -35,12 +35,9 @@ class RequestValidationTest : FunSpec({
             .shouldBeEmpty()
     }
 
-    test("the technical contact needs all of its fields, and the phone numbers are checked") {
-        val details = fcr().replace(""""organization": "Example AS", """, "")
-        update("""{"application_details": $details}""").single() shouldContain "organization"
-        val phone = fcr().replace("+4798765432", "12345")
-        update("""{"application_details": $phone}""").single() shouldContain
-            "application_details.automatic_frequency_containment.technical_contact_information.phone_number: must match"
+    test("the technical contact needs all of its fields") {
+        val details = fcr().replace(""""organisation": "Example AS", """, "")
+        update("""{"application_details": $details}""").single() shouldContain "organisation"
     }
 
     test("required fields are required") {
