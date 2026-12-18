@@ -27,7 +27,6 @@ const productTypes = [
 
 const messages = {
   combinationNotAllowed: "not allowed",
-  contactRequired: "contact required",
 };
 
 const resolve = (values: Record<string, unknown>) =>
@@ -138,7 +137,7 @@ describe("the product application form", () => {
     expect(invalidErrors.phone_number.message).toBe("Wrong format");
   });
 
-  it("requires at least one of the service provider contact fields, and omits the empty ones", async () => {
+  it("leaves out a service provider contact without fields, and omits the empty fields", async () => {
     const none = await resolve({
       ...base,
       product_type_ids: [6],
@@ -149,10 +148,23 @@ describe("the product application form", () => {
         },
       },
     });
+    expect(none.errors).toEqual({});
     expect(
-      (none.errors.application_details as any)[FCR_GROUP]
-        .service_provider_contact_information.name.message,
-    ).toBe("contact required");
+      none.values.application_details[FCR_GROUP]
+        .service_provider_contact_information,
+    ).toBeUndefined();
+
+    const missing = await resolve({
+      ...base,
+      product_type_ids: [6],
+      application_details: {
+        [FCR_GROUP]: {
+          ...fcrGroup,
+          service_provider_contact_information: undefined,
+        },
+      },
+    });
+    expect(missing.errors).toEqual({});
 
     const some = await resolve({
       ...base,
