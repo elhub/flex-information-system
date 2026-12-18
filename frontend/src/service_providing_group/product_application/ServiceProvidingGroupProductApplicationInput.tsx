@@ -211,6 +211,11 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
           description
           tooltip={false}
         />
+        <DateTimeInput
+          {...fields.prequalification_expires_at}
+          description
+          tooltip={false}
+        />
         <DateTimeInput {...fields.verified_at} description tooltip={false} />
         <DateTimeInput {...fields.complete_at} description tooltip={false} />
         {isServiceProvider ? (

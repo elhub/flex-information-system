@@ -194,7 +194,7 @@ FOR EACH ROW
 EXECUTE FUNCTION utils.check_timestamp_on_status_update(
     'prequalification_expires_at', 'status',
     '{prequalified}', -- SPGPA-VAL004
-    '{requested,prequalification,rejected}' -- SPGPA-VAL004, SPGPA-VAL006
+    '{rejected}'      -- SPGPA-VAL006
 );
 
 -- changeset flex:service-providing-group-product-application-sync-grid-prequalifications-function runOnChange:true endDelimiter:--
