@@ -138,6 +138,7 @@ export type TextKey =
   | "resource_show_layout.more_button"
   | "resource_show_layout.more_actions_aria_label"
   | "resource_card.resource_name"
+  | "spg_slug"
   | "resource_card.see_system_operator"
   | "resource_card.see_service_provider"
   | "resource_card.see_group"
@@ -645,6 +646,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     "resource_show_layout.more_button": "More",
     "resource_show_layout.more_actions_aria_label": "More actions",
     "resource_card.resource_name": "Name",
+    spg_slug: "Reference",
     "resource_card.see_system_operator": "See system operator",
     "resource_card.see_service_provider": "See service provider",
     "resource_card.see_group": "See group",
@@ -1213,6 +1215,7 @@ export const text: Record<string, Record<TextKey, string>> = {
     "resource_show_layout.more_button": "Mer",
     "resource_show_layout.more_actions_aria_label": "Flere handlinger",
     "resource_card.resource_name": "Navn",
+    spg_slug: "Referanse",
     "resource_card.see_system_operator": "Se systemoperatør",
     "resource_card.see_service_provider": "Se tjenesteleverandør",
     "resource_card.see_group": "Se gruppe",

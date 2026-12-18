@@ -14,6 +14,8 @@ import {
   useControllableUnitSpgMemberships,
   useControllableUnitSpgMembershipHistory,
 } from "./useControllableUnitSpgMemberships";
+import { SpgSlug } from "../../service_providing_group/shared/SpgSlug";
+import type { SpgSlugSource } from "../../service_providing_group/shared/useSpgSlug";
 import { toDateString } from "../../util";
 import {
   DateField,
@@ -30,6 +32,7 @@ type SpgMembershipRow = {
   spg_id: number;
   membership_id: number;
   name: string;
+  spg_slug_source: SpgSlugSource | null;
   status: string;
   valid_from: string;
   valid_to: string;
@@ -78,6 +81,12 @@ export const ControllableUnitSpgList = ({ cuId }: Props) => {
         spg_id: membership.service_providing_group_id,
         membership_id: membership.service_providing_group_membership_id,
         name: membership.service_providing_group?.name ?? "-",
+        spg_slug_source: membership.service_providing_group
+          ? {
+              ...membership.service_providing_group,
+              id: membership.service_providing_group_id,
+            }
+          : null,
         status: membership.service_providing_group?.status ?? "",
         valid_from: toDateString(membership.valid_from),
         valid_to: toDateString(membership.valid_to),
@@ -92,6 +101,12 @@ export const ControllableUnitSpgList = ({ cuId }: Props) => {
         spg_id: membership.service_providing_group_id,
         membership_id: membership.id,
         name: membership.service_providing_group?.name ?? "-",
+        spg_slug_source: membership.service_providing_group
+          ? {
+              ...membership.service_providing_group,
+              id: membership.service_providing_group_id,
+            }
+          : null,
         status: membership.service_providing_group?.status ?? "",
         valid_from: toDateString(membership.valid_from),
         valid_to: toDateString(membership.valid_to),
@@ -105,6 +120,11 @@ export const ControllableUnitSpgList = ({ cuId }: Props) => {
     {
       key: "name",
       header: translate("field.service_providing_group.name"),
+    },
+    {
+      key: "spg_slug_source",
+      header: translate("text.spg_slug"),
+      render: (_value, row) => <SpgSlug spg={row.spg_slug_source} />,
     },
     {
       key: "status",

@@ -10,6 +10,10 @@ vi.mock("../../hooks/party", () => ({
   useParty: vi.fn(),
 }));
 
+vi.mock("ra-core", () => ({
+  useTranslate: () => (key: string) => `translated:${key}`,
+}));
+
 vi.mock("../../intl/intl", () => ({
   useTranslateEnum: vi.fn(),
 }));
@@ -39,7 +43,7 @@ beforeEach(() => {
   mockedUseTranslateEnum.mockReturnValue((key: string) => `translated:${key}`);
 });
 
-it("returns the service provider, bidding zone, created at and additional information fields", () => {
+it("returns the reference, service provider, bidding zone, created at and additional information fields", () => {
   const spg = spgWith({
     additional_information: "Some extra details",
     business_id: "SPG-1",
@@ -50,6 +54,10 @@ it("returns the service provider, bidding zone, created at and additional inform
   );
 
   expect(result.current).toEqual([
+    {
+      label: "translated:text.spg_slug",
+      value: "flex-spg1-acme-no1",
+    },
     {
       labelKey: "service_providing_group.service_provider_id",
       value: "Acme Energy",
@@ -82,6 +90,10 @@ it("hides the additional information field when it is not set", () => {
   );
 
   expect(result.current).toEqual([
+    {
+      label: "translated:text.spg_slug",
+      value: "flex-spg1-acme-no1",
+    },
     {
       labelKey: "service_providing_group.service_provider_id",
       value: "Acme Energy",
@@ -133,6 +145,10 @@ it("handles an undefined service providing group", () => {
 
   expect(mockedUseParty).toHaveBeenCalledWith(undefined);
   expect(result.current).toEqual([
+    {
+      label: "translated:text.spg_slug",
+      value: undefined,
+    },
     {
       labelKey: "service_providing_group.service_provider_id",
       value: "Acme Energy",
