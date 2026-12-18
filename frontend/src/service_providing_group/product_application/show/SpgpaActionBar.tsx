@@ -11,7 +11,6 @@ import {
   FormItem,
   FormItemLabel,
   Heading,
-  Tag,
   Textarea,
   TextField,
 } from "../../../components/ui";
@@ -174,34 +173,26 @@ const PowerRow = ({
   applied: string;
   value: string;
   onChange: (value: string) => void;
-}) => {
-  const translate = useTranslate();
-  const changed = value.trim() !== "" && Number(value) !== Number(applied);
-
-  return (
-    <>
-      <FormItemLabel htmlFor={id}>{label}</FormItemLabel>
-      <BodyText>{applied} kW</BodyText>
-      <div className="flex items-center gap-2">
-        <div className="w-32">
-          <TextField
-            id={id}
-            type="number"
-            inputMode="decimal"
-            step="0.1"
-            min="0"
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </div>
-        <span>kW</span>
-        {changed && (
-          <Tag size="small">{translate("text.spgpa_assessment_changed")}</Tag>
-        )}
+}) => (
+  <>
+    <FormItemLabel htmlFor={id}>{label}</FormItemLabel>
+    <BodyText>{applied} kW</BodyText>
+    <div className="flex items-center gap-2">
+      <div className="w-32">
+        <TextField
+          id={id}
+          type="number"
+          inputMode="decimal"
+          step="0.1"
+          min="0"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
       </div>
-    </>
-  );
-};
+      <span>kW</span>
+    </div>
+  </>
+);
 
 const AssessmentInputs = ({
   applied,
