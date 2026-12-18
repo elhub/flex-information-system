@@ -10,7 +10,6 @@ import {
 } from "../../../generated-client/zod.gen";
 import type { ProductType } from "../../../generated-client";
 import {
-  FCR_GROUP,
   applicationDetailsLayout,
   isAllowedCombination,
   selectedProductTypes,
@@ -34,19 +33,24 @@ const orEmpty = (value: unknown) => value ?? {};
 
 const contactName = z.string().max(256);
 
-// The fields of the service provider contact are optional, but at least one is required (see spgpaFormRefine).
-const serviceProviderContact = z.preprocess(
-  orEmpty,
-  z.object({
-    name: z.preprocess(emptyToUndefined, contactName.optional()),
-    organization: z.preprocess(emptyToUndefined, contactName.optional()),
-    email: z.preprocess(emptyToUndefined, zContactEmail.optional()),
-    phone_number: z.preprocess(
-      emptyToUndefined,
-      zContactPhoneNumber.optional(),
-    ),
-  }),
-);
+// The service provider contact is optional, and so are its fields. A contact without any field is left out,
+// since the API requires at least one field when the contact is given.
+const serviceProviderContact = z
+  .preprocess(
+    orEmpty,
+    z.object({
+      name: z.preprocess(emptyToUndefined, contactName.optional()),
+      organization: z.preprocess(emptyToUndefined, contactName.optional()),
+      email: z.preprocess(emptyToUndefined, zContactEmail.optional()),
+      phone_number: z.preprocess(
+        emptyToUndefined,
+        zContactPhoneNumber.optional(),
+      ),
+    }),
+  )
+  .transform((contact) =>
+    Object.values(contact).some((value) => value != null) ? contact : undefined,
+  );
 
 const technicalContact = z.preprocess(
   orEmpty,
@@ -106,7 +110,6 @@ const applicationDetailsFormSchema = zSpgpaApplicationDetails.extend({
 
 export type SpgpaFormMessages = {
   combinationNotAllowed: string;
-  contactRequired: string;
 };
 
 type FormValues = Record<string, any>;
@@ -136,26 +139,6 @@ export const spgpaFormRefine =
     }
 
     const layout = applicationDetailsLayout(selected);
-
-    const contact =
-      data.application_details?.[FCR_GROUP]
-        ?.service_provider_contact_information;
-    if (
-      layout.some(({ group }) => group === FCR_GROUP) &&
-      contact &&
-      !Object.values(contact).some((value) => value != null)
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: [
-          "application_details",
-          FCR_GROUP,
-          "service_provider_contact_information",
-          "name",
-        ],
-        message: messages.contactRequired,
-      });
-    }
 
     if (selected.length > 0 && layout.length === 0) {
       // product types without application details still use the deprecated fields
