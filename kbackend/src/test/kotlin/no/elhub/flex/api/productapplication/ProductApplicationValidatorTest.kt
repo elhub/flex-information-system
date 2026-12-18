@@ -18,12 +18,13 @@ private fun power(up: Int, down: Int) = """{"maximum_active_power_up": $up, "max
 private fun fcr(
     normal: String? = power(12, 12),
     disturbance: String? = null,
-    serviceProviderContact: String = """{"name": "Kari", "phone_number": "+4791234567"}""",
+    serviceProviderContact: String? = """{"name": "Kari", "phone_number": "+4791234567"}""",
     technicalContact: String =
         """{"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"}""",
 ) = Json.parseToJsonElement(
     listOfNotNull(
-        """"service_provider_contact_information": $serviceProviderContact, "technical_contact_information": $technicalContact""",
+        serviceProviderContact?.let { """"service_provider_contact_information": $it""" },
+        """"technical_contact_information": $technicalContact""",
         """"limited_energy_reservoir": false, "variable_production_consumption": true""",
         """"planned_prequalification_test_date": "2026-12-01"""",
         normal?.let { """"automatic_frequency_containment_normal": $it""" },
@@ -71,10 +72,11 @@ class ProductApplicationValidatorTest : FunSpec({
                 listOf("application_details.automatic_frequency_containment.automatic_frequency_containment_disturbance is not allowed without product type automatic_frequency_containment_disturbance")
         }
 
-        test("need at least one field of the service provider contact, and all fields of the technical contact") {
+        test("need at least one field of the service provider contact when given, and all fields of the technical contact") {
             ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = "{}")).map { it.message } shouldBe
                 listOf("application_details.automatic_frequency_containment.service_provider_contact_information must have at least one field")
             ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = """{"email": "kari@example.org"}""")).shouldBeEmpty()
+            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = null)).shouldBeEmpty()
             ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(technicalContact = """{"name": "Ola"}""")).single().message shouldContain "TechnicalContactInformation"
         }
 

@@ -17,9 +17,8 @@ public data class SpgpaApplicationDetailsFcr(
    * Contact details of a person. At least one of the fields must be given.
    */
   @SerialName("service_provider_contact_information")
-  @get:NotNull
   @get:Valid
-  public val serviceProviderContactInformation: ContactInformation,
+  public val serviceProviderContactInformation: ContactInformation? = null,
   /**
    * Contact details of a technical contact person. All of the fields are required.
    */

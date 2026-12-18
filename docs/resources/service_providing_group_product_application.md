@@ -58,7 +58,7 @@ must be equal for FCR-N.
 
 | Product type                                  | Group                             | Application details                                                                                                                                                                 | Assessment details                                    |
 |-----------------------------------------------|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
-| `automatic_frequency_containment_normal`      | `automatic_frequency_containment` | Group: `service_provider_contact_information`, `technical_contact_information`, `limited_energy_reservoir`, `variable_production_consumption`, `planned_prequalification_test_date` | `maximum_active_power_up` and `_down`, which are equal |
+| `automatic_frequency_containment_normal`      | `automatic_frequency_containment` | Group: `service_provider_contact_information` (optional), `technical_contact_information`, `limited_energy_reservoir`, `variable_production_consumption`, `planned_prequalification_test_date` | `maximum_active_power_up` and `_down`, which are equal |
 | `automatic_frequency_containment_disturbance` | `automatic_frequency_containment` | Section: `maximum_active_power_up` and `maximum_active_power_down`                                                                                                                  | `maximum_active_power_up` and `_down`                 |
 | `manual_frequency_restoration`                | `manual_frequency_restoration`    | Section: `maximum_active_power_up`, `maximum_active_power_down`, `ramping_capability` and `ramping_description`                                                                     | None                                                  |
 
@@ -67,8 +67,9 @@ once.
 
 The `service_provider_contact_information` and `technical_contact_information`
 of the group are objects with the fields `name`, `organization`, `email` and
-`phone_number`. The service provider contact has at least one of the fields, and
-the technical contact has all of them. The `email` has the format
+`phone_number`. The service provider contact is optional, but if it is given it
+has at least one of the fields. The technical contact is required and has all of
+the fields. The `email` has the format
 `<text>@<text>.<text>` without spaces. The `phone_number` has no spaces, and is
 either a Norwegian number, with or without `+47`, or a number with `+` and the
 country code. Applications for other product types have no details.
