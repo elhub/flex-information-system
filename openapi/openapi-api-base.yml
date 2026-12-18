@@ -708,7 +708,6 @@ components:
         and only if the matching product type is applied for.
       additionalProperties: false
       required:
-        - service_provider_contact_information
         - technical_contact_information
         - limited_energy_reservoir
         - variable_production_consumption
