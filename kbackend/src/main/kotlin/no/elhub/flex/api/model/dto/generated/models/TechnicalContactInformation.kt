@@ -8,7 +8,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Contact details of a technical contact person. All of the fields are required.
+ * Contact details of a technical contact person.
  */
 @Serializable
 public data class TechnicalContactInformation(

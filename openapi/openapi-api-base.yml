@@ -671,7 +671,7 @@ components:
       example: "+4791234567"
     contact_information:
       type: object
-      description: Contact details of a person. At least one of the fields must be given.
+      description: Contact details of a person.
       additionalProperties: false
       minProperties: 1
       properties:
@@ -685,7 +685,7 @@ components:
           $ref: "#/components/schemas/contact_phone_number"
     technical_contact_information:
       type: object
-      description: Contact details of a technical contact person. All of the fields are required.
+      description: Contact details of a technical contact person.
       additionalProperties: false
       required:
         - name

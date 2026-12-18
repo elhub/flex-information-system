@@ -14,13 +14,13 @@ import kotlinx.serialization.Serializable
 @Serializable
 public data class SpgpaApplicationDetailsFcr(
   /**
-   * Contact details of a person. At least one of the fields must be given.
+   * Contact details of a person.
    */
   @SerialName("service_provider_contact_information")
   @get:Valid
   public val serviceProviderContactInformation: ContactInformation? = null,
   /**
-   * Contact details of a technical contact person. All of the fields are required.
+   * Contact details of a technical contact person.
    */
   @SerialName("technical_contact_information")
   @get:NotNull
