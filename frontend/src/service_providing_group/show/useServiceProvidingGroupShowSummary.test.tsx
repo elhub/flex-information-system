@@ -56,7 +56,7 @@ it("returns the reference, service provider, bidding zone, created at and additi
   expect(result.current).toEqual([
     {
       label: "translated:text.spg_slug",
-      value: "Flex-SPG1-Acme-NO1",
+      value: "flex-spg1-acme-no1",
     },
     {
       labelKey: "service_providing_group.service_provider_id",
@@ -92,7 +92,7 @@ it("hides the additional information field when it is not set", () => {
   expect(result.current).toEqual([
     {
       label: "translated:text.spg_slug",
-      value: "Flex-SPG1-Acme-NO1",
+      value: "flex-spg1-acme-no1",
     },
     {
       labelKey: "service_providing_group.service_provider_id",

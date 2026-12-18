@@ -1,45 +1,54 @@
 import { describe, expect, it } from "vitest";
-import { firstWord, formatSpgSlug } from "./formatSpgSlug";
+import { firstWordSlug, formatSpgSlug } from "./formatSpgSlug";
 
-describe("firstWord", () => {
-  it("returns the first word keeping its casing", () => {
-    expect(firstWord("Fjord Energi AS")).toBe("Fjord");
+describe("firstWordSlug", () => {
+  it("returns the first word in lowercase", () => {
+    expect(firstWordSlug("Fjord Energi AS")).toBe("fjord");
   });
 
-  it("splits on dashes and other special characters", () => {
-    expect(firstWord("Kraft-Co & Sønner")).toBe("Kraft");
-    expect(firstWord("Kraft_Co.")).toBe("Kraft");
+  it("keeps dashed names as one word and removes the dash", () => {
+    expect(firstWordSlug("Strøm-Kjøp AS")).toBe("stromkjop");
   });
 
-  it("keeps Nordic characters", () => {
-    expect(firstWord("Sør Øst")).toBe("Sør");
-    expect(firstWord("Ærø Åsgård")).toBe("Ærø");
+  it("removes other special characters inside the word", () => {
+    expect(firstWordSlug("Kraft_Co. AS")).toBe("kraftco");
   });
 
-  it("keeps decomposed Nordic characters intact", () => {
-    expect(firstWord("A\u030Asgard Energi AS")).toBe("\u00C5sgard");
+  it("replaces Nordic characters", () => {
+    expect(firstWordSlug("Ærø Kraft")).toBe("aero");
+    expect(firstWordSlug("Åsgård Energi")).toBe("asgard");
+    expect(firstWordSlug("Sør Øst")).toBe("sor");
   });
 
-  it("ignores leading separators", () => {
-    expect(firstWord("  --Foo bar")).toBe("Foo");
+  it("strips other accents", () => {
+    expect(firstWordSlug("Café Energi")).toBe("cafe");
+  });
+
+  it("handles decomposed Nordic characters", () => {
+    expect(firstWordSlug("A\u030Asgard Energi AS")).toBe("asgard");
+  });
+
+  it("skips leading words without letters or digits", () => {
+    expect(firstWordSlug("  & Co Energi")).toBe("co");
   });
 
   it("handles empty values", () => {
-    expect(firstWord("")).toBe("");
-    expect(firstWord(undefined)).toBe("");
+    expect(firstWordSlug("")).toBe("");
+    expect(firstWordSlug("  -- ")).toBe("");
+    expect(firstWordSlug(undefined)).toBe("");
   });
 });
 
 describe("formatSpgSlug", () => {
-  it("formats id, service provider and bidding zone", () => {
+  it("formats id, service provider and bidding zone in lowercase", () => {
     expect(
-      formatSpgSlug({ id: 12, bidding_zone: "NO1" }, "Fjord Energi AS"),
-    ).toBe("Flex-SPG12-Fjord-NO1");
+      formatSpgSlug({ id: 12, bidding_zone: "NO1" }, "Strøm-Kjøp AS"),
+    ).toBe("flex-spg12-stromkjop-no1");
   });
 
   it("omits the service provider part when unknown", () => {
     expect(formatSpgSlug({ id: 12, bidding_zone: "NO3" })).toBe(
-      "Flex-SPG12-NO3",
+      "flex-spg12-no3",
     );
   });
 });
