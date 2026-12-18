@@ -346,7 +346,7 @@ export const zContactPhoneNumber = z
   .regex(/^((\+47)?(0\d{4}|[2-9]\d{7})|\+(?!47)[1-9]\d{2,14})$/);
 
 /**
- * Contact details of a person. At least one of the fields must be given.
+ * Contact details of a person.
  */
 export const zContactInformation = z.object({
   name: zContactName.optional(),
@@ -356,7 +356,7 @@ export const zContactInformation = z.object({
 });
 
 /**
- * Contact details of a technical contact person. All of the fields are required.
+ * Contact details of a technical contact person.
  */
 export const zTechnicalContactInformation = z.object({
   name: zContactName,
