@@ -65,7 +65,7 @@ data:
       description: Free text content of the comment.
       format: text
       type: string
-      maxLength: 2048
+      maxLength: 10000
       example: Missing document.
       x-details: >-
         This field can contain rich text in raw HTML format. Its content

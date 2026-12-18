@@ -1835,7 +1835,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 }
@@ -1859,7 +1859,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 },
@@ -1908,7 +1908,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -3232,7 +3232,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 }
@@ -3256,7 +3256,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 },
@@ -3305,7 +3305,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -3485,7 +3485,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 }
@@ -3509,7 +3509,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 },
@@ -3558,7 +3558,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -6043,7 +6043,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 }
@@ -6067,7 +6067,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 },
@@ -6116,7 +6116,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -6334,7 +6334,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 }
@@ -6358,7 +6358,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 },
@@ -6407,7 +6407,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -6976,7 +6976,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 }
@@ -7000,7 +7000,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 },
@@ -7049,7 +7049,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -7267,7 +7267,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 }
@@ -7291,7 +7291,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     }
                 },
@@ -7340,7 +7340,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -7804,7 +7804,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -8482,7 +8482,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -8702,7 +8702,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -9494,7 +9494,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -9727,7 +9727,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -10172,7 +10172,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {
@@ -10405,7 +10405,7 @@
                         "description": "Free text content of the comment.",
                         "format": "text",
                         "type": "string",
-                        "maxLength": 2048,
+                        "maxLength": 10000,
                         "example": "Missing document."
                     },
                     "recorded_at": {

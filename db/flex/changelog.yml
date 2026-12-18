@@ -279,6 +279,9 @@ databaseChangeLog:
   - include:
       file: ./service_provider_product_suspension_comment.sql
       relativeToChangelogFile: true
+  - include:
+      file: ./comment_migrations.sql
+      relativeToChangelogFile: true
 
   # Views
 

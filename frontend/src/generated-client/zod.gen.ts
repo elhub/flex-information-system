@@ -693,7 +693,7 @@ export const zControllableUnitSuspensionCreateRequest = z.object({
  */
 export const zControllableUnitSuspensionCommentUpdateRequest = z.object({
   visibility: zControllableUnitSuspensionCommentVisibility.optional(),
-  content: z.string().max(2048).optional(),
+  content: z.string().max(10000).optional(),
 });
 
 /**
@@ -702,7 +702,7 @@ export const zControllableUnitSuspensionCommentUpdateRequest = z.object({
 export const zControllableUnitSuspensionCommentCreateRequest = z.object({
   controllable_unit_suspension_id: z.coerce.number(),
   visibility: zControllableUnitSuspensionCommentVisibility.optional(),
-  content: z.string().max(2048),
+  content: z.string().max(10000),
 });
 
 /**
@@ -798,7 +798,7 @@ export const zServiceProvidingGroupGridPrequalificationCommentUpdateRequest =
   z.object({
     visibility:
       zServiceProvidingGroupGridPrequalificationCommentVisibility.optional(),
-    content: z.string().max(2048).optional(),
+    content: z.string().max(10000).optional(),
   });
 
 /**
@@ -809,7 +809,7 @@ export const zServiceProvidingGroupGridPrequalificationCommentCreateRequest =
     service_providing_group_grid_prequalification_id: z.coerce.number(),
     visibility:
       zServiceProvidingGroupGridPrequalificationCommentVisibility.optional(),
-    content: z.string().max(2048),
+    content: z.string().max(10000),
   });
 
 /**
@@ -835,7 +835,7 @@ export const zServiceProvidingGroupGridSuspensionCommentUpdateRequest =
   z.object({
     visibility:
       zServiceProvidingGroupGridSuspensionCommentVisibility.optional(),
-    content: z.string().max(2048).optional(),
+    content: z.string().max(10000).optional(),
   });
 
 /**
@@ -846,7 +846,7 @@ export const zServiceProvidingGroupGridSuspensionCommentCreateRequest =
     service_providing_group_grid_suspension_id: z.coerce.number(),
     visibility:
       zServiceProvidingGroupGridSuspensionCommentVisibility.optional(),
-    content: z.string().max(2048),
+    content: z.string().max(10000),
   });
 
 /**
@@ -1085,7 +1085,7 @@ export const zServiceProviderProductApplicationCreateRequest = z.object({
  */
 export const zServiceProviderProductApplicationCommentUpdateRequest = z.object({
   visibility: zServiceProviderProductApplicationCommentVisibility.optional(),
-  content: z.string().max(2048).optional(),
+  content: z.string().max(10000).optional(),
 });
 
 /**
@@ -1094,7 +1094,7 @@ export const zServiceProviderProductApplicationCommentUpdateRequest = z.object({
 export const zServiceProviderProductApplicationCommentCreateRequest = z.object({
   service_provider_product_application_id: z.coerce.number(),
   visibility: zServiceProviderProductApplicationCommentVisibility.optional(),
-  content: z.string().max(2048),
+  content: z.string().max(10000),
 });
 
 /**
@@ -1120,7 +1120,7 @@ export const zServiceProviderProductSuspensionCreateRequest = z.object({
  */
 export const zServiceProviderProductSuspensionCommentUpdateRequest = z.object({
   visibility: zServiceProviderProductSuspensionCommentVisibility.optional(),
-  content: z.string().max(2048).optional(),
+  content: z.string().max(10000).optional(),
 });
 
 /**
@@ -1129,7 +1129,7 @@ export const zServiceProviderProductSuspensionCommentUpdateRequest = z.object({
 export const zServiceProviderProductSuspensionCommentCreateRequest = z.object({
   service_provider_product_suspension_id: z.coerce.number(),
   visibility: zServiceProviderProductSuspensionCommentVisibility.optional(),
-  content: z.string().max(2048),
+  content: z.string().max(10000),
 });
 
 /**
@@ -1183,7 +1183,7 @@ export const zServiceProvidingGroupProductApplicationCommentUpdateRequest =
   z.object({
     visibility:
       zServiceProvidingGroupProductApplicationCommentVisibility.optional(),
-    content: z.string().max(2048).optional(),
+    content: z.string().max(10000).optional(),
   });
 
 /**
@@ -1194,7 +1194,7 @@ export const zServiceProvidingGroupProductApplicationCommentCreateRequest =
     service_providing_group_product_application_id: z.coerce.number(),
     visibility:
       zServiceProvidingGroupProductApplicationCommentVisibility.optional(),
-    content: z.string().max(2048),
+    content: z.string().max(10000),
   });
 
 /**
@@ -1222,7 +1222,7 @@ export const zServiceProvidingGroupProductSuspensionCommentUpdateRequest =
   z.object({
     visibility:
       zServiceProvidingGroupProductSuspensionCommentVisibility.optional(),
-    content: z.string().max(2048).optional(),
+    content: z.string().max(10000).optional(),
   });
 
 /**
@@ -1233,7 +1233,7 @@ export const zServiceProvidingGroupProductSuspensionCommentCreateRequest =
     service_providing_group_product_suspension_id: z.coerce.number(),
     visibility:
       zServiceProvidingGroupProductSuspensionCommentVisibility.optional(),
-    content: z.string().max(2048),
+    content: z.string().max(10000),
   });
 
 /**
@@ -1465,7 +1465,7 @@ export const zControllableUnitSuspensionComment = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zControllableUnitSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   controllable_unit_suspension: zControllableUnitSuspension.nullish(),
@@ -1689,7 +1689,7 @@ export const zServiceProvidingGroupGridPrequalificationComment = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProvidingGroupGridPrequalificationCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_grid_prequalification:
@@ -1722,7 +1722,7 @@ export const zServiceProvidingGroupGridSuspensionComment = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProvidingGroupGridSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_grid_suspension:
@@ -2080,7 +2080,7 @@ export const zServiceProviderProductApplicationComment = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProviderProductApplicationCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_provider_product_application:
@@ -2114,7 +2114,7 @@ export const zServiceProviderProductSuspensionComment = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProviderProductSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_provider_product_suspension:
@@ -2182,7 +2182,7 @@ export const zServiceProvidingGroupProductApplicationComment = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProvidingGroupProductApplicationCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_product_application:
@@ -2216,7 +2216,7 @@ export const zServiceProvidingGroupProductSuspensionComment = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProvidingGroupProductSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_product_suspension:
@@ -2312,7 +2312,7 @@ export const zControllableUnitSuspensionCommentHistory = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zControllableUnitSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   controllable_unit_suspension_comment_id: z.coerce.number(),
@@ -2437,7 +2437,7 @@ export const zServiceProvidingGroupGridPrequalificationCommentHistory =
     created_by: z.coerce.number().readonly(),
     created_at: z.iso.datetime({ offset: true }).readonly(),
     visibility: zServiceProvidingGroupGridPrequalificationCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     recorded_at: z.iso.datetime({ offset: true }).readonly(),
     recorded_by: z.coerce.number().readonly(),
     service_providing_group_grid_prequalification_comment_id: z.coerce.number(),
@@ -2481,7 +2481,7 @@ export const zServiceProvidingGroupGridSuspensionCommentHistory = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProvidingGroupGridSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_grid_suspension_comment_id: z.coerce.number(),
@@ -2547,7 +2547,7 @@ export const zServiceProviderProductApplicationCommentHistory = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProviderProductApplicationCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_provider_product_application_comment_id: z.coerce.number(),
@@ -2588,7 +2588,7 @@ export const zServiceProviderProductSuspensionCommentHistory = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProviderProductSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_provider_product_suspension_comment_id: z.coerce.number(),
@@ -2675,7 +2675,7 @@ export const zServiceProvidingGroupProductApplicationCommentHistory = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProvidingGroupProductApplicationCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_product_application_comment_id: z.coerce.number(),
@@ -2720,7 +2720,7 @@ export const zServiceProvidingGroupProductSuspensionCommentHistory = z.object({
   created_by: z.coerce.number().readonly(),
   created_at: z.iso.datetime({ offset: true }).readonly(),
   visibility: zServiceProvidingGroupProductSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   recorded_at: z.iso.datetime({ offset: true }).readonly(),
   recorded_by: z.coerce.number().readonly(),
   service_providing_group_product_suspension_comment_id: z.coerce.number(),
@@ -2806,7 +2806,7 @@ export const zControllableUnitSuspensionWritable = z.object({
 export const zControllableUnitSuspensionCommentWritable = z.object({
   controllable_unit_suspension_id: z.coerce.number(),
   visibility: zControllableUnitSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   controllable_unit_suspension: zControllableUnitSuspensionWritable.nullish(),
 });
 
@@ -2935,7 +2935,7 @@ export const zServiceProvidingGroupGridPrequalificationCommentWritable =
   z.object({
     service_providing_group_grid_prequalification_id: z.coerce.number(),
     visibility: zServiceProvidingGroupGridPrequalificationCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_providing_group_grid_prequalification:
       zServiceProvidingGroupGridPrequalificationWritable.nullish(),
   });
@@ -2962,7 +2962,7 @@ export const zServiceProvidingGroupGridSuspensionWritable = z.object({
 export const zServiceProvidingGroupGridSuspensionCommentWritable = z.object({
   service_providing_group_grid_suspension_id: z.coerce.number(),
   visibility: zServiceProvidingGroupGridSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   service_providing_group_grid_suspension:
     zServiceProvidingGroupGridSuspensionWritable.nullish(),
 });
@@ -3230,7 +3230,7 @@ export const zServiceProviderProductApplicationWritable = z.object({
 export const zServiceProviderProductApplicationCommentWritable = z.object({
   service_provider_product_application_id: z.coerce.number(),
   visibility: zServiceProviderProductApplicationCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   service_provider_product_application:
     zServiceProviderProductApplicationWritable.nullish(),
 });
@@ -3256,7 +3256,7 @@ export const zServiceProviderProductSuspensionWritable = z.object({
 export const zServiceProviderProductSuspensionCommentWritable = z.object({
   service_provider_product_suspension_id: z.coerce.number(),
   visibility: zServiceProviderProductSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   service_provider_product_suspension:
     zServiceProviderProductSuspensionWritable.nullish(),
 });
@@ -3320,7 +3320,7 @@ export const zServiceProvidingGroupProductApplicationCommentWritable = z.object(
   {
     service_providing_group_product_application_id: z.coerce.number(),
     visibility: zServiceProvidingGroupProductApplicationCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_providing_group_product_application:
       zServiceProvidingGroupProductApplicationWritable.nullish(),
   },
@@ -3349,7 +3349,7 @@ export const zServiceProvidingGroupProductSuspensionWritable = z.object({
 export const zServiceProvidingGroupProductSuspensionCommentWritable = z.object({
   service_providing_group_product_suspension_id: z.coerce.number(),
   visibility: zServiceProvidingGroupProductSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   service_providing_group_product_suspension:
     zServiceProvidingGroupProductSuspensionWritable.nullish(),
 });
@@ -3415,7 +3415,7 @@ export const zControllableUnitSuspensionHistoryWritable = z.object({
 export const zControllableUnitSuspensionCommentHistoryWritable = z.object({
   controllable_unit_suspension_id: z.coerce.number(),
   visibility: zControllableUnitSuspensionCommentVisibility,
-  content: z.string().max(2048),
+  content: z.string().max(10000),
   controllable_unit_suspension_comment_id: z.coerce.number(),
   replaced_by: z.coerce.number().optional(),
   replaced_at: z.iso.datetime({ offset: true }).optional(),
@@ -3540,7 +3540,7 @@ export const zServiceProvidingGroupGridPrequalificationCommentHistoryWritable =
   z.object({
     service_providing_group_grid_prequalification_id: z.coerce.number(),
     visibility: zServiceProvidingGroupGridPrequalificationCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_providing_group_grid_prequalification_comment_id: z.coerce.number(),
     replaced_by: z.coerce.number().optional(),
     replaced_at: z.iso.datetime({ offset: true }).optional(),
@@ -3579,7 +3579,7 @@ export const zServiceProvidingGroupGridSuspensionCommentHistoryWritable =
   z.object({
     service_providing_group_grid_suspension_id: z.coerce.number(),
     visibility: zServiceProvidingGroupGridSuspensionCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_providing_group_grid_suspension_comment_id: z.coerce.number(),
     replaced_by: z.coerce.number().optional(),
     replaced_at: z.iso.datetime({ offset: true }).optional(),
@@ -3640,7 +3640,7 @@ export const zServiceProviderProductApplicationCommentHistoryWritable =
   z.object({
     service_provider_product_application_id: z.coerce.number(),
     visibility: zServiceProviderProductApplicationCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_provider_product_application_comment_id: z.coerce.number(),
     replaced_by: z.coerce.number().optional(),
     replaced_at: z.iso.datetime({ offset: true }).optional(),
@@ -3678,7 +3678,7 @@ export const zServiceProviderProductSuspensionCommentHistoryWritable = z.object(
   {
     service_provider_product_suspension_id: z.coerce.number(),
     visibility: zServiceProviderProductSuspensionCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_provider_product_suspension_comment_id: z.coerce.number(),
     replaced_by: z.coerce.number().optional(),
     replaced_at: z.iso.datetime({ offset: true }).optional(),
@@ -3761,7 +3761,7 @@ export const zServiceProvidingGroupProductApplicationCommentHistoryWritable =
   z.object({
     service_providing_group_product_application_id: z.coerce.number(),
     visibility: zServiceProvidingGroupProductApplicationCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_providing_group_product_application_comment_id: z.coerce.number(),
     replaced_by: z.coerce.number().optional(),
     replaced_at: z.iso.datetime({ offset: true }).optional(),
@@ -3802,7 +3802,7 @@ export const zServiceProvidingGroupProductSuspensionCommentHistoryWritable =
   z.object({
     service_providing_group_product_suspension_id: z.coerce.number(),
     visibility: zServiceProvidingGroupProductSuspensionCommentVisibility,
-    content: z.string().max(2048),
+    content: z.string().max(10000),
     service_providing_group_product_suspension_comment_id: z.coerce.number(),
     replaced_by: z.coerce.number().optional(),
     replaced_at: z.iso.datetime({ offset: true }).optional(),
