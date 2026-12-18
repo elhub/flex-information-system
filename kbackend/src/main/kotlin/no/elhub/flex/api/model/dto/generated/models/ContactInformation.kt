@@ -7,7 +7,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Contact details of a person. At least one of the fields must be given.
+ * Contact details of a person.
  */
 @Serializable
 public data class ContactInformation(
