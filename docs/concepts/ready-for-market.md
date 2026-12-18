@@ -12,50 +12,74 @@ status of the resources in the FIS.
 
 Many resources in the register have a status and an associated timestamp. For
 example a
-[service providing group grid prequalification](../resources/service_providing_group_grid_prequalification.md)
+[service providing group product application](../resources/service_providing_group_product_application.md)
 has the fields `status` and `prequalified_at`.
 
 A status field represents the current stage of the approval processes of
 resources. This means different things for different resources, and includes:
 
 * approval
-* validation
 * qualification
 * prequalification
 * verification
 
-A status has a finite set of possible values such as `pending`, `in_progress`
-and `qualified`.
+A status has a finite set of possible values such as `requested`, `prequalification`
+and `prequalified`.
 
-The timestamp indicates when the CU or SPG was last
-approved. This timestamp should be used to determine whether a CU or SPG is
+The timestamp indicates when the SPG was last
+approved. This timestamp should be used to determine whether an SPG is
 considered approved, as the status itself may change for various reasons.
 
-If the approval of a CU or SPG is withdrawn, the SO must update the status
+If the approval of an SPG is withdrawn, the SO must update the status
 accordingly and remove the timestamp.
 
-### Examples
+Timestamps provide additional information about when specific events occurred.
+They serve different purposes and can be divided into three categories: **process
+timestamps**, **approval timestamps**, and **expiration timestamps**.
 
-When SPG product application is initiated for the first time, SO will update
-status to in_progress. As the SPG has not previously been prequalified or
-verified, the timestamp field remains empty.
+### Process timestamp
 
-| Status      | Prequalified / verified timestamp | Ready for market? |
-|-------------|-----------------------------------|-------------------|
-| in_progress |                                   | No                |
+Process timestamps indicate when SPG reaches a specific
+stage in the process.
 
-If there are changes to an SPG which require a new approval process, status
-will be updated to in_progress.
+* **requested_at**: Indicates when an SPG product application was requested. The
+  timestamp is updated if changes to the application require a new application.
+* **complete_at**: Indicates when an SPG product application was marked as
+  complete. 
 
-| Status      | Prequalified / verified timestamp | Ready for market? |
-|-------------|-----------------------------------|-------------------|
-| in_progress | 01.01.2025 10:00                  | Yes               |
+These timestamps are used to track the progress of an application.
 
-If approval is withdrawn, SO updates status and removes the timestamp.
+Process timestamps do not indicate wether an SPG is approved or ready for
+market. 
 
-| Status   | Prequalified / verified timestamp | Ready for market? |
-|----------|-----------------------------------|-------------------|
-| rejected |                                   | No                |
+### Approval timestamp
+
+Approval timestamps indicate when an SPG was last successfully approved,
+qualified, prequalified, or verified.
+
+Examples include prequalified_at, and verified_at.
+
+The approval timestamp should be used to determine whether an SPG product
+application has been approved, as the status itself may change for various
+reasons.
+
+For example, if changes to an SPG require a new prequalification process, the
+status may change to prequalification, while the previous prequalified_at timestamp
+remains. If the approval of an SPG product application is withdrawn, the SO must
+update the status accordingly and remove the relevant approval timestamp.
+
+
+### Expiration timestamp
+
+Expiration timestamps indicate when an existing prequalification expires.
+
+* **prequalification_expires_at**: Indicates when the prequalification expires.
+
+An existing prequalified_at timestamp does not necessarily mean that the
+prequalification is still valid. If the prequalification has expired, the SPG
+product application is considered **not ready for market**, even if a
+prequalified_at timestamp is present.
+
 
 ### Suspension
 
@@ -121,6 +145,4 @@ ready, then we can check that _at least one_ CU is ready.
 | # | Process/check                       | Description                          | Result                                                                         |
 |---|-------------------------------------|--------------------------------------|--------------------------------------------------------------------------------|
 | 1 | CU status                           | Check CU status                      | If CU is deactivated, then not ready for market                                |
-| 2 | CU grid validation status           | Check CU grid validation status      | If CU grid validation status is `validation_failed`, then not ready for market |
-| 3 | CU grid validation status timestamp | Check if validated timestamp present | If timestamp is missing, then not ready for market                             |
-| 4 | CU suspension                       | Check if CU is suspended             | If suspended, then not ready for market                                        |
+| 2 | CU suspension                       | Check if CU is suspended             | If suspended, then not ready for market                                        |
