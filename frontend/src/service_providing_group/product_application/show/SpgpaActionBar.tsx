@@ -234,11 +234,6 @@ const AssessmentInputs = ({
           <Heading level={5} size="small">
             {translate(`text.spgpa_details.section.${FCR_NORMAL}`)}
           </Heading>
-          <BodyText size="small">
-            {translate(
-              "text.spgpa_details.maximum_active_power_up_and_down_description",
-            )}
-          </BodyText>
           <div className={grid}>
             {header}
             <PowerRow
@@ -256,16 +251,15 @@ const AssessmentInputs = ({
           <Heading level={5} size="small">
             {translate(`text.spgpa_details.section.${FCR_DISTURBANCE}`)}
           </Heading>
-          <BodyText size="small">
-            {translate("text.spgpa_details.zero_if_not_offered")}
-          </BodyText>
           <div className={grid}>
             {header}
             {(["up", "down"] as const).map((direction) => (
               <PowerRow
                 key={direction}
                 id={`spgpa-assessment-disturbance-${direction}`}
-                label={translate(`text.spgpa_assessment_${direction}`)}
+                label={translate(
+                  `field.service_providing_group_product_application.maximum_active_power_${direction}`,
+                )}
                 applied={applied.disturbance?.[direction] ?? ""}
                 value={draft.disturbance![direction]}
                 onChange={(value) =>

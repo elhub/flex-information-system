@@ -244,8 +244,6 @@ export type TextKey =
   | "spgpa_assessment_applied_for"
   | "spgpa_assessment_approved"
   | "spgpa_assessment_changed"
-  | "spgpa_assessment_up"
-  | "spgpa_assessment_down"
   | "spg_product_application_empty"
   | "spg_activate_group_notice"
   | "spg_activate_group_title"
@@ -792,8 +790,6 @@ export const text: Record<string, Record<TextKey, string>> = {
     spgpa_assessment_applied_for: "Applied for",
     spgpa_assessment_approved: "Approved",
     spgpa_assessment_changed: "Changed",
-    spgpa_assessment_up: "Up",
-    spgpa_assessment_down: "Down",
     spg_product_application_empty: "No product applications",
     spg_activate_group_notice:
       "Activating the service providing group will allow it to be used in a product application",
@@ -1408,8 +1404,6 @@ export const text: Record<string, Record<TextKey, string>> = {
     spgpa_assessment_applied_for: "Søkt",
     spgpa_assessment_approved: "Godkjent",
     spgpa_assessment_changed: "Endret",
-    spgpa_assessment_up: "Opp",
-    spgpa_assessment_down: "Ned",
     spg_product_application_empty: "Ingen produktprekvalifiseringer",
     spg_activate_group_notice:
       "Ved å aktivere gruppen vil den være mulig å bruke i en produktprekvalifisering",
