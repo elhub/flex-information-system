@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   zContactEmail,
-  zContactPhoneNumber,
   zServiceProvidingGroupProductApplicationCreateRequest,
   zSpgpaApplicationDetails,
   zSpgpaApplicationDetailsFcr,
@@ -40,12 +39,7 @@ const serviceProviderContact = z
     orEmpty,
     z.object({
       name: z.preprocess(emptyToUndefined, contactName.optional()),
-      organization: z.preprocess(emptyToUndefined, contactName.optional()),
       email: z.preprocess(emptyToUndefined, zContactEmail.optional()),
-      phone_number: z.preprocess(
-        emptyToUndefined,
-        zContactPhoneNumber.optional(),
-      ),
     }),
   )
   .transform((contact) =>
@@ -56,14 +50,10 @@ const technicalContact = z.preprocess(
   orEmpty,
   z.object({
     name: z.preprocess(trimmed, z.string().min(1, "Required").max(256)),
-    organization: z.preprocess(trimmed, z.string().min(1, "Required").max(256)),
+    organisation: z.preprocess(trimmed, z.string().min(1, "Required").max(256)),
     email: z.preprocess(
       trimmed,
       z.string().min(1, "Required").pipe(zContactEmail),
-    ),
-    phone_number: z.preprocess(
-      trimmed,
-      z.string().min(1, "Required").pipe(zContactPhoneNumber),
     ),
   }),
 );

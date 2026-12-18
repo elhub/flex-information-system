@@ -6,6 +6,7 @@ import {
 import type {
   ContactInformation,
   SpgpaApplicationDetails,
+  TechnicalContactInformation,
 } from "../../../generated-client";
 import { useTranslateEnum } from "../../../intl/intl";
 import { IDENTITY, KILO, Scale } from "../../../utils/scales";
@@ -23,9 +24,15 @@ const multiline = (value: string) => (
   <span className="whitespace-pre-wrap">{value}</span>
 );
 
-const contactDetails = (contact: ContactInformation) =>
+const contactDetails = (
+  contact: ContactInformation | TechnicalContactInformation,
+) =>
   multiline(
-    [contact.name, contact.organization, contact.email, contact.phone_number]
+    [
+      contact.name,
+      "organisation" in contact ? contact.organisation : undefined,
+      contact.email,
+    ]
       .filter(Boolean)
       .join("\n"),
   );
