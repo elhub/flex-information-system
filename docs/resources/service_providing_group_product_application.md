@@ -44,52 +44,27 @@ The details that depend on the product types are stored in two objects, keyed by
 product group (see [Product Type](./product_type.md)) and then by product type
 `business_id`:
 
-* `application_details`: what the service provider applies for. It also has the
-  `additional_information` of the application at the top level.
+* `application_details`: what the service provider applies for, and the
+  `additional_information` of the application.
 * `assessment_details`: the response of the procuring system operator. It can be
   updated at any time by the procuring system operator and the FISO.
 
-A group is present in an object if, and only if, at least one of its product
-types is applied for, and a product type section is present if, and only if, its
-product type is applied for. A details object is replaced as a whole when it is
-updated. The `maximum_active_power_up` and `maximum_active_power_down` of a
-section are both required, with `0` for a direction that is not offered. They
-must be equal for FCR-N.
+A group or product type is present in an object if, and only if, a product type
+that has it is applied for. An object is replaced as a whole when it is updated.
+The structure is described in the [API documentation](../api/v1/index.html).
 
-| Product type                                  | Group                             | Application details                                                                                                                                                                 | Assessment details                                    |
-|-----------------------------------------------|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
-| `automatic_frequency_containment_normal`      | `automatic_frequency_containment` | Group: `service_provider_contact_information` (optional), `technical_contact_information`, `limited_energy_reservoir`, `variable_production_consumption`, `planned_prequalification_test_date` | `maximum_active_power_up` and `_down`, which are equal |
-| `automatic_frequency_containment_disturbance` | `automatic_frequency_containment` | Section: `maximum_active_power_up` and `maximum_active_power_down`                                                                                                                  | `maximum_active_power_up` and `_down`                 |
-| `manual_frequency_restoration`                | `manual_frequency_restoration`    | Section: `maximum_active_power_up`, `maximum_active_power_down`, `ramping_capability` and `ramping_description`                                                                     | None                                                  |
+| Product type                                  | Application details                                                                                              | Assessment details                    |
+|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------|---------------------------------------|
+| `automatic_frequency_containment_normal`      | Maximum active power up and down (equal), and the fields shared by the FCR product types                         | Maximum active power up and down      |
+| `automatic_frequency_containment_disturbance` | Maximum active power up and down                                                                                 | Maximum active power up and down      |
+| `manual_frequency_restoration`                | Maximum active power up and down, ramping capability and ramping description                                     | None                                  |
 
-The group fields are shared by the product types of the group, and are given
-once.
-
-The `service_provider_contact_information` and `technical_contact_information`
-of the group are objects with the fields `name`, `organization`, `email` and
-`phone_number`. The service provider contact is optional, but if it is given it
-has at least one of the fields. The technical contact is required and has all of
-the fields. The `email` has the format
-`<text>@<text>.<text>` without spaces. The `phone_number` has no spaces, and is
-either a Norwegian number, with or without `+47`, or a number with `+` and the
-country code. Applications for other product types have no details.
+The fields shared by the FCR product types are given once, and are the contact
+information, `limited_energy_reservoir`, `variable_production_consumption` and
+`planned_prequalification_test_date`. Applications for other product types have
+no details.
 
 Only a single product type, or FCR-N together with FCR-D, can be applied for.
-Which product types can be combined can be extended without changing the
-structure of the details.
-
-!!! note "Deprecated fields"
-
-    The fields `maximum_active_power_up`, `maximum_active_power_down`,
-    `additional_information`, `ramping_capability` and `ramping_description` are
-    deprecated, and are replaced by `application_details`. For an application
-    with Manual Frequency Restoration as only product type, a client can still
-    send them instead of `application_details`: they are then stored as before,
-    and `application_details` is filled in from them. An application sent with
-    `application_details` has these fields empty, and a request cannot use both.
-    They cannot be used for FCR. The rules SPGPA-VAL007 and SPGPA-VAL008 only
-    apply to applications without `application_details`, and will be removed
-    with the fields.
 
 ## Relevant links
 
