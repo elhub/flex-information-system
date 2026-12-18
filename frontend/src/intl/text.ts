@@ -295,7 +295,6 @@ export type TextKey =
   | "spgpa_details.contact.organization"
   | "spgpa_details.contact.email"
   | "spgpa_details.contact.phone_number"
-  | "spgpa_details.contact_required"
   | "spgpa_details.limited_energy_reservoir"
   | "spgpa_details.limited_energy_reservoir_tooltip"
   | "spgpa_details.variable_production_consumption"
@@ -899,8 +898,6 @@ export const text: Record<string, Record<TextKey, string>> = {
     "spgpa_details.contact.organization": "Organisation",
     "spgpa_details.contact.email": "Email",
     "spgpa_details.contact.phone_number": "Phone number",
-    "spgpa_details.contact_required":
-      "At least one of the contact details is required.",
     "spgpa_details.limited_energy_reservoir": "Limited energy reservoir (LER)",
     "spgpa_details.limited_energy_reservoir_tooltip":
       "Units that cannot sustain continuous activation of the applied maximum capacity for 2 hours.",
@@ -1507,8 +1504,6 @@ export const text: Record<string, Record<TextKey, string>> = {
     "spgpa_details.contact.organization": "Organisasjon",
     "spgpa_details.contact.email": "E-post",
     "spgpa_details.contact.phone_number": "Telefonnummer",
-    "spgpa_details.contact_required":
-      "Minst én av kontaktopplysningene må fylles ut.",
     "spgpa_details.limited_energy_reservoir": "Begrenset energireservoar (LER)",
     "spgpa_details.limited_energy_reservoir_tooltip":
       "Enheter som ikke klarer 2 timer kontinuerlig aktivering av omsøkt maks kapasitet.",

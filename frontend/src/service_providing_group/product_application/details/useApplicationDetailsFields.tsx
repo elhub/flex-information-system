@@ -60,10 +60,14 @@ export const useApplicationDetailsFields = (
   const fcr = details[FCR_GROUP];
   if (fcr) {
     fields.push(
-      {
-        label: text("service_provider_contact_information"),
-        value: contactDetails(fcr.service_provider_contact_information),
-      },
+      ...(fcr.service_provider_contact_information
+        ? [
+            {
+              label: text("service_provider_contact_information"),
+              value: contactDetails(fcr.service_provider_contact_information),
+            },
+          ]
+        : []),
       {
         label: text("technical_contact_information"),
         value: contactDetails(fcr.technical_contact_information),

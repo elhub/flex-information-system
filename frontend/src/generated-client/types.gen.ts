@@ -551,7 +551,7 @@ export type TechnicalContactInformation = {
  * Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.
  */
 export type SpgpaApplicationDetailsFcr = {
-  service_provider_contact_information: ContactInformation;
+  service_provider_contact_information?: ContactInformation;
   technical_contact_information: TechnicalContactInformation;
   limited_energy_reservoir: boolean;
   variable_production_consumption: boolean;

@@ -369,7 +369,7 @@ export const zTechnicalContactInformation = z.object({
  * Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.
  */
 export const zSpgpaApplicationDetailsFcr = z.object({
-  service_provider_contact_information: zContactInformation,
+  service_provider_contact_information: zContactInformation.optional(),
   technical_contact_information: zTechnicalContactInformation,
   limited_energy_reservoir: z.boolean(),
   variable_production_consumption: z.boolean(),

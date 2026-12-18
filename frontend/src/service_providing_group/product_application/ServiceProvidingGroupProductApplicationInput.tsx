@@ -96,7 +96,6 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
           combinationNotAllowed: translate(
             "text.spgpa_details.combination_not_allowed",
           ),
-          contactRequired: translate("text.spgpa_details.contact_required"),
         }),
         transform: spgpaFormTransform(productTypes),
       }),
