@@ -20,7 +20,11 @@ export const SpgpaPrintSummary = ({
   productTypeNames,
 }: Props) => {
   const translateEnum = useTranslateEnum();
-  const detailsFields = useApplicationDetailsFields(spgpa.application_details);
+  const detailsFields = useApplicationDetailsFields(
+    spgpa.application_details,
+    undefined,
+    "small",
+  );
   // applications without details only have the deprecated fields
   const hasDetails = !!spgpa.application_details;
 
