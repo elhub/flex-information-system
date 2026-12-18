@@ -127,5 +127,12 @@ export const useSpgpaShowSummary = ({
       labelKey: "service_providing_group_product_application.complete_at",
       value: toDateTimeString(spgpa.complete_at),
     },
+    {
+      tooltip: true,
+      shouldShow: !!spgpa.prequalification_expires_at,
+      labelKey:
+        "service_providing_group_product_application.prequalification_expires_at",
+      value: toDateTimeString(spgpa.prequalification_expires_at),
+    },
   ];
 };

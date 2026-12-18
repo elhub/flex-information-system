@@ -454,6 +454,7 @@ export type FieldLabel =
   | "service_providing_group_product_application.id"
   | "service_providing_group_product_application.maximum_active_power_down"
   | "service_providing_group_product_application.maximum_active_power_up"
+  | "service_providing_group_product_application.prequalification_expires_at"
   | "service_providing_group_product_application.prequalified_at"
   | "service_providing_group_product_application.procuring_system_operator_id"
   | "service_providing_group_product_application.product_type_ids"
@@ -490,6 +491,7 @@ export type FieldLabel =
   | "service_providing_group_product_application_history.id"
   | "service_providing_group_product_application_history.maximum_active_power_down"
   | "service_providing_group_product_application_history.maximum_active_power_up"
+  | "service_providing_group_product_application_history.prequalification_expires_at"
   | "service_providing_group_product_application_history.prequalified_at"
   | "service_providing_group_product_application_history.procuring_system_operator_id"
   | "service_providing_group_product_application_history.product_type_ids"
@@ -1275,6 +1277,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_product_application.created_at": "Created at",
     "service_providing_group_product_application.complete_at": "Complete at",
     "service_providing_group_product_application.requested_at": "Requested at",
+    "service_providing_group_product_application.prequalification_expires_at":
+      "Prequalification expires at",
     "service_providing_group_product_application.recorded_at": "Recorded at",
     "service_providing_group_product_application.recorded_by": "Recorded by",
     "service_providing_group_product_application_history.id": "ID",
@@ -1305,6 +1309,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Complete at",
     "service_providing_group_product_application_history.requested_at":
       "Requested at",
+    "service_providing_group_product_application_history.prequalification_expires_at":
+      "Prequalification expires at",
     "service_providing_group_product_application_history.recorded_at":
       "Recorded at",
     "service_providing_group_product_application_history.recorded_by":
@@ -2080,6 +2086,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_product_application.complete_at": "Fullført",
     "service_providing_group_product_application.requested_at":
       "Tidspunkt for forespørsel",
+    "service_providing_group_product_application.prequalification_expires_at":
+      "Prekvalifikasjonen utløper",
     "service_providing_group_product_application.recorded_at": "Registrert",
     "service_providing_group_product_application.recorded_by": "Registrert av",
     "service_providing_group_product_application_history.id": "ID",
@@ -2110,6 +2118,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Fullført",
     "service_providing_group_product_application_history.requested_at":
       "Tidspunkt for forespørsel",
+    "service_providing_group_product_application_history.prequalification_expires_at":
+      "Prekvalifikasjonen utløper",
     "service_providing_group_product_application_history.recorded_at":
       "Registrert",
     "service_providing_group_product_application_history.recorded_by":
@@ -2884,6 +2894,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "service_providing_group_product_application.complete_at": "Fullført",
     "service_providing_group_product_application.requested_at":
       "Tidpunkt for forespørsel",
+    "service_providing_group_product_application.prequalification_expires_at":
+      "Prekvalifikasjonen utløper",
     "service_providing_group_product_application.recorded_at": "Registrert",
     "service_providing_group_product_application.recorded_by": "Registrert av",
     "service_providing_group_product_application_history.id": "ID",
@@ -2914,6 +2926,8 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
       "Fullført",
     "service_providing_group_product_application_history.requested_at":
       "Tidpunkt for forespørsel",
+    "service_providing_group_product_application_history.prequalification_expires_at":
+      "Prekvalifikasjonen utløper",
     "service_providing_group_product_application_history.recorded_at":
       "Registrert",
     "service_providing_group_product_application_history.recorded_by":

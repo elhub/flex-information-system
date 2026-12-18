@@ -3150,6 +3150,10 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
    * When the product application was put to requested.
    */
   requested_at?: string | null;
+  /**
+   * When the prequalification expires.
+   */
+  prequalification_expires_at?: string | null;
 };
 
 /**
@@ -3202,6 +3206,10 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
    * When the product application was put to requested.
    */
   requested_at?: string | null;
+  /**
+   * When the prequalification expires.
+   */
+  prequalification_expires_at?: string | null;
 };
 
 /**
@@ -3262,6 +3270,10 @@ export type ServiceProvidingGroupProductApplication = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * When the prequalification expires.
+   */
+  prequalification_expires_at?: string;
   /**
    * When the resource was recorded (created or updated) in the system.
    */
@@ -4694,6 +4706,10 @@ export type ServiceProvidingGroupProductApplicationHistory = {
    */
   requested_at?: string;
   /**
+   * When the prequalification expires.
+   */
+  prequalification_expires_at?: string;
+  /**
    * When the resource was recorded (created or updated) in the system.
    */
   readonly recorded_at: string;
@@ -5965,6 +5981,10 @@ export type ServiceProvidingGroupProductApplicationWritable = {
    */
   requested_at?: string;
   /**
+   * When the prequalification expires.
+   */
+  prequalification_expires_at?: string;
+  /**
    * Embedded service_providing_group
    */
   service_providing_group?: ServiceProvidingGroupWritable | null;
@@ -6920,6 +6940,10 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
    * When the product application was put to requested.
    */
   requested_at?: string;
+  /**
+   * When the prequalification expires.
+   */
+  prequalification_expires_at?: string;
   /**
    * Reference to the resource that was updated.
    */

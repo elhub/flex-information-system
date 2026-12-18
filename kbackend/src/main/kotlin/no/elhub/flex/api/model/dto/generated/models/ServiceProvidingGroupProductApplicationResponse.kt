@@ -96,6 +96,11 @@ public data class ServiceProvidingGroupProductApplicationResponse(
   @SerialName("requested_at")
   public val requestedAt: Instant? = null,
   /**
+   * When the prequalification expires.
+   */
+  @SerialName("prequalification_expires_at")
+  public val prequalificationExpiresAt: Instant? = null,
+  /**
    * When the resource was recorded (created or updated) in the system.
    */
   @SerialName("recorded_at")
