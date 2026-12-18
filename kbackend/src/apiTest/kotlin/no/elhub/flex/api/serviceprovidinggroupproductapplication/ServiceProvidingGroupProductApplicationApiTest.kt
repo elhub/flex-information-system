@@ -3,7 +3,9 @@ package no.elhub.flex.api.serviceprovidinggroupproductapplication
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.ktor.http.HttpStatusCode
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -414,7 +416,6 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     seed(Triggers.OFF) { insertServiceProvidingGroupProductApplication(group, so, listOf(a)) }
 
                     api.post(PATH, sp.token(), createRequest(group, so, listOf(a))).status shouldBe HttpStatusCode.BadRequest
-                    api.post(PATH, sp.token(), createRequest(group, so, listOf(a, b))).status shouldBe HttpStatusCode.BadRequest
                     api.post(PATH, sp.token(), createRequest(group, so, listOf(b))).status shouldBe HttpStatusCode.Created
                 }
 
@@ -438,17 +439,34 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     api.post(PATH, sp.token(), createRequest(otherGroup, so, listOf(a))).status shouldBe HttpStatusCode.Created
                 }
 
-                test("cannot change another application to include A, but can add another product type or keep its own") {
+                test("cannot change another application to include A, but can keep its own") {
                     val sp = seed { insertActor(TestPartyRole.SP) }
                     val so = seed { insertParty(TestPartyRole.SO) }
                     val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
-                    val (a, b, c) = seed(Triggers.OFF) { List(3) { insertProductType().also { type -> insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, type) } } }
+                    // FCR-N and FCR-D are the only product types that can be combined
+                    val (a, b) = seed(Triggers.OFF) {
+                        listOf("automatic_frequency_containment_normal", "automatic_frequency_containment_disturbance").map {
+                            insertProductType(businessId = it, productGroup = "automatic_frequency_containment")
+                                .also { type -> insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, type) }
+                        }
+                    }
                     val applicationForA = seed(Triggers.OFF) { insertServiceProvidingGroupProductApplication(group, so, listOf(a)) }
                     val applicationForB = seed(Triggers.OFF) { insertServiceProvidingGroupProductApplication(group, so, listOf(b)) }
+                    val bothTypes = productTypes(a, b).plus(
+                        "application_details" to Json.parseToJsonElement(
+                            """{"automatic_frequency_containment": {
+                                "service_provider_contact_information": {"name": "Kari", "email": "kari@example.org"},
+                                "technical_contact_information": {"name": "Ola", "organization": "Example AS", "email": "ola@example.org", "phone_number": "+4798765432"},
+                                "limited_energy_reservoir": false, "variable_production_consumption": true,
+                                "planned_prequalification_test_date": "2026-12-01",
+                                "automatic_frequency_containment_normal": {"maximum_active_power_up": 1, "maximum_active_power_down": 1},
+                                "automatic_frequency_containment_disturbance": {"maximum_active_power_up": 1, "maximum_active_power_down": 0}}}""",
+                        ),
+                    )
 
-                    api.patch("$PATH/$applicationForB", sp.token(), productTypes(a, b))
+                    api.patch("$PATH/$applicationForB", sp.token(), JsonObject(bothTypes))
                         .status shouldBe HttpStatusCode.BadRequest
-                    api.patch("$PATH/$applicationForB", sp.token(), productTypes(b, c))
+                    api.patch("$PATH/$applicationForB", sp.token(), productTypes(b))
                         .status shouldBe HttpStatusCode.OK
                     api.patch("$PATH/$applicationForA", sp.token(), productTypes(a))
                         .status shouldBe HttpStatusCode.OK

@@ -128,7 +128,7 @@ PYEOF
 		--api-file "$tmp_rel" \
 		--serialization-library 'kotlinx_serialization' \
 		--instant-library 'kotlin_time_instant' \
-		--validation-library 'no_validation' \
+		--validation-library 'jakarta_validation' \
 		--targets 'http_models'
 
 	rm -f "$tmp_spec"

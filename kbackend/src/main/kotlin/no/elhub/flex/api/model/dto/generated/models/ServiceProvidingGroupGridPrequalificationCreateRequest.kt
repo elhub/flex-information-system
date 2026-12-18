@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.time.Instant
 import kotlinx.serialization.SerialName
@@ -15,16 +16,19 @@ public data class ServiceProvidingGroupGridPrequalificationCreateRequest(
    * resource.
    */
   @SerialName("service_providing_group_id")
+  @get:NotNull
   public val serviceProvidingGroupId: Long,
   /**
    * Reference to the `party` that is the impacted system operator.
    */
   @SerialName("impacted_system_operator_id")
+  @get:NotNull
   public val impactedSystemOperatorId: Long,
   /**
    * The status of the grid prequalification for this service providing group.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: ServiceProvidingGroupGridPrequalificationStatus =
       ServiceProvidingGroupGridPrequalificationStatus.REQUESTED,
   /**

@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.Size
 import kotlin.String
 import kotlin.time.Instant
 import kotlinx.serialization.SerialName
@@ -15,6 +16,7 @@ public data class ControllableUnitServiceProviderUpdateRequest(
    * internal identifier to a stored document or consent record.
    */
   @SerialName("contract_reference")
+  @get:Size(max = 128)
   public val contractReference: String? = null,
   /**
    * The date from which the relation between the controllable unit and the service provider is

@@ -1,5 +1,9 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import kotlin.String
 import kotlinx.datetime.LocalDate
@@ -16,6 +20,7 @@ public data class ControllableUnitUpdateRequest(
    * Free text name of the controllable unit.
    */
   @SerialName("name")
+  @get:Size(max = 512)
   public val name: String? = null,
   /**
    * The usage date when the controllable unit is first active.
@@ -26,6 +31,7 @@ public data class ControllableUnitUpdateRequest(
    * The status of the controllable unit.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: ControllableUnitStatus = ControllableUnitStatus.NEW,
   /**
    * The regulation direction of the controllable unit. `up` means it can be used to increase
@@ -40,6 +46,14 @@ public data class ControllableUnitUpdateRequest(
    */
   @Contextual
   @SerialName("maximum_active_power")
+  @get:DecimalMin(
+    value = "0",
+    inclusive = true,
+  )
+  @get:DecimalMax(
+    value = "999999.999",
+    inclusive = true,
+  )
   public val maximumActivePower: BigDecimal? = null,
   /**
    * Free text field for extra information about the controllable unit if needed.

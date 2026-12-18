@@ -1,5 +1,10 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import kotlin.Long
 import kotlin.String
@@ -24,6 +29,7 @@ public data class ServiceProvidingGroupProductApplicationUpdateRequest(
    * The status of the application.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: ServiceProvidingGroupProductApplicationStatus =
       ServiceProvidingGroupProductApplicationStatus.REQUESTED,
   /**
@@ -31,18 +37,35 @@ public data class ServiceProvidingGroupProductApplicationUpdateRequest(
    */
   @Contextual
   @SerialName("maximum_active_power_up")
+  @get:DecimalMin(
+    value = "0",
+    inclusive = true,
+  )
+  @get:DecimalMax(
+    value = "999999.999",
+    inclusive = true,
+  )
   public val maximumActivePowerUp: BigDecimal? = null,
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
    */
   @Contextual
   @SerialName("maximum_active_power_down")
+  @get:DecimalMin(
+    value = "0",
+    inclusive = true,
+  )
+  @get:DecimalMax(
+    value = "999999.999",
+    inclusive = true,
+  )
   public val maximumActivePowerDown: BigDecimal? = null,
   /**
    * Free text field for extra information about the application if needed (bidding periods,
    * unavailabilities, etc).
    */
   @SerialName("additional_information")
+  @get:Size(max = 512)
   public val additionalInformation: String? = null,
   /**
    * When the product application was last prequalified.
@@ -76,4 +99,17 @@ public data class ServiceProvidingGroupProductApplicationUpdateRequest(
    */
   @SerialName("requested_at")
   public val requestedAt: Instant? = null,
+  /**
+   * What the service provider applies for, keyed by product group and then by product type. A group
+   * is present if and only if one of its product types is applied for.
+   */
+  @SerialName("application_details")
+  @get:Valid
+  public val applicationDetails: SpgpaApplicationDetails? = null,
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  @SerialName("assessment_details")
+  @get:Valid
+  public val assessmentDetails: SpgpaAssessmentDetails? = null,
 )

@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
 import kotlin.Boolean
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,5 +16,6 @@ public data class PartyMembershipSettingUpdateRequest(
    * Whether the entity wants to receive email notifications on behalf of the party.
    */
   @SerialName("email_notifications_enabled")
+  @get:NotNull
   public val emailNotificationsEnabled: Boolean = true,
 )

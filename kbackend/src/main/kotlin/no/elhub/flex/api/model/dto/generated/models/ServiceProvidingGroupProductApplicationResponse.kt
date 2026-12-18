@@ -1,5 +1,10 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import kotlin.Long
 import kotlin.String
@@ -24,39 +29,60 @@ public data class ServiceProvidingGroupProductApplicationResponse(
    * Reference to the service providing group.
    */
   @SerialName("service_providing_group_id")
+  @get:NotNull
   public val serviceProvidingGroupId: Long,
   /**
    * Reference to the procuring system operator.
    */
   @SerialName("procuring_system_operator_id")
+  @get:NotNull
   public val procuringSystemOperatorId: Long,
   /**
    * References to the product types.
    */
   @SerialName("product_type_ids")
+  @get:NotNull
   public val productTypeIds: List<Long>,
   /**
    * The status of the application.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: ServiceProvidingGroupProductApplicationStatus,
   /**
    * The maximum active power applied for in regulation direction up. Stored in kilowatts.
    */
   @Contextual
   @SerialName("maximum_active_power_up")
-  public val maximumActivePowerUp: BigDecimal,
+  @get:DecimalMin(
+    value = "0",
+    inclusive = true,
+  )
+  @get:DecimalMax(
+    value = "999999.999",
+    inclusive = true,
+  )
+  public val maximumActivePowerUp: BigDecimal? = null,
   /**
    * The maximum active power applied for in regulation direction down. Stored in kilowatts.
    */
   @Contextual
   @SerialName("maximum_active_power_down")
-  public val maximumActivePowerDown: BigDecimal,
+  @get:DecimalMin(
+    value = "0",
+    inclusive = true,
+  )
+  @get:DecimalMax(
+    value = "999999.999",
+    inclusive = true,
+  )
+  public val maximumActivePowerDown: BigDecimal? = null,
   /**
    * Free text field for extra information about the application if needed (bidding periods,
    * unavailabilities, etc).
    */
   @SerialName("additional_information")
+  @get:Size(max = 512)
   public val additionalInformation: String? = null,
   /**
    * When the product application was last prequalified.
@@ -96,6 +122,19 @@ public data class ServiceProvidingGroupProductApplicationResponse(
   @SerialName("requested_at")
   public val requestedAt: Instant? = null,
   /**
+   * What the service provider applies for, keyed by product group and then by product type. A group
+   * is present if and only if one of its product types is applied for.
+   */
+  @SerialName("application_details")
+  @get:Valid
+  public val applicationDetails: SpgpaApplicationDetails? = null,
+  /**
+   * The response of the procuring system operator, keyed by product group and then by product type.
+   */
+  @SerialName("assessment_details")
+  @get:Valid
+  public val assessmentDetails: SpgpaAssessmentDetails? = null,
+  /**
    * When the resource was recorded (created or updated) in the system.
    */
   @SerialName("recorded_at")
@@ -109,6 +148,7 @@ public data class ServiceProvidingGroupProductApplicationResponse(
    * Response schema - Group of controllable units
    */
   @SerialName("service_providing_group")
+  @get:Valid
   public val serviceProvidingGroup: ServiceProvidingGroupResponse? = null,
   /**
    * Response schema - The body that interacts with the Flexibility Information System
@@ -123,15 +163,18 @@ public data class ServiceProvidingGroupProductApplicationResponse(
    * * End User
    */
   @SerialName("procuring_system_operator")
+  @get:Valid
   public val procuringSystemOperator: PartyResponse? = null,
   /**
    * Embedded service_providing_group_product_application_attachment
    */
   @SerialName("attachment")
+  @get:Valid
   public val attachment: List<ServiceProvidingGroupProductApplicationAttachmentResponse>? = null,
   /**
    * Embedded service_providing_group_product_application_comment
    */
   @SerialName("comment")
+  @get:Valid
   public val comment: List<ServiceProvidingGroupProductApplicationCommentResponse>? = null,
 )

@@ -115,6 +115,8 @@ test-wiremock = { group = "org.wiremock", name = "wiremock", version.ref = "wire
 storage-aws-s3 = { group = "aws.sdk.kotlin", name = "s3", version.ref = "aws-sdk-kotlin" }
 storage-pdfbox = { group = "org.apache.pdfbox", name = "pdfbox", version.ref = "pdfbox" }
 caching-caffeine = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "caffeine" }
+validation-jakarta-api = { group = "jakarta.validation", name = "jakarta.validation-api", version.ref = "jakarta-validation" }
+validation-hibernate-validator = { group = "org.hibernate.validator", name = "hibernate-validator", version.ref = "hibernate-validator" }
 
 [metadata]
 format.version = "1.1"
@@ -159,3 +161,5 @@ aws-sdk-kotlin = "1.9.56"
 pdfbox = "3.0.8"
 s3mock = "5.2.3"
 caffeine = "3.3.1"
+jakarta-validation = "3.1.1"
+hibernate-validator = "9.2.0.Final"

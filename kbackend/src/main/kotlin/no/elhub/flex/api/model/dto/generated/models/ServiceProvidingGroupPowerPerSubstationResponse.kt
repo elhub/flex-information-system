@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.Long
 import kotlin.collections.List
 import kotlinx.serialization.SerialName
@@ -28,10 +29,12 @@ public data class ServiceProvidingGroupPowerPerSubstationResponse(
    * whose grid location has not yet been assigned.
    */
   @SerialName("substations")
+  @get:Valid
   public val substations: List<ServiceProvidingGroupPowerPerSubstationResponseSubstations>? = null,
   /**
    * Response schema - Group of controllable units
    */
   @SerialName("service_providing_group")
+  @get:Valid
   public val serviceProvidingGroup: ServiceProvidingGroupResponse? = null,
 )

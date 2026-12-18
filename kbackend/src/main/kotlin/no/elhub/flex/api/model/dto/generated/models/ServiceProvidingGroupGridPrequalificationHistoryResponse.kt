@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlin.time.Instant
@@ -21,16 +23,19 @@ public data class ServiceProvidingGroupGridPrequalificationHistoryResponse(
    * resource.
    */
   @SerialName("service_providing_group_id")
+  @get:NotNull
   public val serviceProvidingGroupId: Long,
   /**
    * Reference to the `party` that is the impacted system operator.
    */
   @SerialName("impacted_system_operator_id")
+  @get:NotNull
   public val impactedSystemOperatorId: Long,
   /**
    * The status of the grid prequalification for this service providing group.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: ServiceProvidingGroupGridPrequalificationStatus,
   /**
    * When the current grid prequalification was last approved.
@@ -51,6 +56,7 @@ public data class ServiceProvidingGroupGridPrequalificationHistoryResponse(
    * Reference to the resource that was updated.
    */
   @SerialName("service_providing_group_grid_prequalification_id")
+  @get:NotNull
   public val serviceProvidingGroupGridPrequalificationId: Long,
   /**
    * The identity that updated the resource when it was replaced.
@@ -66,16 +72,19 @@ public data class ServiceProvidingGroupGridPrequalificationHistoryResponse(
    * Embedded service_providing_group_history
    */
   @SerialName("service_providing_group_history")
+  @get:Valid
   public val serviceProvidingGroupHistory: List<ServiceProvidingGroupHistoryResponse>? = null,
   /**
    * Embedded party_history
    */
   @SerialName("impacted_system_operator_history")
+  @get:Valid
   public val impactedSystemOperatorHistory: List<PartyHistoryResponse>? = null,
   /**
    * Embedded service_providing_group_grid_prequalification_comment_history
    */
   @SerialName("comment_history")
+  @get:Valid
   public val commentHistory: List<ServiceProvidingGroupGridPrequalificationCommentHistoryResponse>?
       = null,
 )

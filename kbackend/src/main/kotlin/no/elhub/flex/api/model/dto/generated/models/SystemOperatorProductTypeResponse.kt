@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.time.Instant
 import kotlinx.serialization.SerialName
@@ -19,16 +21,19 @@ public data class SystemOperatorProductTypeResponse(
    * Reference to the system operator.
    */
   @SerialName("system_operator_id")
+  @get:NotNull
   public val systemOperatorId: Long,
   /**
    * Reference to the product type.
    */
   @SerialName("product_type_id")
+  @get:NotNull
   public val productTypeId: Long,
   /**
    * The status of the relation.
    */
   @SerialName("status")
+  @get:NotNull
   public val status: SystemOperatorProductTypeStatus,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -53,10 +58,12 @@ public data class SystemOperatorProductTypeResponse(
    * * End User
    */
   @SerialName("system_operator")
+  @get:Valid
   public val systemOperator: PartyResponse? = null,
   /**
    * Response schema - Product type.
    */
   @SerialName("product_type")
+  @get:Valid
   public val productType: ProductTypeResponse? = null,
 )
