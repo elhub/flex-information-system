@@ -11,6 +11,7 @@ import {
   FormItem,
   FormItemLabel,
   Heading,
+  Tag,
   Textarea,
   TextField,
 } from "../../../components/ui";
@@ -161,51 +162,69 @@ const CompleteAtInput = ({
   </FormItem>
 );
 
-const PowerField = ({
+const PowerRow = ({
   id,
   label,
-  description,
+  applied,
   value,
   onChange,
 }: {
   id: string;
   label: string;
-  description?: string;
+  applied: string;
   value: string;
   onChange: (value: string) => void;
-}) => (
-  <FormItem id={id} size="large">
-    <FormItemLabel htmlFor={id}>{label}</FormItemLabel>
-    {description && <BodyText size="small">{description}</BodyText>}
-    <div className="flex items-center gap-2">
-      <div className="w-48">
-        <TextField
-          id={id}
-          type="number"
-          inputMode="decimal"
-          step="0.1"
-          min="0"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
+}) => {
+  const translate = useTranslate();
+  const changed = value.trim() !== "" && Number(value) !== Number(applied);
+
+  return (
+    <>
+      <FormItemLabel htmlFor={id}>{label}</FormItemLabel>
+      <BodyText>{applied} kW</BodyText>
+      <div className="flex items-center gap-2">
+        <div className="w-32">
+          <TextField
+            id={id}
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            min="0"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </div>
+        <span>kW</span>
+        {changed && (
+          <Tag size="small">{translate("text.spgpa_assessment_changed")}</Tag>
+        )}
       </div>
-      <span>kW</span>
-    </div>
-  </FormItem>
-);
+    </>
+  );
+};
 
 const AssessmentInputs = ({
+  applied,
   draft,
   onChange,
 }: {
+  applied: AssessmentDraft;
   draft: AssessmentDraft;
   onChange: (draft: AssessmentDraft) => void;
 }) => {
   const translate = useTranslate();
-  const power = (direction: "up" | "down") =>
-    translate(
-      `field.service_providing_group_product_application.maximum_active_power_${direction}`,
-    );
+  const grid = "grid grid-cols-[1fr_auto_auto] items-center gap-x-6 gap-y-2";
+  const header = (
+    <>
+      <span />
+      <BodyText size="small" className="font-semibold">
+        {translate("text.spgpa_assessment_applied_for")}
+      </BodyText>
+      <BodyText size="small" className="font-semibold">
+        {translate("text.spgpa_assessment_approved")}
+      </BodyText>
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -215,15 +234,21 @@ const AssessmentInputs = ({
           <Heading level={5} size="small">
             {translate(`text.spgpa_details.section.${FCR_NORMAL}`)}
           </Heading>
-          <PowerField
-            id="spgpa-assessment-normal"
-            label={translate("text.spgpa_details.maximum_active_power")}
-            description={translate(
+          <BodyText size="small">
+            {translate(
               "text.spgpa_details.maximum_active_power_up_and_down_description",
             )}
-            value={draft.normal}
-            onChange={(normal) => onChange({ ...draft, normal })}
-          />
+          </BodyText>
+          <div className={grid}>
+            {header}
+            <PowerRow
+              id="spgpa-assessment-normal"
+              label={translate("text.spgpa_details.maximum_active_power")}
+              applied={applied.normal ?? ""}
+              value={draft.normal}
+              onChange={(normal) => onChange({ ...draft, normal })}
+            />
+          </div>
         </div>
       )}
       {draft.disturbance !== undefined && (
@@ -234,20 +259,24 @@ const AssessmentInputs = ({
           <BodyText size="small">
             {translate("text.spgpa_details.zero_if_not_offered")}
           </BodyText>
-          {(["up", "down"] as const).map((direction) => (
-            <PowerField
-              key={direction}
-              id={`spgpa-assessment-disturbance-${direction}`}
-              label={power(direction)}
-              value={draft.disturbance![direction]}
-              onChange={(value) =>
-                onChange({
-                  ...draft,
-                  disturbance: { ...draft.disturbance!, [direction]: value },
-                })
-              }
-            />
-          ))}
+          <div className={grid}>
+            {header}
+            {(["up", "down"] as const).map((direction) => (
+              <PowerRow
+                key={direction}
+                id={`spgpa-assessment-disturbance-${direction}`}
+                label={translate(`text.spgpa_assessment_${direction}`)}
+                applied={applied.disturbance?.[direction] ?? ""}
+                value={draft.disturbance![direction]}
+                onChange={(value) =>
+                  onChange({
+                    ...draft,
+                    disturbance: { ...draft.disturbance!, [direction]: value },
+                  })
+                }
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -300,6 +329,7 @@ const ActionButton = ({
 
   const { buttonProps, dialog } = useConfirmAction({
     title: config.confirmTitle,
+    modalClassName: config.requiresAssessment ? "max-w-2xl" : undefined,
     content: (
       <div className="flex flex-col gap-4">
         <p>{config.confirmContent}</p>
@@ -307,7 +337,11 @@ const ActionButton = ({
           <CompleteAtInput value={completeAt} onChange={setCompleteAt} />
         )}
         {config.requiresAssessment && assessmentDetailsPayload && (
-          <AssessmentInputs draft={assessment} onChange={setAssessment} />
+          <AssessmentInputs
+            applied={initialAssessmentDraft(applicationDetails, null)}
+            draft={assessment}
+            onChange={setAssessment}
+          />
         )}
         {config.requiresComment && (
           <Textarea
