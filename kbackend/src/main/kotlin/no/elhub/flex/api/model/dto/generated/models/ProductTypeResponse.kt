@@ -37,6 +37,12 @@ public data class ProductTypeResponse(
   @SerialName("products")
   public val products: String? = null,
   /**
+   * The group of product types that share application data, for example the Frequency Containment
+   * Normal and Disturbance product types.
+   */
+  @SerialName("product_group")
+  public val productGroup: String? = null,
+  /**
    * Embedded system_operator_product_type
    */
   @SerialName("system_operator_product_type")

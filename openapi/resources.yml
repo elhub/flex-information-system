@@ -3897,6 +3897,19 @@ resources:
           en: Products
           nb: Produkter
           nn: Produkt
+      product_group:
+        description: >-
+          The group of product types that share application data, for example the Frequency Containment Normal and Disturbance product types.
+        format: text
+        type: string
+        maxLength: 64
+        readOnly: true
+        x-filter: true
+        example: "automatic_frequency_containment"
+        x-intl:
+          en: Product group
+          nb: Produktgruppe
+          nn: Produktgruppe
 
   - id: system_operator_product_type
     acronym: SOPT

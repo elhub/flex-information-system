@@ -2758,6 +2758,10 @@ export type ProductType = {
    */
   readonly products: string;
   /**
+   * The group of product types that share application data, for example the Frequency Containment Normal and Disturbance product types.
+   */
+  readonly product_group: string;
+  /**
    * Embedded system_operator_product_type
    */
   system_operator_product_type?: Array<SystemOperatorProductType> | null;
@@ -15436,6 +15440,10 @@ export type ListProductTypeData = {
      * The name of the product type.
      */
     name?: string;
+    /**
+     * The group of product types that share application data, for example the Frequency Containment Normal and Disturbance product types.
+     */
+    product_group?: string;
     /**
      * Filtering Columns
      */

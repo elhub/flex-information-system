@@ -262,7 +262,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
             // SPGPA-VAL007
             // SPGPA-VAL008
             // These product types need a ramping capability and a ramping description.
-            for (businessId in listOf("manual_frequency_restoration", "manual_frequency_restoration_disruption")) {
+            for (businessId in listOf("manual_frequency_restoration", "manual_frequency_restoration_disturbance")) {
                 test("cannot have $businessId without a ramping capability and a ramping description") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val sp = seed { insertParty(TestPartyRole.SP) }

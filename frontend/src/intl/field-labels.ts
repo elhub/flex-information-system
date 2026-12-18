@@ -252,6 +252,7 @@ export type FieldLabel =
   | "product_type.business_id"
   | "product_type.id"
   | "product_type.name"
+  | "product_type.product_group"
   | "product_type.products"
   | "product_type.service"
   | "service_provider_product_application.id"
@@ -1128,6 +1129,7 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "product_type.name": "Name",
     "product_type.service": "Service",
     "product_type.products": "Products",
+    "product_type.product_group": "Product group",
     "system_operator_product_type.id": "ID",
     "system_operator_product_type.system_operator_id": "System operator",
     "system_operator_product_type.product_type_id": "Product type",
@@ -1933,6 +1935,7 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "product_type.name": "Navn",
     "product_type.service": "Tjeneste",
     "product_type.products": "Produkter",
+    "product_type.product_group": "Produktgruppe",
     "system_operator_product_type.id": "ID",
     "system_operator_product_type.system_operator_id": "Systemoperatør",
     "system_operator_product_type.product_type_id": "Produkttype",
@@ -2737,6 +2740,7 @@ export const fieldLabels: Record<string, Record<FieldLabel, string>> = {
     "product_type.name": "Namn",
     "product_type.service": "Teneste",
     "product_type.products": "Produkt",
+    "product_type.product_group": "Produktgruppe",
     "system_operator_product_type.id": "ID",
     "system_operator_product_type.system_operator_id": "Systemoperatør",
     "system_operator_product_type.product_type_id": "Produkttype",
