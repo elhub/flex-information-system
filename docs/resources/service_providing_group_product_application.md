@@ -68,23 +68,23 @@ The system also checks this regularly, so any missing grid prequalifications are
 
 ## Validation Rules
 
-| Validation rule key | Validation rule                                                                                                                  | Status |
-|---------------------|----------------------------------------------------------------------------------------------------------------------------------|--------|
-| SPGPA-VAL001        | Product applications can only be created on active SPGs.                                                                         | DONE   |
-| SPGPA-VAL002        | Product applications can only be created on active system operator product types.                                                | DONE   |
-| SPGPA-VAL003        | The SP opening the product application must be qualified by the SO or have an ongoing qualification for all the product types.   | DONE   |
-| SPGPA-VAL004        | If `status` is set to `prequalified`, then `prequalified_at` must already be specified in the resource or the request.           | DONE   |
-| SPGPA-VAL005        | If `status` is set to `verified`, then `verified_at` must already be specified in the resource or the request.                   | DONE   |
-| SPGPA-VAL006        | If `status` is set to `rejected`, then both `prequalified_at` and `verified_at` must be unset in the resource or by the request. | DONE   |
-| SPGPA-VAL007        | If `product_type_ids` contains Manual Frequency Restoration, then `ramping_capability` must be set                               | DONE   |
-| SPGPA-VAL008        | If `product_type_ids` contains Manual Frequency Restoration, then `ramping_description` must be set                              | DONE   |
-| SPGPA-VAL009        | `product_type_ids` must not be empty.                                                                                            | DONE   |
-| SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                          | DONE   |
-| SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.     | DONE   |
-| SPGPA-VAL012        | On update, `prequalification_expires_at` is required for `prequalified` and must be unset for `requested` and `prequalification`. | DONE   |
+| Validation rule key | Validation rule                                                                                                                                            | Status |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|
+| SPGPA-VAL001        | Product applications can only be created on active SPGs.                                                                                                   | DONE   |
+| SPGPA-VAL002        | Product applications can only be created on active system operator product types.                                                                          | DONE   |
+| SPGPA-VAL003        | The SP opening the product application must be qualified by the SO or have an ongoing qualification for all the product types.                             | DONE   |
+| SPGPA-VAL004        | If `status` is set to `prequalified`, then `prequalified_at` and `prequalification_expires_at` must already be specified in the resource or the request.   | DONE   |
+| SPGPA-VAL005        | If `status` is set to `verified`, then `verified_at` must already be specified in the resource or the request.                                             | DONE   |
+| SPGPA-VAL006        | If `status` is set to `rejected`, then `prequalified_at`, `verified_at` and `prequalification_expires_at` must be unset in the resource or by the request. | DONE   |
+| SPGPA-VAL007        | If `product_type_ids` contains Manual Frequency Restoration, then `ramping_capability` must be set                                                         | DONE   |
+| SPGPA-VAL008        | If `product_type_ids` contains Manual Frequency Restoration, then `ramping_description` must be set                                                        | DONE   |
+| SPGPA-VAL009        | `product_type_ids` must not be empty.                                                                                                                      | DONE   |
+| SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                                                    | DONE   |
+| SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.                               | DONE   |
 
-For other statuses, `prequalification_expires_at` is optional and is not changed
-automatically when the status changes.
+As part of SPGPA-VAL004, `prequalification_expires_at` must also be unset when
+`status` is `requested` or `prequalification`. For other statuses, it is
+optional and is not changed automatically when the status changes.
 
 ## Notifications
 

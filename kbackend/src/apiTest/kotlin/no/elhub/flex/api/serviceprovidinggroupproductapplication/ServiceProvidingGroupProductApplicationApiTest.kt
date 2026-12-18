@@ -214,7 +214,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     ).status shouldBe HttpStatusCode.OK
                 }
 
-                // SPGPA-VAL012
+                // SPGPA-VAL004
                 test("prequalified requires an expiry and it cannot be cleared") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val application = seed(Triggers.OFF) {
@@ -242,7 +242,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(null)).status shouldBe HttpStatusCode.BadRequest
                 }
 
-                // SPGPA-VAL012
+                // SPGPA-VAL004
                 test("requested and prequalification cannot have a prequalification expiry") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val sp = seed { insertParty(TestPartyRole.SP) }
@@ -263,7 +263,6 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
                 }
 
-                // SPGPA-VAL012
                 test("other statuses allow an expiry to be set or empty") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val sp = seed { insertParty(TestPartyRole.SP) }
@@ -272,7 +271,6 @@ class ServiceProvidingGroupProductApplicationApiTest :
                         ServiceProvidingGroupProductApplicationStatus.TEMPORARY_QUALIFIED,
                         ServiceProvidingGroupProductApplicationStatus.VERIFIED,
                         ServiceProvidingGroupProductApplicationStatus.INACTIVE,
-                        ServiceProvidingGroupProductApplicationStatus.REJECTED,
                     )) {
                         val application = seed(Triggers.OFF) {
                             insertServiceProvidingGroupProductApplicationWithQualification(
@@ -319,7 +317,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 }
 
                 // SPGPA-VAL006
-                test("to rejected needs the times of the prequalification and the verification to be cleared") {
+                test("to rejected needs the times of the prequalification and the verification and the expiry to be cleared") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val application = seed(Triggers.OFF) {
                         insertServiceProvidingGroupProductApplicationWithQualification(
@@ -329,6 +327,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             completeAt = jan1,
                             prequalifiedAt = jan1,
                             verifiedAt = jan1,
+                            prequalificationExpiresAt = expiresIn2029,
                         )
                     }
                     val rejected = ServiceProvidingGroupProductApplicationStatus.REJECTED.value
@@ -357,6 +356,16 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             put("status", rejected)
                             put("prequalified_at", JsonNull)
                             put("verified_at", JsonNull)
+                        }
+                    ).status shouldBe HttpStatusCode.BadRequest
+                    api.patch(
+                        "$PATH/$application",
+                        fiso.token(),
+                        buildJsonObject {
+                            put("status", rejected)
+                            put("prequalified_at", JsonNull)
+                            put("verified_at", JsonNull)
+                            put("prequalification_expires_at", JsonNull)
                         }
                     ).status shouldBe HttpStatusCode.OK
                 }
