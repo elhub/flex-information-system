@@ -243,7 +243,6 @@ export type TextKey =
   | "spgpa_assessment_description"
   | "spgpa_assessment_applied_for"
   | "spgpa_assessment_approved"
-  | "spgpa_assessment_changed"
   | "spg_product_application_empty"
   | "spg_activate_group_notice"
   | "spg_activate_group_title"
@@ -788,7 +787,6 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Confirm the maximum active power approved for each product type.",
     spgpa_assessment_applied_for: "Applied for",
     spgpa_assessment_approved: "Approved",
-    spgpa_assessment_changed: "Changed",
     spg_product_application_empty: "No product applications",
     spg_activate_group_notice:
       "Activating the service providing group will allow it to be used in a product application",
@@ -1400,7 +1398,6 @@ export const text: Record<string, Record<TextKey, string>> = {
       "Bekreft godkjent maksimal aktiv effekt for hver produkttype.",
     spgpa_assessment_applied_for: "Søkt",
     spgpa_assessment_approved: "Godkjent",
-    spgpa_assessment_changed: "Endret",
     spg_product_application_empty: "Ingen produktprekvalifiseringer",
     spg_activate_group_notice:
       "Ved å aktivere gruppen vil den være mulig å bruke i en produktprekvalifisering",
