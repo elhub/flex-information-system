@@ -118,20 +118,26 @@ const PowerInputs = ({
   );
 };
 
-const CONTACT_FIELDS = [
-  { name: "organization", type: "text" },
-  { name: "name", type: "text" },
-  { name: "email", type: "email" },
-  { name: "phone_number", type: "tel" },
+const NAME_FIELD = { name: "name", type: "text" } as const;
+const ORGANISATION_FIELD = { name: "organisation", type: "text" } as const;
+const EMAIL_FIELD = { name: "email", type: "email" } as const;
+
+const SERVICE_PROVIDER_CONTACT_FIELDS = [NAME_FIELD, EMAIL_FIELD] as const;
+const TECHNICAL_CONTACT_FIELDS = [
+  ORGANISATION_FIELD,
+  NAME_FIELD,
+  EMAIL_FIELD,
 ] as const;
 
 const ContactInputs = ({
   path,
   title,
+  fields,
   required,
 }: {
   path: string;
   title: string;
+  fields: readonly { name: string; type: "text" | "email" }[];
   required: boolean;
 }) => {
   const translate = useTranslate();
@@ -142,7 +148,7 @@ const ContactInputs = ({
       <Heading level={5} size="small">
         {title}
       </Heading>
-      {CONTACT_FIELDS.map(({ name, type }) => (
+      {fields.map(({ name, type }) => (
         <TextInput
           key={name}
           source={`${path}.${name}`}
@@ -171,11 +177,13 @@ const FcrGroupInputs = ({ sections }: { sections: string[] }) => {
       <ContactInputs
         path={`${path}.service_provider_contact_information`}
         title={label("service_provider_contact_information")}
+        fields={SERVICE_PROVIDER_CONTACT_FIELDS}
         required={false}
       />
       <ContactInputs
         path={`${path}.technical_contact_information`}
         title={label("technical_contact_information")}
+        fields={TECHNICAL_CONTACT_FIELDS}
         required
       />
       <RadioInput

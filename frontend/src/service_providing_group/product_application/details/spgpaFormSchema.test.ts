@@ -44,9 +44,8 @@ const fcrGroup = {
   service_provider_contact_information: { name: "Kari" },
   technical_contact_information: {
     name: "Ola",
-    organization: "Example AS",
+    organisation: "Example AS",
     email: "ola@example.org",
-    phone_number: "+4798765432",
   },
   limited_energy_reservoir: false,
   variable_production_consumption: true,
@@ -103,7 +102,7 @@ describe("the product application form", () => {
     );
   });
 
-  it("requires all of the technical contact fields, and checks the email and phone number", async () => {
+  it("requires all of the technical contact fields, and checks the email", async () => {
     const empty = await resolve({
       ...base,
       product_type_ids: [6],
@@ -113,7 +112,7 @@ describe("the product application form", () => {
     });
     const emptyErrors = (empty.errors.application_details as any)[FCR_GROUP]
       .technical_contact_information;
-    for (const field of ["name", "organization", "email", "phone_number"]) {
+    for (const field of ["name", "organisation", "email"]) {
       expect(emptyErrors[field].message).toBe("Required");
     }
 
@@ -126,7 +125,6 @@ describe("the product application form", () => {
           technical_contact_information: {
             ...fcrGroup.technical_contact_information,
             email: "ola",
-            phone_number: "+47 98 76 54 32",
           },
         },
       },
@@ -134,7 +132,6 @@ describe("the product application form", () => {
     const invalidErrors = (invalid.errors.application_details as any)[FCR_GROUP]
       .technical_contact_information;
     expect(invalidErrors.email.message).toBe("Wrong format");
-    expect(invalidErrors.phone_number.message).toBe("Wrong format");
   });
 
   it("leaves out a service provider contact without fields, and omits the empty fields", async () => {
