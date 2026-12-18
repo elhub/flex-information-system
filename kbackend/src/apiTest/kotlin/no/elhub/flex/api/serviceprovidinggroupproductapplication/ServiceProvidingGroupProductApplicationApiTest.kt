@@ -842,31 +842,29 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     api.patch("$PATH/$application", so.token(), prequalificationExpiry(null)).status shouldBe HttpStatusCode.BadRequest
                 }
 
-                test("is kept when the application is verified") {
-                    val so = seed { insertActor(TestPartyRole.SO) }
-                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
+                for (status in listOf(
+                    ServiceProvidingGroupProductApplicationStatus.REQUESTED,
+                    ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION,
+                    ServiceProvidingGroupProductApplicationStatus.TEMPORARY_QUALIFIED,
+                    ServiceProvidingGroupProductApplicationStatus.VERIFIED,
+                    ServiceProvidingGroupProductApplicationStatus.INACTIVE,
+                )) {
+                    test("is kept when a prequalified application changes status to ${status.value}") {
+                        val so = seed { insertActor(TestPartyRole.SO) }
+                        val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
 
-                    val response = api.patch(
-                        "$PATH/$application",
-                        so.token(),
-                        buildJsonObject {
-                            put("status", ServiceProvidingGroupProductApplicationStatus.VERIFIED.value)
-                            put("verified_at", jan1.toString())
-                        }
-                    )
+                        val response = api.patch(
+                            "$PATH/$application",
+                            so.token(),
+                            buildJsonObject {
+                                put("status", status.value)
+                                if (status == ServiceProvidingGroupProductApplicationStatus.VERIFIED) put("verified_at", jan1.toString())
+                            }
+                        )
 
-                    response.status shouldBe HttpStatusCode.OK
-                    response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
-                }
-
-                test("is kept when the application is made inactive") {
-                    val so = seed { insertActor(TestPartyRole.SO) }
-                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
-
-                    val response = api.patch("$PATH/$application", so.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE))
-
-                    response.status shouldBe HttpStatusCode.OK
-                    response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                        response.status shouldBe HttpStatusCode.OK
+                        response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                    }
                 }
 
                 test("is kept when another field of the application is changed") {
