@@ -55,18 +55,17 @@ market.
 ### Approval timestamp
 
 Approval timestamps indicate when an SPG was last successfully approved,
-qualified, prequalified, or verified.
+prequalified, or verified.
 
 Examples include prequalified_at, and verified_at.
 
-The approval timestamp should be used to determine whether an SPG product
-application has been approved, as the status itself may change for various
-reasons.
+The approval timestamp should be used to determine whether an SPG has been
+approved, as the status itself may change for various reasons.
 
 For example, if changes to an SPG require a new prequalification process, the
-status may change to prequalification, while the previous prequalified_at timestamp
-remains. If the approval of an SPG product application is withdrawn, the SO must
-update the status accordingly and remove the relevant approval timestamp.
+status may change to prequalification, while the previous prequalified_at
+timestamp remains. If the approval of an SPG is withdrawn, the SO must update
+the status accordingly and remove the relevant approval timestamp.
 
 
 ### Expiration timestamp
@@ -76,9 +75,9 @@ Expiration timestamps indicate when an existing prequalification expires.
 * **prequalification_expires_at**: Indicates when the prequalification expires.
 
 An existing prequalified_at timestamp does not necessarily mean that the
-prequalification is still valid. If the prequalification has expired, the SPG
-product application is considered **not ready for market**, even if a
-prequalified_at timestamp is present.
+prequalification is still valid. If the prequalification has expired, the SPG is
+considered **not ready for market**, even if a prequalified_at timestamp is
+present.
 
 
 ### Suspension
