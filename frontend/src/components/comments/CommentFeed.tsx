@@ -18,6 +18,7 @@ import { listIdentity } from "../../generated-client";
 import type { Identity } from "../../generated-client/types.gen";
 import { throwOnError } from "../../util";
 import { Comment, Visibility } from "./types";
+import { COMMENT_MAX_LENGTH } from "./constants";
 import { useTranslateEnum } from "../../intl/intl";
 
 type PostInput = {
@@ -102,6 +103,7 @@ export function CommentFeed({
               onChange={(e) => setText(e.target.value)}
               placeholder="Write a comment…"
               rows={5}
+              maxLength={COMMENT_MAX_LENGTH}
             />
           </FormItem>
           {postComment.isError && (

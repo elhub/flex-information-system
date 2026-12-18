@@ -4,6 +4,7 @@ import { useTranslate } from "ra-core";
 import { addYears, formatISO, parseISO } from "date-fns";
 import { tz } from "@date-fns/tz";
 import { useConfirmAction } from "../../../components/ConfirmAction";
+import { COMMENT_MAX_LENGTH } from "../../../components/comments/constants";
 import {
   BodyText,
   Button,
@@ -247,7 +248,7 @@ const ActionButton = ({
             placeholder={config.commentPlaceholder}
             aria-label={config.commentPlaceholder}
             rows={4}
-            maxLength={2048}
+            maxLength={COMMENT_MAX_LENGTH}
           />
         )}
       </div>

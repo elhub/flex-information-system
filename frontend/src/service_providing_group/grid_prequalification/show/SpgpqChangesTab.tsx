@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslate } from "ra-core";
 import { useConfirmAction } from "../../../components/ConfirmAction";
 import { Button, Loader, Textarea } from "../../../components/ui";
+import { COMMENT_MAX_LENGTH } from "../../../components/comments/constants";
 import {
   createServiceProvidingGroupGridPrequalificationComment,
   listServiceProvidingGroupProductApplication,
@@ -38,7 +39,7 @@ const ApproveChangesButton = ({
           placeholder={translate("text.spgpq_changes_approve_placeholder")}
           aria-label={translate("text.spgpq_changes_approve_placeholder")}
           rows={4}
-          maxLength={2048}
+          maxLength={COMMENT_MAX_LENGTH}
         />
       </>
     ),

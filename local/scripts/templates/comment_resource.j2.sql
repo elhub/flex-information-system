@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS flex.{{ resource }}_comment (
     id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     {{ resource }}_id bigint NOT NULL,
     visibility text NOT NULL DEFAULT 'same_party',
-    content text NULL CHECK (
-        char_length(content) <= 2048
+    content text NULL CHECK ( -- noqa
+        char_length(content) <= 10000
     ),
     created_by bigint NOT NULL DEFAULT current_identity(),
     created_at timestamp with time zone NOT NULL DEFAULT current_timestamp,

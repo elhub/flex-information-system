@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslate } from "ra-core";
 import { useConfirmAction } from "../../../components/ConfirmAction";
+import { COMMENT_MAX_LENGTH } from "../../../components/comments/constants";
 import { Button, Textarea } from "../../../components/ui";
 import {
   createServiceProvidingGroupGridPrequalificationComment,
@@ -106,7 +107,7 @@ const ActionButton = ({
           placeholder={config.commentPlaceholder}
           aria-label={config.commentPlaceholder}
           rows={4}
-          maxLength={2048}
+          maxLength={COMMENT_MAX_LENGTH}
         />
       </>
     ) : (

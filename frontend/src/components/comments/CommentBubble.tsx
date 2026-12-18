@@ -13,6 +13,7 @@ import {
 import { IconViewOff, IconViewOn, IconPencil } from "@elhub/ds-icons";
 import type { Identity } from "../../generated-client/types.gen";
 import { Comment, Visibility } from "./types";
+import { COMMENT_MAX_LENGTH } from "./constants";
 import { useTranslateEnum } from "../../intl/intl";
 import { useTranslate } from "ra-core";
 
@@ -162,6 +163,7 @@ export function CommentBubble({
               value={draftContent}
               onChange={(e) => setDraftContent(e.target.value)}
               rows={5}
+              maxLength={COMMENT_MAX_LENGTH}
             />
           </FormItem>
           {saveError && (
