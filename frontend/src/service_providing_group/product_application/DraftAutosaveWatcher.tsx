@@ -73,6 +73,7 @@ export const DraftAutosaveWatcher = ({
             ramping_capability: values.ramping_capability,
             ramping_description: values.ramping_description,
             additional_information: values.additional_information,
+            application_details: values.application_details,
             prequalified_at: values.prequalified_at,
             verified_at: values.verified_at,
           },

@@ -528,7 +528,7 @@ export type ContactEmail = string;
 export type ContactPhoneNumber = string;
 
 /**
- * Contact details of a person. At least one of the fields must be given.
+ * Contact details of a person.
  */
 export type ContactInformation = {
   name?: ContactName;
@@ -538,7 +538,7 @@ export type ContactInformation = {
 };
 
 /**
- * Contact details of a technical contact person. All of the fields are required.
+ * Contact details of a technical contact person.
  */
 export type TechnicalContactInformation = {
   name: ContactName;
@@ -551,7 +551,7 @@ export type TechnicalContactInformation = {
  * Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.
  */
 export type SpgpaApplicationDetailsFcr = {
-  service_provider_contact_information: ContactInformation;
+  service_provider_contact_information?: ContactInformation;
   technical_contact_information: TechnicalContactInformation;
   limited_energy_reservoir: boolean;
   variable_production_consumption: boolean;
