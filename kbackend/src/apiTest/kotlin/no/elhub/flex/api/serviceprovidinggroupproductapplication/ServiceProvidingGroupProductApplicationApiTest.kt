@@ -8,6 +8,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import no.elhub.flex.ApiResponse
 import no.elhub.flex.ApiSpec
 import no.elhub.flex.HIDDEN_BY_RLS
 import no.elhub.flex.api.model.dto.generated.models.ServiceProviderProductApplicationStatus
@@ -18,6 +19,7 @@ import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProduct
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationStatus
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupStatus
 import no.elhub.flex.testutil.SeedScope
+import no.elhub.flex.testutil.SeededActor
 import no.elhub.flex.testutil.TestPartyRole
 import no.elhub.flex.testutil.Triggers
 import no.elhub.flex.testutil.seed
@@ -43,6 +45,25 @@ private fun createRequest(group: Long, systemOperator: Long, productTypes: List<
 private fun updateRequest(status: ServiceProvidingGroupProductApplicationStatus) = buildJsonObject { put("status", status.value) }
 
 private fun prequalificationExpiry(expiresAt: Instant?) = buildJsonObject { put("prequalification_expires_at", expiresAt?.toString()) }
+
+private fun ApiResponse.prequalificationExpiresAt() = body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString()
+
+/** Seeds an application of a new group to the procuring system operator [systemOperator], with the times that its [status] needs. */
+private fun seedApplicationOf(
+    systemOperator: SeededActor,
+    status: ServiceProvidingGroupProductApplicationStatus,
+    prequalificationExpiresAt: Instant? = null,
+): Long = seed(Triggers.OFF) {
+    insertServiceProvidingGroupProductApplicationWithQualification(
+        insertParty(TestPartyRole.SP),
+        systemOperator.partyId!!,
+        status,
+        completeAt = jan1,
+        prequalifiedAt = if (status == ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED) jan1 else null,
+        verifiedAt = if (status == ServiceProvidingGroupProductApplicationStatus.VERIFIED) jan1 else null,
+        prequalificationExpiresAt = prequalificationExpiresAt,
+    )
+}
 
 private fun productTypes(vararg ids: Long) = buildJsonObject { putJsonArray("product_type_ids") { ids.forEach { add(it) } } }
 
@@ -142,7 +163,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 response.body<ServiceProvidingGroupProductApplicationResponse>().status shouldBe ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION
             }
 
-            test("can change the expiry and it remains when the application is verified") {
+            test("can change the time the prequalification expires") {
                 val fiso = seed { insertActor(TestPartyRole.FISO) }
                 val application = seed(Triggers.OFF) {
                     insertServiceProvidingGroupProductApplicationWithQualification(
@@ -155,25 +176,31 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     )
                 }
 
-                val changed = api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(expiresIn2030))
-                changed.status shouldBe HttpStatusCode.OK
-                changed.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString() shouldBe expiresIn2030.toString()
+                val response = api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(expiresIn2030))
 
-                val verified = api.patch(
-                    "$PATH/$application",
-                    fiso.token(),
-                    buildJsonObject {
-                        put("status", ServiceProvidingGroupProductApplicationStatus.VERIFIED.value)
-                        put("verified_at", jan1.toString())
-                    },
-                )
-                verified.status shouldBe HttpStatusCode.OK
-                verified.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString() shouldBe expiresIn2030.toString()
+                response.status shouldBe HttpStatusCode.OK
+                response.prequalificationExpiresAt() shouldBe expiresIn2030.toString()
+            }
+
+            test("archives the previous time the prequalification expires when it is changed") {
+                val fiso = seed { insertActor(TestPartyRole.FISO) }
+                val application = seed(Triggers.OFF) {
+                    insertServiceProvidingGroupProductApplicationWithQualification(
+                        insertParty(TestPartyRole.SP),
+                        insertParty(TestPartyRole.SO),
+                        ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED,
+                        completeAt = jan1,
+                        prequalifiedAt = jan1,
+                        prequalificationExpiresAt = expiresIn2029,
+                    )
+                }
+                api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(expiresIn2030)).status shouldBe HttpStatusCode.OK
 
                 val history = api.get("${PATH}_history", fiso.token(), "replaced_at" to "not.is.null")
+
                 history.status shouldBe HttpStatusCode.OK
-                history.body<List<ServiceProvidingGroupProductApplicationHistoryResponse>>().map { it.prequalificationExpiresAt?.toString() } shouldContainExactlyInAnyOrder
-                    listOf(expiresIn2029.toString(), expiresIn2030.toString())
+                history.body<List<ServiceProvidingGroupProductApplicationHistoryResponse>>().map { it.prequalificationExpiresAt?.toString() } shouldBe
+                    listOf(expiresIn2029.toString())
             }
 
             test("cannot create an application") {
@@ -214,63 +241,6 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     ).status shouldBe HttpStatusCode.OK
                 }
 
-                // SPGPA-VAL004
-                test("prequalified requires an expiry and it cannot be cleared") {
-                    val fiso = seed { insertActor(TestPartyRole.FISO) }
-                    val application = seed(Triggers.OFF) {
-                        insertServiceProvidingGroupProductApplicationWithQualification(
-                            insertParty(TestPartyRole.SP),
-                            insertParty(TestPartyRole.SO),
-                            ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION,
-                            completeAt = jan1,
-                        )
-                    }
-                    val withoutExpiry = buildJsonObject {
-                        put("status", ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED.value)
-                        put("prequalified_at", jan1.toString())
-                    }
-                    api.patch("$PATH/$application", fiso.token(), withoutExpiry).status shouldBe HttpStatusCode.BadRequest
-
-                    val withExpiry = buildJsonObject {
-                        put("status", ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED.value)
-                        put("prequalified_at", jan1.toString())
-                        put("prequalification_expires_at", expiresIn2029.toString())
-                    }
-                    val response = api.patch("$PATH/$application", fiso.token(), withExpiry)
-                    response.status shouldBe HttpStatusCode.OK
-                    response.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString() shouldBe expiresIn2029.toString()
-                    api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(null)).status shouldBe HttpStatusCode.BadRequest
-                }
-
-                test("statuses other than prequalified and rejected allow an expiry to be set or empty") {
-                    val fiso = seed { insertActor(TestPartyRole.FISO) }
-                    val sp = seed { insertParty(TestPartyRole.SP) }
-                    val so = seed { insertParty(TestPartyRole.SO) }
-                    for (status in listOf(
-                        ServiceProvidingGroupProductApplicationStatus.REQUESTED,
-                        ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION,
-                        ServiceProvidingGroupProductApplicationStatus.TEMPORARY_QUALIFIED,
-                        ServiceProvidingGroupProductApplicationStatus.VERIFIED,
-                        ServiceProvidingGroupProductApplicationStatus.INACTIVE,
-                    )) {
-                        val application = seed(Triggers.OFF) {
-                            insertServiceProvidingGroupProductApplicationWithQualification(
-                                sp,
-                                so,
-                                status,
-                                completeAt = jan1,
-                                verifiedAt = if (status == ServiceProvidingGroupProductApplicationStatus.VERIFIED) jan1 else null,
-                            )
-                        }
-                        val withExpiry = api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(expiresIn2029))
-                        withExpiry.status shouldBe HttpStatusCode.OK
-                        withExpiry.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString() shouldBe expiresIn2029.toString()
-                        val withoutExpiry = api.patch("$PATH/$application", fiso.token(), prequalificationExpiry(null))
-                        withoutExpiry.status shouldBe HttpStatusCode.OK
-                        withoutExpiry.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt shouldBe null
-                    }
-                }
-
                 // SPGPA-VAL005
                 test("to verified needs the time of the verification") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
@@ -298,7 +268,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 }
 
                 // SPGPA-VAL006
-                test("to rejected needs the times of the prequalification and the verification and the expiry to be cleared") {
+                test("to rejected needs the times of the prequalification and the verification to be cleared") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val application = seed(Triggers.OFF) {
                         insertServiceProvidingGroupProductApplicationWithQualification(
@@ -308,7 +278,6 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             completeAt = jan1,
                             prequalifiedAt = jan1,
                             verifiedAt = jan1,
-                            prequalificationExpiresAt = expiresIn2029,
                         )
                     }
                     val rejected = ServiceProvidingGroupProductApplicationStatus.REJECTED.value
@@ -337,16 +306,6 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             put("status", rejected)
                             put("prequalified_at", JsonNull)
                             put("verified_at", JsonNull)
-                        }
-                    ).status shouldBe HttpStatusCode.BadRequest
-                    api.patch(
-                        "$PATH/$application",
-                        fiso.token(),
-                        buildJsonObject {
-                            put("status", rejected)
-                            put("prequalified_at", JsonNull)
-                            put("verified_at", JsonNull)
-                            put("prequalification_expires_at", JsonNull)
                         }
                     ).status shouldBe HttpStatusCode.OK
                 }
@@ -818,6 +777,169 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val response = api.patch("$PATH/$own", so.token(), prequalificationExpiry(expiresIn2030))
                 response.status shouldBe HttpStatusCode.OK
                 response.body<ServiceProvidingGroupProductApplicationResponse>().prequalificationExpiresAt?.toString() shouldBe expiresIn2030.toString()
+            }
+
+            // The time the prequalification expires is set when the application is marked prequalified, and it is never removed
+            // automatically. The procuring system operator must remove it when rejecting the application, like the time of the prequalification.
+            context("the time the prequalification expires") {
+                // SPGPA-VAL004
+                test("must be set when the application is marked prequalified") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION)
+
+                    api.patch(
+                        "$PATH/$application",
+                        so.token(),
+                        buildJsonObject {
+                            put("status", ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED.value)
+                            put("prequalified_at", jan1.toString())
+                        }
+                    ).status shouldBe HttpStatusCode.BadRequest
+                }
+
+                // SPGPA-VAL004
+                test("is stored when the application is marked prequalified") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION)
+
+                    val response = api.patch(
+                        "$PATH/$application",
+                        so.token(),
+                        buildJsonObject {
+                            put("status", ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED.value)
+                            put("prequalified_at", jan1.toString())
+                            put("prequalification_expires_at", expiresIn2029.toString())
+                        }
+                    )
+
+                    response.status shouldBe HttpStatusCode.OK
+                    response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                }
+
+                // SPGPA-VAL004
+                test("can be set before the application is marked prequalified") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION, expiresIn2029)
+
+                    val response = api.patch(
+                        "$PATH/$application",
+                        so.token(),
+                        buildJsonObject {
+                            put("status", ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED.value)
+                            put("prequalified_at", jan1.toString())
+                        }
+                    )
+
+                    response.status shouldBe HttpStatusCode.OK
+                    response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                }
+
+                // SPGPA-VAL004
+                test("cannot be removed from a prequalified application") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
+
+                    api.patch("$PATH/$application", so.token(), prequalificationExpiry(null)).status shouldBe HttpStatusCode.BadRequest
+                }
+
+                test("is kept when the application is verified") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
+
+                    val response = api.patch(
+                        "$PATH/$application",
+                        so.token(),
+                        buildJsonObject {
+                            put("status", ServiceProvidingGroupProductApplicationStatus.VERIFIED.value)
+                            put("verified_at", jan1.toString())
+                        }
+                    )
+
+                    response.status shouldBe HttpStatusCode.OK
+                    response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                }
+
+                test("is kept when the application is made inactive") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
+
+                    val response = api.patch("$PATH/$application", so.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE))
+
+                    response.status shouldBe HttpStatusCode.OK
+                    response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                }
+
+                test("is kept when another field of the application is changed") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
+
+                    val response = api.patch("$PATH/$application", so.token(), buildJsonObject { put("complete_at", jan1.plusSeconds(60).toString()) })
+
+                    response.status shouldBe HttpStatusCode.OK
+                    response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                }
+
+                // SPGPA-VAL006
+                test("must be removed when the application is rejected") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
+
+                    // the time of the prequalification is removed, so the expiry is the only thing in the way
+                    api.patch(
+                        "$PATH/$application",
+                        so.token(),
+                        buildJsonObject {
+                            put("status", ServiceProvidingGroupProductApplicationStatus.REJECTED.value)
+                            put("prequalified_at", JsonNull)
+                        }
+                    ).status shouldBe HttpStatusCode.BadRequest
+                }
+
+                // SPGPA-VAL006
+                test("can be removed together with the rejection of the application") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED, expiresIn2029)
+
+                    val response = api.patch(
+                        "$PATH/$application",
+                        so.token(),
+                        buildJsonObject {
+                            put("status", ServiceProvidingGroupProductApplicationStatus.REJECTED.value)
+                            put("prequalified_at", JsonNull)
+                            put("prequalification_expires_at", JsonNull)
+                        }
+                    )
+
+                    response.status shouldBe HttpStatusCode.OK
+                    response.body<ServiceProvidingGroupProductApplicationResponse>().status shouldBe ServiceProvidingGroupProductApplicationStatus.REJECTED
+                    response.prequalificationExpiresAt() shouldBe null
+                }
+
+                // SPGPA-VAL006
+                test("cannot be set on a rejected application") {
+                    val so = seed { insertActor(TestPartyRole.SO) }
+                    val application = seedApplicationOf(so, ServiceProvidingGroupProductApplicationStatus.REJECTED)
+
+                    api.patch("$PATH/$application", so.token(), prequalificationExpiry(expiresIn2029)).status shouldBe HttpStatusCode.BadRequest
+                }
+
+                for (status in listOf(
+                    ServiceProvidingGroupProductApplicationStatus.REQUESTED,
+                    ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION,
+                    ServiceProvidingGroupProductApplicationStatus.TEMPORARY_QUALIFIED,
+                    ServiceProvidingGroupProductApplicationStatus.VERIFIED,
+                    ServiceProvidingGroupProductApplicationStatus.INACTIVE,
+                )) {
+                    test("can be set when the status is ${status.value}") {
+                        val so = seed { insertActor(TestPartyRole.SO) }
+                        val application = seedApplicationOf(so, status)
+
+                        val response = api.patch("$PATH/$application", so.token(), prequalificationExpiry(expiresIn2029))
+
+                        response.status shouldBe HttpStatusCode.OK
+                        response.prequalificationExpiresAt() shouldBe expiresIn2029.toString()
+                    }
+                }
             }
 
             test("cannot create an application") {
