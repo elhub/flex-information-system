@@ -315,5 +315,35 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 response.status shouldBe HttpStatusCode.BadRequest
                 response.body<ErrorMessage>().message shouldContain "assessment_details.automatic_frequency_containment.$FCR_NORMAL is required"
             }
+
+            // SPGPA-VAL014
+            test("are required to set the status to prequalified, for the product types that have an assessment") {
+                val sp = seed { insertActor(TestPartyRole.SP) }
+                val so = seed { insertActor(TestPartyRole.SO) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so.partyId!!, listOf(FCR_NORMAL)) }
+                val id = api.post(PATH, sp.token(), create(seeded, "application_details" to fcrDetails())).body<ServiceProvidingGroupProductApplicationResponse>().id
+                val assessment = json("""{"automatic_frequency_containment": {"$FCR_NORMAL": {"maximum_active_power_up": 9, "maximum_active_power_down": 9}}}""")
+                val prequalify = buildJsonObject {
+                    put("status", "prequalified")
+                    put("prequalified_at", "2026-01-01T00:00:00Z")
+                    put("complete_at", "2026-01-01T00:00:00Z")
+                }
+
+                val without = api.patch("$PATH/$id", so.token(), prequalify)
+                without.status shouldBe HttpStatusCode.BadRequest
+                without.body<ErrorMessage>().message shouldContain "SPGPA-VAL014"
+
+                api.patch(
+                    "$PATH/$id",
+                    so.token(),
+                    buildJsonObject {
+                        prequalify.forEach { (key, value) -> put(key, value) }
+                        put("assessment_details", assessment)
+                    },
+                ).status shouldBe HttpStatusCode.OK
+
+                // an application that is prequalified can get its assessment later, without sending the status
+                api.patch("$PATH/$id", so.token(), buildJsonObject { put("assessment_details", assessment) }).status shouldBe HttpStatusCode.OK
+            }
         }
     })

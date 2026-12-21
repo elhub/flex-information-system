@@ -6,6 +6,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 
 private val fcrNormal = ProductTypeRef(1, "automatic_frequency_containment_normal", "automatic_frequency_containment")
 private val fcrDisturbance = ProductTypeRef(2, "automatic_frequency_containment_disturbance", "automatic_frequency_containment")
@@ -94,6 +95,14 @@ class ProductApplicationValidatorTest : FunSpec({
 
         test("are not allowed for product types without an assessment") {
             ProductApplicationValidator.validateAssessmentDetails(listOf(mfrr), assessmentOf(power(1, 1), null)).single().message shouldContain "is not allowed"
+        }
+
+        test("are required to be prequalified for the product types that have an assessment") {
+            ProductApplicationValidator.validateAssessmentRequired(listOf(fcrNormal), null).single().rule shouldBe VAL014
+            ProductApplicationValidator.validateAssessmentRequired(listOf(fcrNormal, fcrDisturbance), JsonNull).single().message shouldContain
+                "is required for product type automatic_frequency_containment_normal, automatic_frequency_containment_disturbance"
+            ProductApplicationValidator.validateAssessmentRequired(listOf(fcrNormal), assessmentOf(power(9, 9), null)).shouldBeEmpty()
+            ProductApplicationValidator.validateAssessmentRequired(listOf(mfrr), null).shouldBeEmpty()
         }
     }
 })

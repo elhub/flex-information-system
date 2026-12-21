@@ -112,6 +112,7 @@ Only a single product type, or FCR-N together with FCR-D, can be applied for.
 | SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.     | DONE   |
 | SPGPA-VAL012        | `product_type_ids` must be a single product type, or an allowed combination of product types: FCR-N and FCR-D.                    | DONE   |
 | SPGPA-VAL013        | `application_details` and `assessment_details` must match `product_type_ids` and be valid, see the product-specific details.     | DONE   |
+| SPGPA-VAL014        | When `status` is set to `prequalified`, `assessment_details` must be specified in the resource or the request, for the product types that have an assessment. | DONE   |
 
 ## Notifications
 

@@ -23,6 +23,7 @@ data class Violation(val rule: String, val message: String)
 
 const val VAL012 = "SPGPA-VAL012"
 const val VAL013 = "SPGPA-VAL013"
+const val VAL014 = "SPGPA-VAL014"
 
 private const val APPLICATION_DETAILS = "application_details"
 private const val ASSESSMENT_DETAILS = "assessment_details"
@@ -41,6 +42,7 @@ private typealias SectionMap = Map<String, Set<String>>
  * Validates the product types of a product application, and its application and assessment details.
  * The rules depend on [ProductApplicationRegistry].
  */
+@Suppress("TooManyFunctions")
 object ProductApplicationValidator {
     /** SPGPA-VAL012: the product types are a single product type, or an allowed combination. */
     fun validateCombination(types: List<ProductTypeRef>): List<Violation> {
@@ -79,6 +81,13 @@ object ProductApplicationValidator {
         val values = power("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_NORMAL", fcr?.automaticFrequencyContainmentNormal, equal = true) +
             power("$ASSESSMENT_DETAILS.$FCR_GROUP.$FCR_DISTURBANCE", fcr?.automaticFrequencyContainmentDisturbance)
         return (compareSections(ASSESSMENT_DETAILS, expected, decoded.sections()) + values).map { Violation(VAL013, it) }
+    }
+
+    /** SPGPA-VAL014: the assessment details are given for the product types that have them, to be prequalified. */
+    fun validateAssessmentRequired(types: List<ProductTypeRef>, details: JsonElement?): List<Violation> {
+        val expected = expectedSections(types) { it.assessment }
+        if (expected.isEmpty() || (details != null && details !is JsonNull)) return emptyList()
+        return listOf(Violation(VAL014, "$ASSESSMENT_DETAILS is required for product type ${expected.values.flatten().joinToString()} to be prequalified"))
     }
 
     /**
