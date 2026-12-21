@@ -1,9 +1,56 @@
 ---
 databaseChangeLog:
+  - changeSet:
+      id: test-data-create-schema
+      author: flex
+      runOnChange: true
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS test_data;
+      context: "@dev OR @test"
+  - include:
+      file: ./utils.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./entity.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./party.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./metering_grid_area.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./accounting_point.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./account.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./controllable_unit.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./service_providing_group.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./applications.sql
+      relativeToChangelogFile: true
+      context: "@dev"
+  - include:
+      file: ./scenarios.sql
+      relativeToChangelogFile: true
+      context: "@dev"
   - include:
       file: ./test_data.sql
       relativeToChangelogFile: true
-      # `@` means run only when the context is explicitly set
       context: "@test"
   - changeSet:
       id: test-data-substation

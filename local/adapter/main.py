@@ -19,7 +19,7 @@ from client.models import (
     Substation,
     SubstationCluster,
 )
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from uuid import UUID
 
 app = Flask(__name__)
@@ -37,10 +37,81 @@ TEST_DATA_SUFFIX_TO_EU_ES_MGA = {
 }
 
 
+def dev_metering_grid_area_id(user_id: int, mga_increment: int) -> str:
+    # Match test_data.eic_y, including its retry when the check character is "-".
+    alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-"
+    prefix_increment = 0
+    while True:
+        prefix = f"50Y-{prefix_increment:02d}-{user_id:04d}{mga_increment:04d}"
+        total = sum(
+            weight * alphabet.index(char)
+            for weight, char in zip(range(16, 1, -1), prefix, strict=True)
+        )
+        check_char = alphabet[-total % len(alphabet)]
+        if check_char != "-":
+            return prefix + check_char
+        prefix_increment += 1
+
+
+def dev_accounting_point(
+    gsrn: str, user_id: int, mga_increment: int, is_kraft: bool
+) -> AccountingPoint:
+    # The fixed series alternates Kraft/person and Strøm/organisation;
+    # scenario points always belong to Kraft and the personal end user.
+    es_prefix = f"7081{user_id:04d}{6 if is_kraft else 8:04d}"
+    es_total = sum(
+        int(digit) * (1 if position % 2 else 3)
+        for position, digit in enumerate(reversed(es_prefix))
+    )
+    if is_kraft:
+        birth_date = date(1990, 12, 31) + timedelta(days=user_id)
+        end_user_id = f"{birth_date:%d%m%y}{user_id:05d}"
+        entity_type = AccountingPointEndUserEntityType.PERSON
+    else:
+        end_user_id = f"9{user_id:04d}0006"
+        entity_type = AccountingPointEndUserEntityType.ORGANISATION
+
+    valid_from = datetime.fromisoformat("2023-05-01T00:00:00+02:00")
+    return AccountingPoint(
+        gsrn=gsrn,
+        metering_grid_area=[
+            AccountingPointMeteringGridArea(
+                business_id=dev_metering_grid_area_id(user_id, mga_increment),
+                valid_from=valid_from,
+            )
+        ],
+        energy_supplier=[
+            AccountingPointEnergySupplier(
+                business_id=f"{es_prefix}{-es_total % 10}", valid_from=valid_from
+            )
+        ],
+        end_user=[
+            AccountingPointEndUser(
+                business_id=end_user_id,
+                entity_type=entity_type,
+                valid_from=valid_from,
+            )
+        ],
+        latitude=60.3972037,
+        longitude=5.3234103,
+    )
+
+
 @app.route("/accounting_point/<string:gsrn>", methods=["GET"])
 def read_accounting_point(gsrn: str):
-    if len(gsrn) != 18 or not gsrn.isdigit():
+    if len(gsrn) != 18 or not gsrn.isascii() or not gsrn.isdigit():
         return "Invalid gsrn", 400
+
+    if gsrn.startswith(("70705", "70706")):
+        user_id = int(gsrn[5:9])
+        is_scenario = gsrn.startswith("70706")
+        mga_increment = 1 if is_scenario else int(gsrn[9:13])
+        if user_id == 0 or not 1 <= mga_increment <= 10:
+            return "Invalid local test account or MGA", 404
+
+        return dev_accounting_point(
+            gsrn, user_id, mga_increment, is_scenario or int(gsrn[16]) % 2 == 1
+        ).to_dict()
 
     test_data_suffix = gsrn[11:14]
 
