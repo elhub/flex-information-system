@@ -17,6 +17,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import no.elhub.flex.api.model.dto.generated.models.ErrorMessage
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationCreateRequest
@@ -40,6 +41,8 @@ const val SPGPA_RESOURCE = "service_providing_group_product_application"
 private const val PRODUCT_TYPE_IDS = "product_type_ids"
 private const val APPLICATION_DETAILS = "application_details"
 private const val ASSESSMENT_DETAILS = "assessment_details"
+private const val STATUS = "status"
+private const val PREQUALIFIED = "prequalified"
 
 /** An answer to the caller: the status and the JSON body. */
 private data class Answer(val status: HttpStatusCode, val body: String)
@@ -58,7 +61,7 @@ private val notUpdatable = error(
 
 /**
  * Creates and updates service providing group product applications. The request is checked against the generated
- * request model and its validation annotations, then the product types and the details are validated (SPGPA-VAL012 and SPGPA-VAL013) and the deprecated
+ * request model and its validation annotations, then the product types and the details are validated (SPGPA-VAL012, SPGPA-VAL013 and SPGPA-VAL014) and the deprecated
  * fields are mapped, and the application is written, in one transaction with the rights of the caller.
  */
 class SpgpaWriteHandler {
@@ -160,6 +163,10 @@ class SpgpaWriteHandler {
         }
         if (productTypesChanged || ASSESSMENT_DETAILS in mapped) {
             violations += ProductApplicationValidator.validateAssessmentDetails(types, effective(mapped, current, ASSESSMENT_DETAILS))
+        }
+        // the assessment is required when the request sets the status to prequalified
+        if ((mapped[STATUS] as? JsonPrimitive)?.contentOrNull == PREQUALIFIED) {
+            violations += ProductApplicationValidator.validateAssessmentRequired(types, effective(mapped, current, ASSESSMENT_DETAILS))
         }
 
         return if (violations.isEmpty()) mapped.right() else badRequest(violations.map { "${it.rule}: ${it.message}" }).left()

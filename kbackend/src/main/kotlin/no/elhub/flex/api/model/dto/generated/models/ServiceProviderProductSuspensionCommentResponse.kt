@@ -46,7 +46,7 @@ public data class ServiceProviderProductSuspensionCommentResponse(
    */
   @SerialName("content")
   @get:NotNull
-  @get:Size(max = 2_048)
+  @get:Size(max = 10_000)
   public val content: String,
   /**
    * When the resource was recorded (created or updated) in the system.

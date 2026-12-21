@@ -518,33 +518,25 @@ export type SpgpaActivePower = {
 
 export type ContactName = string;
 
-export type ContactOrganization = string;
+export type ContactOrganisation = string;
 
 export type ContactEmail = string;
 
 /**
- * Phone number without spaces. Norwegian numbers can be given with or without +47, other numbers must start with + and the country code.
- */
-export type ContactPhoneNumber = string;
-
-/**
- * Contact details of a person. At least one of the fields must be given.
+ * Contact details of a person.
  */
 export type ContactInformation = {
-  name?: ContactName;
-  organization?: ContactOrganization;
-  email?: ContactEmail;
-  phone_number?: ContactPhoneNumber;
+  name: ContactName;
+  email: ContactEmail;
 };
 
 /**
- * Contact details of a technical contact person. All of the fields are required.
+ * Contact details of a technical contact person.
  */
 export type TechnicalContactInformation = {
   name: ContactName;
-  organization: ContactOrganization;
+  organisation: ContactOrganisation;
   email: ContactEmail;
-  phone_number: ContactPhoneNumber;
 };
 
 /**

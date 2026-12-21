@@ -23,6 +23,6 @@ public data class ServiceProvidingGroupGridPrequalificationCommentUpdateRequest(
    * Free text content of the comment.
    */
   @SerialName("content")
-  @get:Size(max = 2_048)
+  @get:Size(max = 10_000)
   public val content: String? = null,
 )

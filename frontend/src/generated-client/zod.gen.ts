@@ -331,7 +331,7 @@ export const zSpgpaActivePower = z.object({
 
 export const zContactName = z.string().min(1).max(256);
 
-export const zContactOrganization = z.string().min(1).max(256);
+export const zContactOrganisation = z.string().min(1).max(256);
 
 export const zContactEmail = z
   .string()
@@ -339,30 +339,20 @@ export const zContactEmail = z
   .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
 
 /**
- * Phone number without spaces. Norwegian numbers can be given with or without +47, other numbers must start with + and the country code.
- */
-export const zContactPhoneNumber = z
-  .string()
-  .regex(/^((\+47)?(0\d{4}|[2-9]\d{7})|\+(?!47)[1-9]\d{2,14})$/);
-
-/**
- * Contact details of a person. At least one of the fields must be given.
+ * Contact details of a person.
  */
 export const zContactInformation = z.object({
-  name: zContactName.optional(),
-  organization: zContactOrganization.optional(),
-  email: zContactEmail.optional(),
-  phone_number: zContactPhoneNumber.optional(),
+  name: zContactName,
+  email: zContactEmail,
 });
 
 /**
- * Contact details of a technical contact person. All of the fields are required.
+ * Contact details of a technical contact person.
  */
 export const zTechnicalContactInformation = z.object({
   name: zContactName,
-  organization: zContactOrganization,
+  organisation: zContactOrganisation,
   email: zContactEmail,
-  phone_number: zContactPhoneNumber,
 });
 
 /**

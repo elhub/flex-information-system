@@ -31,6 +31,6 @@ public data class ControllableUnitSuspensionCommentCreateRequest(
    */
   @SerialName("content")
   @get:NotNull
-  @get:Size(max = 2_048)
+  @get:Size(max = 10_000)
   public val content: String,
 )
