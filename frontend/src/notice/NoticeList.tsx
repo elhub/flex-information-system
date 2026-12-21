@@ -88,7 +88,7 @@ export const NoticeList = () => {
     {
       header: translate("text.notice_resource"),
       render: (notice) => (
-        <BodyText size="small">{sourceText(notice.source)}</BodyText>
+        <BodyText size="small">{sourceText(notice)}</BodyText>
       ),
     },
     {
