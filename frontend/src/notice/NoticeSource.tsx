@@ -14,6 +14,7 @@ import {
   ServiceProvidingGroup,
   AccountingPoint,
   Entity,
+  Notice,
   Party,
   listAccountingPoint,
   listControllableUnit,
@@ -159,9 +160,11 @@ const groupSourceIds = (notices: { source?: string }[]) => {
   }));
 };
 
+type NoticeSourceInput = Pick<Notice, "source" | "data">;
+
 // Fetches the sources of all given notices at once, and returns a function
 // giving the display text of a notice source (null while it is loading).
-export const useNoticeSourceText = (notices: { source?: string }[]) => {
+export const useNoticeSourceText = (notices: NoticeSourceInput[]) => {
   const translate = useTranslate();
   const groups = groupSourceIds(notices);
 
@@ -184,9 +187,14 @@ export const useNoticeSourceText = (notices: { source?: string }[]) => {
     })),
   });
 
-  return (source?: string) => {
+  return ({ source, data }: NoticeSourceInput) => {
     const parsed = parseNoticeSource(source);
-    if (!parsed) return null;
+    // A missing party has no source record yet, so show the name from the data.
+    if (!parsed) {
+      return data?.kind === "notice.data.party.missing"
+        ? (data.party?.name ?? null)
+        : null;
+    }
     const { resource, id } = parsed;
     const config = sourceConfig[resource];
     if (!config) return `${resource} ${id}`;
