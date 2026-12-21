@@ -50,21 +50,16 @@ product group (see [Product Type](./product_type.md)) and then by product type
   updated at any time by the procuring system operator and the FISO.
 
 A group or product type is present in an object if, and only if, a product type
-that has it is applied for. An object is replaced as a whole when it is updated.
-The structure is described in the [API documentation](../api/v1/index.html).
+that has it is applied for. Fields shared by the product types of a group are
+given once, at the group level. An object is replaced as a whole when it is
+updated. The structure is described in the [API documentation](../api/v1/index.html).
 
-| Product type                                  | Application details                                                                                              | Assessment details                    |
-|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------|---------------------------------------|
-| `automatic_frequency_containment_normal`      | Maximum active power up and down (equal), and the fields shared by the FCR product types                         | Maximum active power up and down      |
-| `automatic_frequency_containment_disturbance` | Maximum active power up and down                                                                                 | Maximum active power up and down      |
-| `manual_frequency_restoration`                | Maximum active power up and down, ramping capability and ramping description                                     | None                                  |
-
-The fields shared by the FCR product types are given once, and are the contact
-information, `limited_energy_reservoir`, `variable_production_consumption` and
-`planned_prequalification_test_date`. Applications for other product types have
-no details.
-
-Only a single product type, or FCR-N together with FCR-D, can be applied for.
+| Product group                     | Product type                                  | Application details                                                                                                                                                          | Assessment details                                                |
+|-----------------------------------|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| `automatic_frequency_containment` | All product types in the group                | `service_provider_contact_information`, `technical_contact_information`, `limited_energy_reservoir`, `variable_production_consumption`, `planned_prequalification_test_date` | No shared fields                                                  |
+| `automatic_frequency_containment` | `automatic_frequency_containment_normal`      | `maximum_active_power_up`, `maximum_active_power_down` (equal)                                                                                                            | `maximum_active_power_up`, `maximum_active_power_down` (equal) |
+| `automatic_frequency_containment` | `automatic_frequency_containment_disturbance` | `maximum_active_power_up`, `maximum_active_power_down`                                                                                                                    | `maximum_active_power_up`, `maximum_active_power_down`         |
+| `manual_frequency_restoration`    | `manual_frequency_restoration`                | `maximum_active_power_up`, `maximum_active_power_down`, `ramping_capability`, `ramping_description`                                                                       | No assessment                                                     |
 
 ## Relevant links
 
@@ -98,22 +93,22 @@ Only a single product type, or FCR-N together with FCR-D, can be applied for.
 
 ## Validation Rules
 
-| Validation rule key | Validation rule                                                                                                                                               | Status |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|
-| SPGPA-VAL001        | Product applications can only be created on active SPGs.                                                                                                      | DONE   |
-| SPGPA-VAL002        | Product applications can only be created on active system operator product types.                                                                             | DONE   |
-| SPGPA-VAL003        | The SP opening the product application must be qualified by the SO or have an ongoing qualification for all the product types.                                | DONE   |
-| SPGPA-VAL004        | If `status` is set to `prequalified`, then `prequalified_at` and `prequalification_expires_at` must already be specified in the resource or the request.      | DONE   |
-| SPGPA-VAL005        | If `status` is set to `verified`, then `verified_at` must already be specified in the resource or the request.                                                | DONE   |
-| SPGPA-VAL006        | If `status` is set to `rejected`, then `prequalified_at`, `verified_at` and `prequalification_expires_at` must be unset in the resource or by the request.    | DONE   |
-| SPGPA-VAL007        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration and there are no `application_details`, then `ramping_capability` must be set         | DONE   |
-| SPGPA-VAL008        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration and there are no `application_details`, then `ramping_description` must be set        | DONE   |
-| SPGPA-VAL009        | `product_type_ids` must not be empty.                                                                                                                         | DONE   |
-| SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                                                       | DONE   |
-| SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.                                  | DONE   |
-| SPGPA-VAL012        | `product_type_ids` must be a single product type, or an allowed combination of product types: FCR-N and FCR-D.                                                | DONE   |
-| SPGPA-VAL013        | `application_details` and `assessment_details` must match `product_type_ids` and be valid, see the product-specific details.                                  | DONE   |
-| SPGPA-VAL014        | When `status` is set to `prequalified`, `assessment_details` must be specified in the resource or the request, for the product types that have an assessment. | DONE   |
+| Validation rule key | Validation rule                                                                                                                                                                                                            | Status |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------|
+| SPGPA-VAL001        | Product applications can only be created on active SPGs.                                                                                                                                                                   | DONE   |
+| SPGPA-VAL002        | Product applications can only be created on active system operator product types.                                                                                                                                          | DONE   |
+| SPGPA-VAL003        | The SP opening the product application must be qualified by the SO or have an ongoing qualification for all the product types.                                                                                             | DONE   |
+| SPGPA-VAL004        | If `status` is set to `prequalified`, then `prequalified_at` and `prequalification_expires_at` must already be specified in the resource or the request.                                                                   | DONE   |
+| SPGPA-VAL005        | If `status` is set to `verified`, then `verified_at` must already be specified in the resource or the request.                                                                                                             | DONE   |
+| SPGPA-VAL006        | If `status` is set to `rejected`, then `prequalified_at`, `verified_at` and `prequalification_expires_at` must be unset in the resource or by the request.                                                                 | DONE   |
+| SPGPA-VAL007        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration and there are no `application_details`, then `ramping_capability` must be set                                                                      | DONE   |
+| SPGPA-VAL008        | Deprecated. If `product_type_ids` contains Manual Frequency Restoration and there are no `application_details`, then `ramping_description` must be set                                                                     | DONE   |
+| SPGPA-VAL009        | `product_type_ids` must not be empty.                                                                                                                                                                                      | DONE   |
+| SPGPA-VAL010        | Product types can be applied for only once per SPG and system operator.                                                                                                                                                    | DONE   |
+| SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.                                                                                               | DONE   |
+| SPGPA-VAL012        | `product_type_ids` must be a single product type, or an allowed combination of product types: FCR-N and FCR-D.                                                                                                             | DONE   |
+| SPGPA-VAL013        | `application_details` and `assessment_details` must match `product_type_ids` and be valid, see the product-specific details.                                                                                               | DONE   |
+| SPGPA-VAL014        | If `status` is set to `prequalified` and `product_type_ids` contains a product type with assessment details, then `assessment_details` must be specified in the resource or the request, see the product-specific details. | DONE   |
 
 ## Notifications
 
