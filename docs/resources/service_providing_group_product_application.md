@@ -50,21 +50,16 @@ product group (see [Product Type](./product_type.md)) and then by product type
   updated at any time by the procuring system operator and the FISO.
 
 A group or product type is present in an object if, and only if, a product type
-that has it is applied for. An object is replaced as a whole when it is updated.
-The structure is described in the [API documentation](../api/v1/index.html).
+that has it is applied for. Fields shared by the product types of a group are
+given once, at the group level. An object is replaced as a whole when it is
+updated. The structure is described in the [API documentation](../api/v1/index.html).
 
-| Product type                                  | Application details                                                                                              | Assessment details                    |
-|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------|---------------------------------------|
-| `automatic_frequency_containment_normal`      | Maximum active power up and down (equal), and the fields shared by the FCR product types                         | Maximum active power up and down      |
-| `automatic_frequency_containment_disturbance` | Maximum active power up and down                                                                                 | Maximum active power up and down      |
-| `manual_frequency_restoration`                | Maximum active power up and down, ramping capability and ramping description                                     | None                                  |
-
-The fields shared by the FCR product types are given once, and are the contact
-information, `limited_energy_reservoir`, `variable_production_consumption` and
-`planned_prequalification_test_date`. Applications for other product types have
-no details.
-
-Only a single product type, or FCR-N together with FCR-D, can be applied for.
+| Product group                     | Product type                                  | Application details                                                                                                                                                          | Assessment details                                                |
+|-----------------------------------|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| `automatic_frequency_containment` | All product types in the group                | `service_provider_contact_information`, `technical_contact_information`, `limited_energy_reservoir`, `variable_production_consumption`, `planned_prequalification_test_date` | No shared fields                                                  |
+| `automatic_frequency_containment` | `automatic_frequency_containment_normal`      | `maximum_active_power_up`, `maximum_active_power_down` (equal)                                                                                                            | `maximum_active_power_up`, `maximum_active_power_down` (equal) |
+| `automatic_frequency_containment` | `automatic_frequency_containment_disturbance` | `maximum_active_power_up`, `maximum_active_power_down`                                                                                                                    | `maximum_active_power_up`, `maximum_active_power_down`         |
+| `manual_frequency_restoration`    | `manual_frequency_restoration`                | `maximum_active_power_up`, `maximum_active_power_down`, `ramping_capability`, `ramping_description`                                                                       | No assessment                                                     |
 
 ## Relevant links
 
@@ -90,8 +85,8 @@ Only a single product type, or FCR-N together with FCR-D, can be applied for.
 | <a name="field-created_at" href="#field-created_at">created_at</a>                                                       | When the application was first created.                                                                                           | date-time<br/>Read only                                                                                                                              |                                                                   |
 | <a name="field-complete_at" href="#field-complete_at">complete_at</a>                                                    | When the application was last marked complete by the procuring system operator.                                                   | date-time                                                                                                                                            |                                                                   |
 | <a name="field-requested_at" href="#field-requested_at">requested_at</a>                                                 | When the product application was put to requested.                                                                                | date-time                                                                                                                                            |                                                                   |
-| <a name="field-application_details" href="#field-application_details">application_details</a>                            | What the service provider applies for, keyed by product group and then by product type.                                           | <br/>Object                                                                                                                                          |                                                                   |
-| <a name="field-assessment_details" href="#field-assessment_details">assessment_details</a>                               | The response of the procuring system operator, keyed by product group and then by product type.                                   | <br/>Object                                                                                                                                          |                                                                   |
+| <a name="field-application_details" href="#field-application_details">application_details</a>                            | What the service provider applies for, keyed by product group and then by product type.                                           |                                                                                                                                                      |                                                                   |
+| <a name="field-assessment_details" href="#field-assessment_details">assessment_details</a>                               | The response of the procuring system operator, keyed by product group and then by product type.                                   |                                                                                                                                                      |                                                                   |
 | <a name="field-recorded_at" href="#field-recorded_at">recorded_at</a>                                                    | When the resource was recorded (created or updated) in the system.                                                                | date-time<br/>Read only                                                                                                                              |                                                                   |
 | <a name="field-recorded_by" href="#field-recorded_by">recorded_by</a>                                                    | The identity that recorded the resource.                                                                                          | bigint<br/>Read only                                                                                                                                 |                                                                   |
 
@@ -112,7 +107,7 @@ Only a single product type, or FCR-N together with FCR-D, can be applied for.
 | SPGPA-VAL011        | When `status` is different from `requested` or `rejected`, then `complete_at` must be set in the resource or by the request.     | DONE   |
 | SPGPA-VAL012        | `product_type_ids` must be a single product type, or an allowed combination of product types: FCR-N and FCR-D.                    | DONE   |
 | SPGPA-VAL013        | `application_details` and `assessment_details` must match `product_type_ids` and be valid, see the product-specific details.     | DONE   |
-| SPGPA-VAL014        | When `status` is set to `prequalified`, `assessment_details` must be specified in the resource or the request, for the product types that have an assessment. | DONE   |
+| SPGPA-VAL014        | If `status` is set to `prequalified` and `product_type_ids` contains a product type with assessment details, then `assessment_details` must be specified in the resource or the request, see the product-specific details. | DONE   |
 
 ## Notifications
 
