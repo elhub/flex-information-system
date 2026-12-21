@@ -1,7 +1,13 @@
 import { ReactElement, useEffect, useMemo } from "react";
-import { usePermissions, useTranslate } from "ra-core";
+import { useGetIdentity, usePermissions, useTranslate } from "ra-core";
 import { useFormContext, useWatch } from "react-hook-form";
-import { Heading, VerticalSpace } from "../../../components/ui";
+import {
+  Combobox,
+  FormItem,
+  FormItemLabel,
+  Heading,
+  VerticalSpace,
+} from "../../../components/ui";
 import {
   DateInput,
   EnumInput,
@@ -13,6 +19,7 @@ import {
 import { Permissions } from "../../../auth/permissions";
 import { useCreateOrUpdate } from "../../../auth";
 import { useProductTypes } from "../../../product_type/components";
+import { usePartyMemberships } from "../../../party/membership/usePartyMemberships";
 import {
   DetailsLayout,
   FCR_GROUP,
@@ -163,6 +170,100 @@ const ContactInputs = ({
   );
 };
 
+// The administrative contact is one of the members of the party.
+const ServiceProviderContactInputs = ({
+  path,
+  title,
+}: {
+  path: string;
+  title: string;
+}) => {
+  const translate = useTranslate();
+  const { permissions } = usePermissions<Permissions>();
+  const { data: identity } = useGetIdentity();
+  const canReadMembers = !!permissions?.allow("party_membership", "read");
+  const partyId = canReadMembers ? identity?.partyID : undefined;
+  const { data: memberships } = usePartyMemberships(partyId);
+  const { setValue } = useFormContext();
+  const email = useWatch({ name: `${path}.email` }) as string | undefined;
+  const canWrite = useCanWriteApplicationDetails();
+
+  if (!canReadMembers || !partyId) {
+    return (
+      <ContactInputs
+        path={path}
+        title={title}
+        fields={SERVICE_PROVIDER_CONTACT_FIELDS}
+        required
+      />
+    );
+  }
+
+  const members = (memberships ?? []).flatMap((membership) =>
+    membership.entity?.business_id_type === "email" ? [membership.entity] : [],
+  );
+  if (members.length === 0) {
+    return (
+      <ContactInputs
+        path={path}
+        title={title}
+        fields={SERVICE_PROVIDER_CONTACT_FIELDS}
+        required
+      />
+    );
+  }
+
+  const options = members.map((entity) => ({
+    value: entity.business_id,
+    label: entity.name + " (" + entity.business_id + ")",
+  }));
+  const selectedOption = options.find((option) => option.value === email);
+
+  const select = (businessId: string) => {
+    const entity = members.find((member) => member.business_id === businessId);
+    if (!entity) return;
+    setValue(`${path}.name`, entity.name, { shouldDirty: true });
+    setValue(`${path}.email`, entity.business_id, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Heading level={5} size="small">
+        {title}
+      </Heading>
+      <FormItem>
+        <FormItemLabel size="large">
+          {translate("text.spgpa_details.contact.select")}
+        </FormItemLabel>
+        <Combobox
+          size="large"
+          options={options}
+          selectedOptions={selectedOption ? [selectedOption] : []}
+          onToggleSelected={(value, isSelected) => {
+            if (isSelected) select(value);
+          }}
+          disabled={!canWrite}
+        />
+      </FormItem>
+      {SERVICE_PROVIDER_CONTACT_FIELDS.map(({ name, type }) => (
+        <TextInput
+          key={name}
+          source={`${path}.${name}`}
+          permissionSource={PERMISSION_SOURCE}
+          overrideLabel={translate(`text.spgpa_details.contact.${name}`)}
+          type={type}
+          tooltip={false}
+          required
+          disabled
+        />
+      ))}
+    </div>
+  );
+};
+
 const FcrGroupInputs = ({ sections }: { sections: string[] }) => {
   const translate = useTranslate();
   const path = `${DETAILS}.${FCR_GROUP}`;
@@ -174,11 +275,9 @@ const FcrGroupInputs = ({ sections }: { sections: string[] }) => {
 
   return (
     <>
-      <ContactInputs
+      <ServiceProviderContactInputs
         path={`${path}.service_provider_contact_information`}
         title={label("service_provider_contact_information")}
-        fields={SERVICE_PROVIDER_CONTACT_FIELDS}
-        required={false}
       />
       <ContactInputs
         path={`${path}.technical_contact_information`}

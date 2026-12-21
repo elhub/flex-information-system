@@ -22,39 +22,29 @@ const requiredText = z.string().trim().min(1, "Required").max(512);
 const trimmed = (value: unknown) =>
   typeof value === "string" ? value.trim() : value;
 
-const emptyToUndefined = (value: unknown) => {
-  const text = trimmed(value);
-  return text === "" || text === null ? undefined : text;
-};
-
 // A missing contact is validated as an empty one, so that the errors are shown on its fields.
 const orEmpty = (value: unknown) => value ?? {};
 
-const contactName = z.string().max(256);
+const contactName = z.preprocess(
+  trimmed,
+  z.string().min(1, "Required").max(256),
+);
+const contactEmail = z.preprocess(
+  trimmed,
+  z.string().min(1, "Required").pipe(zContactEmail),
+);
 
-// The service provider contact is optional, and so are its fields. A contact without any field is left out,
-// since the API requires at least one field when the contact is given.
-const serviceProviderContact = z
-  .preprocess(
-    orEmpty,
-    z.object({
-      name: z.preprocess(emptyToUndefined, contactName.optional()),
-      email: z.preprocess(emptyToUndefined, zContactEmail.optional()),
-    }),
-  )
-  .transform((contact) =>
-    Object.values(contact).some((value) => value != null) ? contact : undefined,
-  );
+const serviceProviderContact = z.preprocess(
+  orEmpty,
+  z.object({ name: contactName, email: contactEmail }),
+);
 
 const technicalContact = z.preprocess(
   orEmpty,
   z.object({
-    name: z.preprocess(trimmed, z.string().min(1, "Required").max(256)),
+    name: contactName,
     organisation: z.preprocess(trimmed, z.string().min(1, "Required").max(256)),
-    email: z.preprocess(
-      trimmed,
-      z.string().min(1, "Required").pipe(zContactEmail),
-    ),
+    email: contactEmail,
   }),
 );
 
