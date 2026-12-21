@@ -8,7 +8,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import no.elhub.flex.api.model.dto.generated.models.ContactInformation
 import no.elhub.flex.api.model.dto.generated.models.SpgpaActivePower
 import no.elhub.flex.api.model.dto.generated.models.SpgpaApplicationDetails
 import no.elhub.flex.api.model.dto.generated.models.SpgpaAssessmentDetails
@@ -67,8 +66,7 @@ object ProductApplicationValidator {
         val mfrr = decoded.manualFrequencyRestoration?.manualFrequencyRestoration
         val values = power("$APPLICATION_DETAILS.$FCR_GROUP.$FCR_NORMAL", fcr?.automaticFrequencyContainmentNormal, equal = true) +
             power("$APPLICATION_DETAILS.$FCR_GROUP.$FCR_DISTURBANCE", fcr?.automaticFrequencyContainmentDisturbance) +
-            power("$APPLICATION_DETAILS.$MFRR_GROUP.$MFRR", mfrr?.let { SpgpaActivePower(it.maximumActivePowerUp, it.maximumActivePowerDown) }) +
-            serviceProviderContact(fcr?.serviceProviderContactInformation)
+            power("$APPLICATION_DETAILS.$MFRR_GROUP.$MFRR", mfrr?.let { SpgpaActivePower(it.maximumActivePowerUp, it.maximumActivePowerDown) })
         return (compareSections(APPLICATION_DETAILS, expected, decoded.sections()) + values).map { Violation(VAL013, it) }
     }
 
@@ -167,10 +165,4 @@ object ProductApplicationValidator {
             // serialization errors are illegal argument exceptions, as are numbers that cannot be read
             Violation(VAL013, "$root is not valid: ${e.message.orEmpty().replace(Regex("""'[\w.]*\.(\w+)'"""), "'$1'")}").left()
         }
-}
-
-/** The service provider contact has at least one field, which is `minProperties` in the OpenAPI document. */
-private fun serviceProviderContact(contact: ContactInformation?): List<String> {
-    if (contact == null || listOfNotNull(contact.name, contact.email).isNotEmpty()) return emptyList()
-    return listOf("$APPLICATION_DETAILS.$FCR_GROUP.service_provider_contact_information must have at least one field")
 }

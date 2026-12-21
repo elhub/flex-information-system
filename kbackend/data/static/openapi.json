@@ -975,7 +975,10 @@
                 "type": "object",
                 "description": "Contact details of a person.",
                 "additionalProperties": false,
-                "minProperties": 1,
+                "required": [
+                    "name",
+                    "email"
+                ],
                 "properties": {
                     "name": {
                         "$ref": "#/components/schemas/contact_name"
@@ -1011,6 +1014,7 @@
                 "description": "Application details of the group Automatic Frequency Containment. The sections are present if and only if the matching product type is applied for.",
                 "additionalProperties": false,
                 "required": [
+                    "service_provider_contact_information",
                     "technical_contact_information",
                     "limited_energy_reservoir",
                     "variable_production_consumption",

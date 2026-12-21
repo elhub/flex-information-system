@@ -17,8 +17,9 @@ public data class SpgpaApplicationDetailsFcr(
    * Contact details of a person.
    */
   @SerialName("service_provider_contact_information")
+  @get:NotNull
   @get:Valid
-  public val serviceProviderContactInformation: ContactInformation? = null,
+  public val serviceProviderContactInformation: ContactInformation,
   /**
    * Contact details of a technical contact person.
    */
