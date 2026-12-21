@@ -41,7 +41,10 @@ const base = {
 };
 
 const fcrGroup = {
-  service_provider_contact_information: { name: "Kari" },
+  service_provider_contact_information: {
+    name: "Kari",
+    email: "kari@example.org",
+  },
   technical_contact_information: {
     name: "Ola",
     organisation: "Example AS",
@@ -134,53 +137,32 @@ describe("the product application form", () => {
     expect(invalidErrors.email.message).toBe("Wrong format");
   });
 
-  it("leaves out a service provider contact without fields, and omits the empty fields", async () => {
-    const none = await resolve({
+  it("requires the name and the email of the service provider contact", async () => {
+    const group = (contact: unknown) => ({
       ...base,
       product_type_ids: [6],
       application_details: {
         [FCR_GROUP]: {
           ...fcrGroup,
-          service_provider_contact_information: { name: " ", email: "" },
+          service_provider_contact_information: contact,
         },
       },
     });
-    expect(none.errors).toEqual({});
-    expect(
-      none.values.application_details[FCR_GROUP]
-        .service_provider_contact_information,
-    ).toBeUndefined();
+    const contactErrors = (result: Awaited<ReturnType<typeof resolve>>) =>
+      (result.errors.application_details as any)?.[FCR_GROUP]
+        ?.service_provider_contact_information;
 
-    const missing = await resolve({
-      ...base,
-      product_type_ids: [6],
-      application_details: {
-        [FCR_GROUP]: {
-          ...fcrGroup,
-          service_provider_contact_information: undefined,
-        },
-      },
-    });
-    expect(missing.errors).toEqual({});
+    for (const contact of [undefined, { name: " ", email: "" }]) {
+      const errors = contactErrors(await resolve(group(contact)));
+      expect(errors.name.message).toBe("Required");
+      expect(errors.email.message).toBe("Required");
+    }
 
-    const some = await resolve({
-      ...base,
-      product_type_ids: [6],
-      application_details: {
-        [FCR_GROUP]: {
-          ...fcrGroup,
-          service_provider_contact_information: {
-            name: "",
-            email: "kari@example.org",
-          },
-        },
-      },
-    });
-    expect(some.errors).toEqual({});
-    expect(
-      some.values.application_details[FCR_GROUP]
-        .service_provider_contact_information,
-    ).toEqual({ email: "kari@example.org" });
+    const onlyEmail = contactErrors(
+      await resolve(group({ name: "", email: "kari@example.org" })),
+    );
+    expect(onlyEmail.name.message).toBe("Required");
+    expect(onlyEmail.email).toBeUndefined();
   });
 
   it("sends the one FCR-N power field as both power up and down", async () => {
