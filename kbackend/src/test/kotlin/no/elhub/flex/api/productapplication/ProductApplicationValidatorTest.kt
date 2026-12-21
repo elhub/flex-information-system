@@ -18,7 +18,7 @@ private fun power(up: Int, down: Int) = """{"maximum_active_power_up": $up, "max
 private fun fcr(
     normal: String? = power(12, 12),
     disturbance: String? = null,
-    serviceProviderContact: String? = """{"name": "Kari"}""",
+    serviceProviderContact: String? = """{"name": "Kari", "email": "kari@example.org"}""",
     technicalContact: String =
         """{"name": "Ola", "organisation": "Example AS", "email": "ola@example.org"}""",
 ) = Json.parseToJsonElement(
@@ -72,11 +72,9 @@ class ProductApplicationValidatorTest : FunSpec({
                 listOf("application_details.automatic_frequency_containment.automatic_frequency_containment_disturbance is not allowed without product type automatic_frequency_containment_disturbance")
         }
 
-        test("need at least one field of the service provider contact when given, and all fields of the technical contact") {
-            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = "{}")).map { it.message } shouldBe
-                listOf("application_details.automatic_frequency_containment.service_provider_contact_information must have at least one field")
-            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = """{"email": "kari@example.org"}""")).shouldBeEmpty()
-            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = null)).shouldBeEmpty()
+        test("need all fields of the service provider contact and of the fields of the technical contact") {
+            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = """{"name": "Kari"}""")).single().message shouldContain "ContactInformation"
+            ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(serviceProviderContact = null)).single().message shouldContain "service_provider_contact_information' is required"
             ProductApplicationValidator.validateApplicationDetails(listOf(fcrNormal), fcr(technicalContact = """{"name": "Ola"}""")).single().message shouldContain "TechnicalContactInformation"
         }
 
