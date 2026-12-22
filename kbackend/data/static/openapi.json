@@ -6749,7 +6749,8 @@
                                 "type": "null"
                             }
                         ],
-                        "nullable": true
+                        "nullable": true,
+                        "deprecated": true
                     },
                     "ramping_description": {
                         "deprecated": true,
@@ -6895,7 +6896,8 @@
                                 "type": "null"
                             }
                         ],
-                        "nullable": true
+                        "nullable": true,
+                        "deprecated": true
                     },
                     "ramping_description": {
                         "deprecated": true,
@@ -7053,7 +7055,8 @@
                                 "type": "null"
                             }
                         ],
-                        "nullable": true
+                        "nullable": true,
+                        "deprecated": true
                     },
                     "ramping_description": {
                         "deprecated": true,
@@ -10203,7 +10206,8 @@
                                 "type": "null"
                             }
                         ],
-                        "nullable": true
+                        "nullable": true,
+                        "deprecated": true
                     },
                     "ramping_description": {
                         "deprecated": true,
