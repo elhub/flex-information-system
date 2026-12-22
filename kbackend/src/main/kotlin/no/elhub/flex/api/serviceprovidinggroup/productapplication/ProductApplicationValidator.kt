@@ -1,10 +1,10 @@
-package no.elhub.flex.api.productapplication
+package no.elhub.flex.api.serviceprovidinggroup.productapplication
 
 import no.elhub.flex.api.model.dto.generated.models.SpgpaActivePower
 import no.elhub.flex.api.model.dto.generated.models.SpgpaApplicationDetails
 import no.elhub.flex.api.model.dto.generated.models.SpgpaAssessmentDetails
-import no.elhub.flex.api.productapplication.ApplicationProductType.FCR_DISTURBANCE
-import no.elhub.flex.api.productapplication.ApplicationProductType.FCR_NORMAL
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.ApplicationProductType.FCR_DISTURBANCE
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.ApplicationProductType.FCR_NORMAL
 
 /** A broken validation rule, with the id of the rule as in the documentation of the resource. */
 data class Violation(val rule: String, val message: String)

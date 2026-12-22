@@ -1,4 +1,4 @@
-package no.elhub.flex.api.productapplication
+package no.elhub.flex.api.serviceprovidinggroup.productapplication
 
 /** A product type as the validation of product applications sees it. */
 data class ProductTypeRef(val id: Long, val businessId: String, val group: String)

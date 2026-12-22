@@ -16,7 +16,8 @@ import no.elhub.flex.api.model.dto.generated.models.ErrorMessage
 import no.elhub.flex.api.model.dto.generated.models.ServiceProviderProductApplicationStatus
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationResponse
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupStatus
-import no.elhub.flex.api.productapplication.ApplicationProductType
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.ApplicationProductType
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.ProductGroup
 import no.elhub.flex.testutil.SeedScope
 import no.elhub.flex.testutil.TestPartyRole
 import no.elhub.flex.testutil.Triggers

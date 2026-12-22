@@ -1,4 +1,4 @@
-package no.elhub.flex.api.routes.productapplication
+package no.elhub.flex.api.routes.serviceprovidinggroup.productapplication
 
 import arrow.core.Either
 import arrow.core.left
@@ -20,12 +20,12 @@ import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProduct
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationUpdateRequest
 import no.elhub.flex.api.model.dto.generated.models.SpgpaApplicationDetails
 import no.elhub.flex.api.model.dto.generated.models.SpgpaAssessmentDetails
-import no.elhub.flex.api.productapplication.LegacyApplicationMapping
-import no.elhub.flex.api.productapplication.ProductApplicationValidator
-import no.elhub.flex.api.productapplication.ProductTypeRef
-import no.elhub.flex.api.productapplication.VAL013
-import no.elhub.flex.api.productapplication.Violation
-import no.elhub.flex.api.productapplication.db.SpgpaWriteRepository
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.LegacyApplicationMapping
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.ProductApplicationValidator
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.ProductTypeRef
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.VAL013
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.Violation
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.db.SpgpaWriteRepository
 import no.elhub.flex.api.util.pathParameter
 import no.elhub.flex.api.validation.decodeStrict
 import no.elhub.flex.api.validation.validateRequest

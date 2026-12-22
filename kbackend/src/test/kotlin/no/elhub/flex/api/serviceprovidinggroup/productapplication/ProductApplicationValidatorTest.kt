@@ -1,4 +1,4 @@
-package no.elhub.flex.api.productapplication
+package no.elhub.flex.api.serviceprovidinggroup.productapplication
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty

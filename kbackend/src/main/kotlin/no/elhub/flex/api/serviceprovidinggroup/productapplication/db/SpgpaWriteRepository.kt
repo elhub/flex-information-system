@@ -1,11 +1,11 @@
-package no.elhub.flex.api.productapplication.db
+package no.elhub.flex.api.serviceprovidinggroup.productapplication.db
 
 import arrow.core.Either
 import arrow.core.raise.either
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import no.elhub.flex.api.productapplication.ProductTypeRef
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.ProductTypeRef
 import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.DatabaseError
 import no.elhub.flex.shared.db.FlexTransaction.flexTransaction

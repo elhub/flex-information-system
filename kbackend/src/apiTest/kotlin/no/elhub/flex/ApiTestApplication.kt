@@ -29,8 +29,6 @@ import no.elhub.flex.api.party.PartyService
 import no.elhub.flex.api.party.PartyServiceImpl
 import no.elhub.flex.api.party.db.PartyRepositoryImpl
 import no.elhub.flex.api.postgrest.PostgrestClient
-import no.elhub.flex.api.productapplication.db.SpgpaWriteRepository
-import no.elhub.flex.api.productapplication.db.SpgpaWriteRepositoryImpl
 import no.elhub.flex.api.routes.attachment.attachmentRoutes
 import no.elhub.flex.api.routes.controllableunit.ControllableUnitLookup
 import no.elhub.flex.api.routes.controllableunit.controllableUnitRoutes
@@ -41,8 +39,10 @@ import no.elhub.flex.api.routes.data.dataApiRoutes
 import no.elhub.flex.api.routes.entity.EntityLookup
 import no.elhub.flex.api.routes.entity.entityRoutes
 import no.elhub.flex.api.routes.notFoundRoute
-import no.elhub.flex.api.routes.productapplication.SpgpaWriteHandler
-import no.elhub.flex.api.routes.productapplication.productApplicationRoutes
+import no.elhub.flex.api.routes.serviceprovidinggroup.productapplication.SpgpaWriteHandler
+import no.elhub.flex.api.routes.serviceprovidinggroup.productapplication.productApplicationRoutes
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.db.SpgpaWriteRepository
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.db.SpgpaWriteRepositoryImpl
 import no.elhub.flex.auth.plugin.configureAuthentication
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.config.Tracing
