@@ -3258,6 +3258,9 @@ export type ServiceProvidingGroupProductApplicationUpdateRequest = {
    * When the product application was last verified.
    */
   verified_at?: string | null;
+  /**
+   * @deprecated
+   */
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
@@ -3326,6 +3329,9 @@ export type ServiceProvidingGroupProductApplicationCreateRequest = {
    * When the product application was last verified.
    */
   verified_at?: string | null;
+  /**
+   * @deprecated
+   */
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
@@ -3398,6 +3404,9 @@ export type ServiceProvidingGroupProductApplication = {
    * When the product application was last verified.
    */
   verified_at?: string;
+  /**
+   * @deprecated
+   */
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
@@ -4845,6 +4854,9 @@ export type ServiceProvidingGroupProductApplicationHistory = {
    * When the product application was last verified.
    */
   verified_at?: string;
+  /**
+   * @deprecated
+   */
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
@@ -6136,6 +6148,9 @@ export type ServiceProvidingGroupProductApplicationWritable = {
    * When the product application was last verified.
    */
   verified_at?: string;
+  /**
+   * @deprecated
+   */
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
@@ -7108,6 +7123,9 @@ export type ServiceProvidingGroupProductApplicationHistoryWritable = {
    * When the product application was last verified.
    */
   verified_at?: string;
+  /**
+   * @deprecated
+   */
   ramping_capability?: ServiceProvidingGroupProductApplicationRampingCapability | null;
   /**
    * Free text description of ramping details. Only required for product Manual Frequency Restoration (mFRR).
