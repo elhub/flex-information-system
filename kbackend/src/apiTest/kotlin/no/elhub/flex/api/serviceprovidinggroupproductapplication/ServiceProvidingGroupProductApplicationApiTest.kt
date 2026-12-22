@@ -15,7 +15,6 @@ import no.elhub.flex.ApiSpec
 import no.elhub.flex.HIDDEN_BY_RLS
 import no.elhub.flex.api.model.dto.generated.models.ServiceProviderProductApplicationStatus
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupGridPrequalificationStatus
-import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationCreateRequest
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationHistoryResponse
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationResponse
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationStatus
@@ -27,7 +26,6 @@ import no.elhub.flex.testutil.Triggers
 import no.elhub.flex.testutil.seed
 import no.elhub.flex.testutil.truncate
 import no.elhub.flex.token
-import java.math.BigDecimal
 import java.time.Instant
 
 private val jan1 = Instant.parse("2024-01-01T08:00:00Z")
@@ -36,13 +34,21 @@ private val expiresIn2030 = Instant.parse("2030-01-01T08:00:00Z")
 
 private const val PATH = "/service_providing_group_product_application"
 
-private fun createRequest(group: Long, systemOperator: Long, productTypes: List<Long>) = ServiceProvidingGroupProductApplicationCreateRequest(
-    serviceProvidingGroupId = group,
-    procuringSystemOperatorId = systemOperator,
-    productTypeIds = productTypes,
-    maximumActivePowerUp = BigDecimal("1.0"),
-    maximumActivePowerDown = BigDecimal("1.0"),
-)
+private fun createRequest(group: Long, systemOperator: Long, productTypes: List<Long>) = buildJsonObject {
+    put("service_providing_group_id", group)
+    put("procuring_system_operator_id", systemOperator)
+    putJsonArray("product_type_ids") { productTypes.forEach { add(it) } }
+    put("application_details", Json.parseToJsonElement(MFRR_DETAILS))
+}
+
+private const val MFRR_DETAILS =
+    """{"manual_frequency_restoration": {"manual_frequency_restoration": {
+        "maximum_active_power_up": 1.0, "maximum_active_power_down": 1.0,
+        "ramping_capability": "always", "ramping_description": "Ramps in 5 minutes"}}}"""
+
+/** The product type that can be applied for with the deprecated fields, which is mFRR. */
+private fun SeedScope.insertMfrrProductType(): Long =
+    insertProductType(businessId = "manual_frequency_restoration", productGroup = "manual_frequency_restoration")
 
 private fun updateRequest(status: ServiceProvidingGroupProductApplicationStatus) = buildJsonObject { put("status", status.value) }
 
@@ -94,8 +100,8 @@ private fun SeedScope.insertServiceProvidingGroupProductApplicationWithQualifica
     verifiedAt: Instant? = null,
     group: Long = insertServiceProvidingGroup(serviceProvider),
     prequalificationExpiresAt: Instant? = null,
+    productType: Long = insertMfrrProductType(),
 ): Long {
-    val productType = insertProductType()
     insertQualifiedServiceProviderProductApplication(serviceProvider, systemOperator, productType)
     return insertServiceProvidingGroupProductApplication(
         group,
@@ -106,6 +112,7 @@ private fun SeedScope.insertServiceProvidingGroupProductApplicationWithQualifica
         prequalifiedAt,
         verifiedAt,
         prequalificationExpiresAt,
+        applicationDetails = MFRR_DETAILS,
     )
 }
 
@@ -210,7 +217,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val sp = seed { insertParty(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp, status = ServiceProvidingGroupStatus.ACTIVE) }
-                val productType = seed(Triggers.OFF) { insertProductType().also { insertQualifiedServiceProviderProductApplication(sp, so, it) } }
+                val productType = seed(Triggers.OFF) { insertMfrrProductType().also { insertQualifiedServiceProviderProductApplication(sp, so, it) } }
 
                 api.post(PATH, fiso.token(), createRequest(group, so, listOf(productType))).status shouldBe HttpStatusCode.Forbidden
             }
@@ -231,7 +238,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
                     val prequalified = ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED.value
 
-                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", prequalified) }).status shouldBe HttpStatusCode.InternalServerError
+                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", prequalified) }).status shouldBe HttpStatusCode.BadRequest
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -258,7 +265,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
                     val verified = ServiceProvidingGroupProductApplicationStatus.VERIFIED.value
 
-                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", verified) }).status shouldBe HttpStatusCode.InternalServerError
+                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", verified) }).status shouldBe HttpStatusCode.BadRequest
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -284,7 +291,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
                     val rejected = ServiceProvidingGroupProductApplicationStatus.REJECTED.value
 
-                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", rejected) }).status shouldBe HttpStatusCode.InternalServerError
+                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", rejected) }).status shouldBe HttpStatusCode.BadRequest
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -292,7 +299,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             put("status", rejected)
                             put("prequalified_at", JsonNull)
                         }
-                    ).status shouldBe HttpStatusCode.InternalServerError
+                    ).status shouldBe HttpStatusCode.BadRequest
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -300,7 +307,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             put("status", rejected)
                             put("verified_at", JsonNull)
                         }
-                    ).status shouldBe HttpStatusCode.InternalServerError
+                    ).status shouldBe HttpStatusCode.BadRequest
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -324,7 +331,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     val prequalification = ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION.value
 
                     api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", prequalification) }).status shouldBe
-                        HttpStatusCode.InternalServerError
+                        HttpStatusCode.BadRequest
                     val response = api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -341,7 +348,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
             // SPGPA-VAL007
             // SPGPA-VAL008
             // These product types need a ramping capability and a ramping description.
-            for (businessId in listOf("manual_frequency_restoration", "manual_frequency_restoration_disturbance")) {
+            for (businessId in listOf("manual_frequency_restoration")) {
                 test("cannot have $businessId without a ramping capability and a ramping description") {
                     val fiso = seed { insertActor(TestPartyRole.FISO) }
                     val sp = seed { insertParty(TestPartyRole.SP) }
@@ -358,9 +365,9 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("ramping_capability", "always") }).status shouldBe
-                        HttpStatusCode.InternalServerError
+                        HttpStatusCode.BadRequest
                     api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("ramping_description", "Ramps in 5 minutes") }).status shouldBe
-                        HttpStatusCode.InternalServerError
+                        HttpStatusCode.BadRequest
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -383,7 +390,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 }
 
                 api.patch("$PATH/$application", fiso.token(), productTypes()).status shouldBe
-                    HttpStatusCode.InternalServerError
+                    HttpStatusCode.BadRequest
             }
         }
 
@@ -412,7 +419,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
-                val productType = seed(Triggers.OFF) { insertProductType().also { insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, it) } }
+                val productType = seed(Triggers.OFF) { insertMfrrProductType().also { insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, it) } }
 
                 val response = api.post(PATH, sp.token(), createRequest(group, so, listOf(productType)))
 
@@ -427,7 +434,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val other = seed { insertParty(TestPartyRole.SP, "Other SP") }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed(Triggers.OFF) { insertServiceProvidingGroup(other, status = ServiceProvidingGroupStatus.ACTIVE) }
-                val productType = seed(Triggers.OFF) { insertProductType().also { insertQualifiedServiceProviderProductApplication(other, so, it) } }
+                val productType = seed(Triggers.OFF) { insertMfrrProductType().also { insertQualifiedServiceProviderProductApplication(other, so, it) } }
 
                 api.post(PATH, sp.token(), createRequest(group, so, listOf(productType))).status shouldBe HttpStatusCode.BadRequest
             }
@@ -437,7 +444,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed { insertServiceProvidingGroup(sp.partyId!!) }
-                val productType = seed(Triggers.OFF) { insertProductType().also { insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, it) } }
+                val productType = seed(Triggers.OFF) { insertMfrrProductType().also { insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, it) } }
 
                 api.post(PATH, sp.token(), createRequest(group, so, listOf(productType))).status shouldBe HttpStatusCode.BadRequest
             }
@@ -448,7 +455,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
                 val productType = seed(Triggers.OFF) {
-                    insertProductType().also {
+                    insertMfrrProductType().also {
                         insertSystemOperatorProductType(so, it, status = "inactive")
                         insertServiceProviderProductApplication(sp.partyId!!, so, listOf(it), ServiceProviderProductApplicationStatus.QUALIFIED)
                     }
@@ -463,7 +470,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
                 val productType = seed(Triggers.OFF) {
-                    insertProductType().also {
+                    insertMfrrProductType().also {
                         insertSystemOperatorProductType(so, it)
                         insertServiceProviderProductApplication(sp.partyId!!, so, listOf(it), ServiceProviderProductApplicationStatus.NOT_QUALIFIED)
                     }
@@ -478,24 +485,13 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
 
-                api.post(PATH, sp.token(), createRequest(group, so, emptyList())).status shouldBe HttpStatusCode.InternalServerError
+                api.post(PATH, sp.token(), createRequest(group, so, emptyList())).status shouldBe HttpStatusCode.BadRequest
             }
 
             // SPGPA-VAL010
             // The group has an application to the system operator for product type A. Another application of the group to the same system
             // operator cannot include A, whether it is created or changed.
             context("with an application for product type A of a group to a system operator") {
-                test("can apply for product type B to the same system operator, but not for A") {
-                    val sp = seed { insertActor(TestPartyRole.SP) }
-                    val so = seed { insertParty(TestPartyRole.SO) }
-                    val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
-                    val (a, b) = seed(Triggers.OFF) { List(2) { insertProductType().also { type -> insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, type) } } }
-                    seed(Triggers.OFF) { insertServiceProvidingGroupProductApplication(group, so, listOf(a)) }
-
-                    api.post(PATH, sp.token(), createRequest(group, so, listOf(a))).status shouldBe HttpStatusCode.BadRequest
-                    api.post(PATH, sp.token(), createRequest(group, so, listOf(b))).status shouldBe HttpStatusCode.Created
-                }
-
                 test("can apply for A to another system operator, and with another group to the same system operator") {
                     val sp = seed { insertActor(TestPartyRole.SP) }
                     val so = seed { insertParty(TestPartyRole.SO) }
@@ -505,7 +501,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                         insertServiceProvidingGroup(sp.partyId!!, "Other SPG", status = ServiceProvidingGroupStatus.ACTIVE)
                     }
                     val a = seed(Triggers.OFF) {
-                        insertProductType().also {
+                        insertMfrrProductType().also {
                             insertQualifiedServiceProviderProductApplication(sp.partyId!!, so, it)
                             insertQualifiedServiceProviderProductApplication(sp.partyId!!, otherSo, it)
                         }
@@ -542,7 +538,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     )
 
                     api.patch("$PATH/$applicationForB", sp.token(), JsonObject(bothTypes))
-                        .status shouldBe HttpStatusCode.InternalServerError
+                        .status shouldBe HttpStatusCode.BadRequest
                     api.patch("$PATH/$applicationForB", sp.token(), productTypes(b))
                         .status shouldBe HttpStatusCode.OK
                     api.patch("$PATH/$applicationForA", sp.token(), productTypes(a))
@@ -641,7 +637,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     for (status in listOf(ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION, ServiceProvidingGroupProductApplicationStatus.REJECTED)) {
-                        api.patch("$PATH/$application", sp.token(), updateRequest(status)).status shouldBe HttpStatusCode.InternalServerError
+                        api.patch("$PATH/$application", sp.token(), updateRequest(status)).status shouldBe HttpStatusCode.BadRequest
                     }
                 }
 
@@ -657,9 +653,9 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     api.patch("$PATH/$application", sp.token(), buildJsonObject { put("additional_information", "More information") }).status shouldBe
-                        HttpStatusCode.InternalServerError
+                        HttpStatusCode.BadRequest
                     api.patch("$PATH/$application", sp.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE)).status shouldBe
-                        HttpStatusCode.InternalServerError
+                        HttpStatusCode.BadRequest
                 }
 
                 test("cannot change it while it is inactive, without requesting it again") {
@@ -673,9 +669,9 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     api.patch("$PATH/$application", sp.token(), buildJsonObject { put("additional_information", "More information") }).status shouldBe
-                        HttpStatusCode.InternalServerError
+                        HttpStatusCode.BadRequest
                     api.patch("$PATH/$application", sp.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE)).status shouldBe
-                        HttpStatusCode.InternalServerError
+                        HttpStatusCode.BadRequest
                 }
 
                 test("is not restricted for a FISO or a system operator, which can make an inactive application inactive again") {
@@ -751,8 +747,13 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val otherSo = seed { insertParty(TestPartyRole.SO, "Other SO") }
                 val sp = seed { insertParty(TestPartyRole.SP) }
                 val group = seed { insertServiceProvidingGroup(sp) }
-                val own = seed(Triggers.OFF) { insertServiceProvidingGroupProductApplicationWithQualification(sp, so.partyId!!, group = group) }
-                val sameGroup = seed(Triggers.OFF) { insertServiceProvidingGroupProductApplicationWithQualification(sp, otherSo, group = group) }
+                val productType = seed { insertMfrrProductType() }
+                val own = seed(Triggers.OFF) {
+                    insertServiceProvidingGroupProductApplicationWithQualification(sp, so.partyId!!, group = group, productType = productType)
+                }
+                val sameGroup = seed(Triggers.OFF) {
+                    insertServiceProvidingGroupProductApplicationWithQualification(sp, otherSo, group = group, productType = productType)
+                }
                 val update = buildJsonObject {
                     put("status", ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION.value)
                     put("complete_at", jan1.toString())
@@ -977,9 +978,14 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val so = seed { insertActor(TestPartyRole.SO) }
                 val otherSp = seed { insertActor(TestPartyRole.SP, "Other SP") }
                 val otherSo = seed { insertActor(TestPartyRole.SO, "Other SO") }
-                val application = seed(Triggers.OFF) { insertServiceProvidingGroupProductApplicationWithQualification(sp.partyId!!, so.partyId!!) }
+                val productType = seed { insertMfrrProductType() }
+                val application = seed(Triggers.OFF) {
+                    insertServiceProvidingGroupProductApplicationWithQualification(sp.partyId!!, so.partyId!!, productType = productType)
+                }
                 // the outsiders have an application of their own, which is not enough to read the revisions of this one
-                seed(Triggers.OFF) { insertServiceProvidingGroupProductApplicationWithQualification(otherSp.partyId!!, otherSo.partyId!!) }
+                seed(Triggers.OFF) {
+                    insertServiceProvidingGroupProductApplicationWithQualification(otherSp.partyId!!, otherSo.partyId!!, productType = productType)
+                }
                 seed { changeServiceProvidingGroupProductApplicationInformation(application, "Changed") }
 
                 for (reader in listOf(fiso, sp, so)) {

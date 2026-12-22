@@ -35,6 +35,7 @@ import no.elhub.flex.shared.auth.FlexPrincipal
 import no.elhub.flex.shared.db.FlexTransaction.flexTransaction
 import no.elhub.flex.shared.db.NotFoundError
 import no.elhub.flex.shared.db.RepositoryError
+import no.elhub.flex.shared.db.ValidationError
 import no.elhub.flex.shared.http.AppError
 import no.elhub.flex.shared.http.InternalServerError
 import no.elhub.flex.shared.http.ParsingError
@@ -105,6 +106,8 @@ class SpgpaWriteHandler(private val repo: SpgpaWriteRepository) {
         when (this) {
             is NotFoundError -> ResourceNotFoundError("Application not found")
 
+            is ValidationError -> ParsingError(message)
+
             else -> {
                 logger.error { "Could not write a product application: $message" }
                 InternalServerError(traceIdOrUnknown())
@@ -129,13 +132,16 @@ private fun validateWrite(body: JsonObject, current: JsonObject?, types: List<Pr
 
     val productTypesChanged = currentIds?.toSet() != ids.toSet()
     val violations = mutableListOf<Violation>()
-    if (productTypesChanged) violations += ProductApplicationValidator.validateCombination(types)
+    if (productTypesChanged) {
+        // the details cannot be checked against product types that are not valid
+        val combination = ProductApplicationValidator.validateCombination(types)
+        if (combination.isNotEmpty()) {
+            return ParsingError(combination.joinToString("; ") { "${it.rule}: ${it.message}" }).left()
+        }
+    }
 
     val mapped = LegacyApplicationMapping.apply(body, current, types).fold(
-        ifLeft = {
-            violations += it
-            body
-        },
+        ifLeft = { return ParsingError("${it.rule}: ${it.message}").left() },
         ifRight = { it },
     )
 
