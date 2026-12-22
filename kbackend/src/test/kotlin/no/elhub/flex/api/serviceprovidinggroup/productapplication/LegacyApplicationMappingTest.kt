@@ -1,4 +1,4 @@
-package no.elhub.flex.api.productapplication
+package no.elhub.flex.api.serviceprovidinggroup.productapplication
 
 import arrow.core.Either
 import io.kotest.assertions.arrow.core.shouldBeLeft

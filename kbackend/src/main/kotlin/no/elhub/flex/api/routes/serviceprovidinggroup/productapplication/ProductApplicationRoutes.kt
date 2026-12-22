@@ -1,4 +1,4 @@
-package no.elhub.flex.api.routes.productapplication
+package no.elhub.flex.api.routes.serviceprovidinggroup.productapplication
 
 import io.ktor.http.HttpMethod
 import io.ktor.server.application.Application
