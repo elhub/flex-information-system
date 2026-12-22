@@ -11,15 +11,19 @@ import no.elhub.flex.shared.db.DatabaseError
 import no.elhub.flex.shared.db.FlexTransaction.flexTransaction
 import no.elhub.flex.shared.db.NotFoundError
 import no.elhub.flex.shared.db.RepositoryError
+import no.elhub.flex.shared.db.ValidationError
 import no.elhub.flex.shared.db.createBigintArray
 import no.elhub.flex.shared.db.prepareNamed
 import no.elhub.flex.shared.db.query
 import no.elhub.flex.shared.db.queryRequiredSingle
 import no.elhub.flex.shared.db.querySingle
 import org.koin.core.annotation.Single
+import org.postgresql.util.PSQLException
 import java.sql.Connection
+import java.sql.SQLException
 
 private const val VIEW = "api.service_providing_group_product_application"
+private const val REQUEST_ERROR_SQL_STATE = "PT400"
 
 /**
  * Repository for the writes of service providing group product applications, and the reads that go with them.
@@ -126,7 +130,13 @@ class SpgpaWriteRepositoryImpl : SpgpaWriteRepository {
 
     private fun <T> Either<Throwable, T>.toRepositoryResult(): Either<RepositoryError, T> =
         mapLeft { e ->
-            logger.error { "Query on $VIEW failed: ${e.message}" }
-            DatabaseError("Query on $VIEW failed")
+            val sqlException = generateSequence(e) { it.cause }.filterIsInstance<SQLException>().firstOrNull()
+            if (sqlException?.sqlState == REQUEST_ERROR_SQL_STATE) {
+                // raised by the rules of the database, and meant for the caller
+                ValidationError((sqlException as? PSQLException)?.serverErrorMessage?.message ?: sqlException.message.orEmpty())
+            } else {
+                logger.error { "Query on $VIEW failed: ${e.message}" }
+                DatabaseError("Query on $VIEW failed")
+            }
         }
 }
