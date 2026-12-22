@@ -25,7 +25,7 @@ This changelog tracks all changes that are visible in our API.
 * **Deprecated the `maximum_active_power_up`, `maximum_active_power_down`, `additional_information`, `ramping_capability` and `ramping_description` fields of the _Service Providing Group Product Application_ resource.**
   The values are moved to `application_details`. Existing applications keep their values in these fields, and `application_details` is filled in from them.
   Applications with Manual Frequency Restoration as only product type can still be sent with these fields instead of `application_details`.
-  Applications sent with `application_details` have these fields empty, and a request cannot use both. The fields cannot be used for FCR,
+  Applications sent with `application_details` have these fields empty, and a request cannot use both. The fields cannot be used for other product types,
   and `maximum_active_power_up` and `maximum_active_power_down` are no longer required.
 
 ## 2026-12-07

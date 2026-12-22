@@ -8,9 +8,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import no.elhub.flex.api.productapplication.ProductApplicationRegistry.FCR_GROUP
-import no.elhub.flex.api.productapplication.ProductApplicationRegistry.MFRR
-import no.elhub.flex.api.productapplication.ProductApplicationRegistry.MFRR_GROUP
 
 private const val APPLICATION_DETAILS = "application_details"
 private const val ADDITIONAL_INFORMATION = "additional_information"
@@ -36,13 +33,10 @@ object LegacyApplicationMapping {
 
     /**
      * Maps the [body] of a create or update request, given the [current] application (null when creating).
-     * Only FCR applications and applications with mFRR as only product type have application details.
+     * The deprecated fields can only be used by applications with mFRR as only product type.
      */
     fun apply(body: JsonObject, current: JsonObject?, types: List<ProductTypeRef>): Either<Violation, JsonObject> {
-        val isFcr = types.any { it.group == FCR_GROUP }
-        val isMfrr = types.map { it.businessId } == listOf(MFRR)
-        if (!isFcr && !isMfrr) return body.right()
-
+        val isMfrr = types.map { it.businessId } == listOf(ApplicationProductType.MFRR.businessId)
         val used = legacyFields.filter { body[it].isSet() }
         return when {
             body[APPLICATION_DETAILS] is JsonObject && used.isNotEmpty() ->
@@ -50,8 +44,8 @@ object LegacyApplicationMapping {
 
             body[APPLICATION_DETAILS] is JsonObject -> clearLegacy(body, current).right()
 
-            isFcr && used.isNotEmpty() ->
-                Violation(VAL013, "${used.joinToString()} cannot be used for FCR, use application_details").left()
+            !isMfrr && used.isNotEmpty() ->
+                Violation(VAL013, "${used.joinToString()} can only be used for mFRR, use application_details").left()
 
             isMfrr && legacyFields.any { it in body } -> fromLegacy(body, current)
 
@@ -94,13 +88,13 @@ object LegacyApplicationMapping {
         return JsonObject(
             buildMap {
                 if (additionalInformation.isSet()) put(ADDITIONAL_INFORMATION, additionalInformation)
-                put(MFRR_GROUP, JsonObject(mapOf(MFRR to section)))
+                put(ProductGroup.MFRR.id, JsonObject(mapOf(ApplicationProductType.MFRR.businessId to section)))
             },
         )
     }
 
     private fun legacyOf(details: JsonObject): Map<String, JsonElement> {
-        val section = ((details[MFRR_GROUP] as? JsonObject)?.get(MFRR)) as? JsonObject
+        val section = ((details[ProductGroup.MFRR.id] as? JsonObject)?.get(ApplicationProductType.MFRR.businessId)) as? JsonObject
         return sectionFields.associateWith { section?.get(it) ?: JsonNull } +
             (ADDITIONAL_INFORMATION to (details[ADDITIONAL_INFORMATION] ?: JsonNull))
     }

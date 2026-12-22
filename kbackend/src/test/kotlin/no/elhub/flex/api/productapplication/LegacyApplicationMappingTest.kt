@@ -97,8 +97,15 @@ class LegacyApplicationMappingTest : FunSpec({
         mapped.containsKey("additional_information") shouldBe false
     }
 
-    test("other applications are left as they are") {
+    test("other applications cannot use the deprecated fields") {
         val body = json("""{$legacyBody}""")
+
+        LegacyApplicationMapping.apply(body, null, listOf(congestion)).shouldBeLeft().message shouldContain "can only be used for mFRR"
+        LegacyApplicationMapping.apply(body, null, listOf(mfrr, congestion)).shouldBeLeft().message shouldContain "can only be used for mFRR"
+    }
+
+    test("other applications without deprecated fields are left as they are") {
+        val body = json("""{"id": 1}""")
 
         LegacyApplicationMapping.apply(body, null, listOf(congestion)) shouldBe Either.Right(body)
     }
