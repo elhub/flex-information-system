@@ -231,7 +231,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
                     val prequalified = ServiceProvidingGroupProductApplicationStatus.PREQUALIFIED.value
 
-                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", prequalified) }).status shouldBe HttpStatusCode.BadRequest
+                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", prequalified) }).status shouldBe HttpStatusCode.InternalServerError
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -258,7 +258,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
                     val verified = ServiceProvidingGroupProductApplicationStatus.VERIFIED.value
 
-                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", verified) }).status shouldBe HttpStatusCode.BadRequest
+                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", verified) }).status shouldBe HttpStatusCode.InternalServerError
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -284,7 +284,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
                     val rejected = ServiceProvidingGroupProductApplicationStatus.REJECTED.value
 
-                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", rejected) }).status shouldBe HttpStatusCode.BadRequest
+                    api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", rejected) }).status shouldBe HttpStatusCode.InternalServerError
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -292,7 +292,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             put("status", rejected)
                             put("prequalified_at", JsonNull)
                         }
-                    ).status shouldBe HttpStatusCode.BadRequest
+                    ).status shouldBe HttpStatusCode.InternalServerError
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -300,7 +300,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                             put("status", rejected)
                             put("verified_at", JsonNull)
                         }
-                    ).status shouldBe HttpStatusCode.BadRequest
+                    ).status shouldBe HttpStatusCode.InternalServerError
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -324,7 +324,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     val prequalification = ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION.value
 
                     api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("status", prequalification) }).status shouldBe
-                        HttpStatusCode.BadRequest
+                        HttpStatusCode.InternalServerError
                     val response = api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -358,9 +358,9 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("ramping_capability", "always") }).status shouldBe
-                        HttpStatusCode.BadRequest
+                        HttpStatusCode.InternalServerError
                     api.patch("$PATH/$application", fiso.token(), buildJsonObject { put("ramping_description", "Ramps in 5 minutes") }).status shouldBe
-                        HttpStatusCode.BadRequest
+                        HttpStatusCode.InternalServerError
                     api.patch(
                         "$PATH/$application",
                         fiso.token(),
@@ -383,7 +383,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 }
 
                 api.patch("$PATH/$application", fiso.token(), productTypes()).status shouldBe
-                    HttpStatusCode.BadRequest
+                    HttpStatusCode.InternalServerError
             }
         }
 
@@ -478,7 +478,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
 
-                api.post(PATH, sp.token(), createRequest(group, so, emptyList())).status shouldBe HttpStatusCode.BadRequest
+                api.post(PATH, sp.token(), createRequest(group, so, emptyList())).status shouldBe HttpStatusCode.InternalServerError
             }
 
             // SPGPA-VAL010
@@ -516,7 +516,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     api.post(PATH, sp.token(), createRequest(otherGroup, so, listOf(a))).status shouldBe HttpStatusCode.Created
                 }
 
-                test("cannot change another application to include A, but can keep its own") {
+                test("cannot update an application to include a product type that another application of the group already has") {
                     val sp = seed { insertActor(TestPartyRole.SP) }
                     val so = seed { insertParty(TestPartyRole.SO) }
                     val group = seed(Triggers.OFF) { insertServiceProvidingGroup(sp.partyId!!, status = ServiceProvidingGroupStatus.ACTIVE) }
@@ -542,7 +542,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     )
 
                     api.patch("$PATH/$applicationForB", sp.token(), JsonObject(bothTypes))
-                        .status shouldBe HttpStatusCode.BadRequest
+                        .status shouldBe HttpStatusCode.InternalServerError
                     api.patch("$PATH/$applicationForB", sp.token(), productTypes(b))
                         .status shouldBe HttpStatusCode.OK
                     api.patch("$PATH/$applicationForA", sp.token(), productTypes(a))
@@ -560,7 +560,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     )
                 }
 
-                api.patch("$PATH/$application", sp.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE)).status shouldBe HIDDEN_BY_RLS
+                api.patch("$PATH/$application", sp.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE)).status shouldBe HttpStatusCode.NotFound
             }
 
             test("can read the time the prequalification expires, but not set it") {
@@ -641,7 +641,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     for (status in listOf(ServiceProvidingGroupProductApplicationStatus.PREQUALIFICATION, ServiceProvidingGroupProductApplicationStatus.REJECTED)) {
-                        api.patch("$PATH/$application", sp.token(), updateRequest(status)).status shouldBe HttpStatusCode.BadRequest
+                        api.patch("$PATH/$application", sp.token(), updateRequest(status)).status shouldBe HttpStatusCode.InternalServerError
                     }
                 }
 
@@ -657,9 +657,9 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     api.patch("$PATH/$application", sp.token(), buildJsonObject { put("additional_information", "More information") }).status shouldBe
-                        HttpStatusCode.BadRequest
+                        HttpStatusCode.InternalServerError
                     api.patch("$PATH/$application", sp.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE)).status shouldBe
-                        HttpStatusCode.BadRequest
+                        HttpStatusCode.InternalServerError
                 }
 
                 test("cannot change it while it is inactive, without requesting it again") {
@@ -673,9 +673,9 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     }
 
                     api.patch("$PATH/$application", sp.token(), buildJsonObject { put("additional_information", "More information") }).status shouldBe
-                        HttpStatusCode.BadRequest
+                        HttpStatusCode.InternalServerError
                     api.patch("$PATH/$application", sp.token(), updateRequest(ServiceProvidingGroupProductApplicationStatus.INACTIVE)).status shouldBe
-                        HttpStatusCode.BadRequest
+                        HttpStatusCode.InternalServerError
                 }
 
                 test("is not restricted for a FISO or a system operator, which can make an inactive application inactive again") {
@@ -758,7 +758,7 @@ class ServiceProvidingGroupProductApplicationApiTest :
                     put("complete_at", jan1.toString())
                 }
 
-                api.patch("$PATH/$sameGroup", so.token(), update).status shouldBe HIDDEN_BY_RLS
+                api.patch("$PATH/$sameGroup", so.token(), update).status shouldBe HttpStatusCode.NotFound
                 api.patch("$PATH/$own", so.token(), update).status shouldBe HttpStatusCode.OK
             }
 

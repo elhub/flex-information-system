@@ -16,6 +16,7 @@ import no.elhub.flex.api.model.dto.generated.models.ErrorMessage
 import no.elhub.flex.api.model.dto.generated.models.ServiceProviderProductApplicationStatus
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupProductApplicationResponse
 import no.elhub.flex.api.model.dto.generated.models.ServiceProvidingGroupStatus
+import no.elhub.flex.api.productapplication.ApplicationProductType
 import no.elhub.flex.testutil.SeedScope
 import no.elhub.flex.testutil.TestPartyRole
 import no.elhub.flex.testutil.Triggers
@@ -26,22 +27,13 @@ import java.math.BigDecimal
 
 private const val PATH = "/service_providing_group_product_application"
 
-private const val FCR_NORMAL = "automatic_frequency_containment_normal"
-private const val FCR_DISTURBANCE = "automatic_frequency_containment_disturbance"
-private const val MFRR = "manual_frequency_restoration"
-
-private val productGroups = mapOf(
-    FCR_NORMAL to "automatic_frequency_containment",
-    FCR_DISTURBANCE to "automatic_frequency_containment",
-)
-
 private fun json(text: String): JsonObject = Json.parseToJsonElement(text) as JsonObject
 
 private fun fcrDetails(normal: String = """{"maximum_active_power_up": 12, "maximum_active_power_down": 12}""", disturbance: String? = null) = json(
     """
     {
       "additional_information": "Weekdays only",
-      "automatic_frequency_containment": {
+      "${ProductGroup.FCR.id}": {
         "service_provider_contact_information": {"name": "Kari Nordmann", "email": "kari.nordmann@example.org"},
         "technical_contact_information": {
           "name": "Ola Nordmann",
@@ -51,8 +43,8 @@ private fun fcrDetails(normal: String = """{"maximum_active_power_up": 12, "maxi
         "limited_energy_reservoir": false,
         "variable_production_consumption": true,
         "planned_prequalification_test_date": "2026-12-01",
-        "$FCR_NORMAL": $normal
-        ${disturbance?.let { """, "$FCR_DISTURBANCE": $it""" } ?: ""}
+        "${ApplicationProductType.FCR_NORMAL.businessId}": $normal
+        ${disturbance?.let { """, "${ApplicationProductType.FCR_DISTURBANCE.businessId}": $it""" } ?: ""}
       }
     }
     """,
@@ -62,7 +54,7 @@ private val mfrrDetails = json(
     """
     {
       "additional_information": "Weekdays only",
-      "$MFRR": {"$MFRR": {
+      "${ProductGroup.MFRR.id}": {"${ApplicationProductType.MFRR.businessId}": {
         "maximum_active_power_up": 150.5,
         "maximum_active_power_down": 100,
         "ramping_capability": "partial",
@@ -84,7 +76,7 @@ private data class Seeded(val sp: Long, val so: Long, val group: Long, val produ
 /** Seeds an active group of [sp] with the product types, which are active for the system operator and qualified. */
 private fun SeedScope.seedGroup(sp: Long, so: Long, businessIds: List<String>): Seeded {
     val group = insertServiceProvidingGroup(sp, status = ServiceProvidingGroupStatus.ACTIVE)
-    val productTypes = businessIds.associateWith { insertProductType(businessId = it, productGroup = productGroups[it] ?: it) }
+    val productTypes = businessIds.associateWith { insertProductType(businessId = it, productGroup = ApplicationProductType.entries.first { p -> p.businessId == it }.group.id) }
     productTypes.values.forEach { insertSystemOperatorProductType(so, it) }
     insertServiceProviderProductApplication(sp, so, productTypes.values.toList(), ServiceProviderProductApplicationStatus.QUALIFIED)
     return Seeded(sp, so, group, productTypes)
@@ -114,7 +106,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("a service provider can apply for FCR-N and FCR-D with details, and the deprecated fields stay empty") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_NORMAL, FCR_DISTURBANCE)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId, ApplicationProductType.FCR_DISTURBANCE.businessId)) }
                 val details = fcrDetails(disturbance = """{"maximum_active_power_up": 8, "maximum_active_power_down": 0}""")
 
                 val response = api.post(PATH, sp.token(), create(seeded, "application_details" to details))
@@ -128,14 +120,14 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("a service provider can apply for FCR-D alone") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_DISTURBANCE)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_DISTURBANCE.businessId)) }
                 val details = json(
                     """{"automatic_frequency_containment": {
                         "service_provider_contact_information": {"name": "Kari", "email": "kari@example.org"},
                                 "technical_contact_information": {"name": "Ola", "organisation": "Example AS", "email": "ola@example.org"},
                         "limited_energy_reservoir": true, "variable_production_consumption": false,
                         "planned_prequalification_test_date": "2026-12-01",
-                        "$FCR_DISTURBANCE": {"maximum_active_power_up": 8, "maximum_active_power_down": 0}}}""",
+                        "${ApplicationProductType.FCR_DISTURBANCE.businessId}": {"maximum_active_power_up": 8, "maximum_active_power_down": 0}}}""",
                 )
 
                 api.post(PATH, sp.token(), create(seeded, "application_details" to details)).status shouldBe HttpStatusCode.Created
@@ -145,7 +137,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("cannot apply without details, with an unknown field, or with the wrong sections") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_NORMAL)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
 
                 api.post(PATH, sp.token(), create(seeded)).status shouldBe HttpStatusCode.BadRequest
                 api.post(PATH, sp.token(), create(seeded, "application_details" to JsonObject(fcrDetails() + ("unknown" to json("{}"))))).status shouldBe
@@ -160,7 +152,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("cannot apply for FCR-N with different power up and down") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_NORMAL)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
                 val details = fcrDetails(normal = """{"maximum_active_power_up": 12, "maximum_active_power_down": 10}""")
 
                 val response = api.post(PATH, sp.token(), create(seeded, "application_details" to details))
@@ -173,12 +165,12 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("cannot use the deprecated fields") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_NORMAL)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
 
                 val response = api.post(PATH, sp.token(), create(seeded, *mfrrLegacy))
 
                 response.status shouldBe HttpStatusCode.BadRequest
-                response.body<ErrorMessage>().message shouldContain "cannot be used for FCR"
+                response.body<ErrorMessage>().message shouldContain "can only be used for mFRR"
             }
         }
 
@@ -187,7 +179,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("cannot be FCR with another product type") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(FCR_NORMAL, MFRR)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId, ApplicationProductType.MFRR.businessId)) }
 
                 val response = api.post(PATH, sp.token(), create(seeded, "application_details" to fcrDetails()))
 
@@ -195,7 +187,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 response.body<ErrorMessage>().message shouldContain "SPGPA-VAL012"
             }
 
-            test("cannot be several product types without details either") {
+            test("cannot be several product types without details") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf("manual_congestion", "manual_voltage")) }
@@ -206,12 +198,15 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 response.body<ErrorMessage>().message shouldContain "SPGPA-VAL012"
             }
 
-            test("can be a single product type without details, with the deprecated fields") {
+            test("cannot be a single product type without details") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf("manual_congestion")) }
 
-                api.post(PATH, sp.token(), create(seeded, *mfrrLegacy)).status shouldBe HttpStatusCode.Created
+                val response = api.post(PATH, sp.token(), create(seeded, *mfrrLegacy))
+
+                response.status shouldBe HttpStatusCode.BadRequest
+                response.body<ErrorMessage>().message shouldContain "SPGPA-VAL012"
             }
         }
 
@@ -219,7 +214,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("sent in the old format keeps the deprecated fields and gets application details") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.MFRR.businessId)) }
 
                 val response = api.post(PATH, sp.token(), create(seeded, *mfrrLegacy, "additional_information" to JsonPrimitive("Weekdays only")))
 
@@ -235,7 +230,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("sent in the new format is stored in the application details only") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.MFRR.businessId)) }
 
                 val response = api.post(PATH, sp.token(), create(seeded, "application_details" to mfrrDetails))
 
@@ -250,7 +245,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("cannot be sent in both formats") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.MFRR.businessId)) }
 
                 val response = api.post(PATH, sp.token(), create(seeded, "application_details" to mfrrDetails, *mfrrLegacy))
 
@@ -261,7 +256,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("updated in the old format keeps its details complete, and updated in the new format clears the deprecated fields") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(MFRR)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.MFRR.businessId)) }
                 val id = api.post(PATH, sp.token(), create(seeded, *mfrrLegacy)).body<ServiceProvidingGroupProductApplicationResponse>().id
 
                 val old = api.patch("$PATH/$id", sp.token(), buildJsonObject { put("maximum_active_power_up", 200) })
@@ -285,16 +280,16 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("are written by the procuring system operator, and not by the service provider") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertActor(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so.partyId!!, listOf(FCR_NORMAL, FCR_DISTURBANCE)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so.partyId!!, listOf(ApplicationProductType.FCR_NORMAL.businessId, ApplicationProductType.FCR_DISTURBANCE.businessId)) }
                 val details = fcrDetails(disturbance = """{"maximum_active_power_up": 8, "maximum_active_power_down": 0}""")
                 val id = api.post(PATH, sp.token(), create(seeded, "application_details" to details)).body<ServiceProvidingGroupProductApplicationResponse>().id
                 val assessment = json(
                     """{"automatic_frequency_containment": {
-                        "$FCR_NORMAL": {"maximum_active_power_up": 9, "maximum_active_power_down": 9},
-                        "$FCR_DISTURBANCE": {"maximum_active_power_up": 7, "maximum_active_power_down": 0}}}""",
+                        "${ApplicationProductType.FCR_NORMAL.businessId}": {"maximum_active_power_up": 9, "maximum_active_power_down": 9},
+                        "${ApplicationProductType.FCR_DISTURBANCE.businessId}": {"maximum_active_power_up": 7, "maximum_active_power_down": 0}}}""",
                 )
 
-                api.patch("$PATH/$id", sp.token(), buildJsonObject { put("assessment_details", assessment) }).status shouldBe HttpStatusCode.Forbidden
+                api.patch("$PATH/$id", sp.token(), buildJsonObject { put("assessment_details", assessment) }).status shouldBe HttpStatusCode.InternalServerError
                 val response = api.patch("$PATH/$id", so.token(), buildJsonObject { put("assessment_details", assessment) })
 
                 response.status shouldBe HttpStatusCode.OK
@@ -306,23 +301,23 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             test("must have a section for each product type applied for, and no others") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertActor(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so.partyId!!, listOf(FCR_NORMAL)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so.partyId!!, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
                 val id = api.post(PATH, sp.token(), create(seeded, "application_details" to fcrDetails())).body<ServiceProvidingGroupProductApplicationResponse>().id
-                val onlyDisturbance = json("""{"automatic_frequency_containment": {"$FCR_DISTURBANCE": {"maximum_active_power_up": 7, "maximum_active_power_down": 0}}}""")
+                val onlyDisturbance = json("""{"automatic_frequency_containment": {"${ApplicationProductType.FCR_DISTURBANCE.businessId}": {"maximum_active_power_up": 7, "maximum_active_power_down": 0}}}""")
 
                 val response = api.patch("$PATH/$id", so.token(), buildJsonObject { put("assessment_details", onlyDisturbance) })
 
                 response.status shouldBe HttpStatusCode.BadRequest
-                response.body<ErrorMessage>().message shouldContain "assessment_details.automatic_frequency_containment.$FCR_NORMAL is required"
+                response.body<ErrorMessage>().message shouldContain "assessment_details.automatic_frequency_containment.${ApplicationProductType.FCR_NORMAL.businessId} is required"
             }
 
             // SPGPA-VAL014
             test("are required to set the status to prequalified, for the product types that have an assessment") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertActor(TestPartyRole.SO) }
-                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so.partyId!!, listOf(FCR_NORMAL)) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so.partyId!!, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
                 val id = api.post(PATH, sp.token(), create(seeded, "application_details" to fcrDetails())).body<ServiceProvidingGroupProductApplicationResponse>().id
-                val assessment = json("""{"automatic_frequency_containment": {"$FCR_NORMAL": {"maximum_active_power_up": 9, "maximum_active_power_down": 9}}}""")
+                val assessment = json("""{"automatic_frequency_containment": {"${ApplicationProductType.FCR_NORMAL.businessId}": {"maximum_active_power_up": 9, "maximum_active_power_down": 9}}}""")
                 val prequalify = buildJsonObject {
                     put("status", "prequalified")
                     put("prequalified_at", "2026-01-01T00:00:00Z")

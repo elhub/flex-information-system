@@ -1,11 +1,16 @@
 package no.elhub.flex.api.validation
 
+import arrow.core.Either
+import arrow.core.getOrElse
+import arrow.core.left
+import arrow.core.right
 import jakarta.validation.Validation
 import jakarta.validation.Validator
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.MissingFieldException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import no.elhub.flex.config.flexSerializersModule
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator
@@ -28,6 +33,22 @@ private val unknownKey = Regex("""Encountered an unknown key '([^']+)' at (?:off
 private val upperCase = Regex("([A-Z])")
 
 /**
+ * Decodes a JSON element into a model generated from the OpenAPI document, giving the required fields,
+ * the types, the enums and the unknown fields. Returns the problem found, or the model.
+ */
+fun <T : Any> decodeStrict(serializer: KSerializer<T>, element: JsonElement): Either<String, T> =
+    try {
+        strictJson.decodeFromJsonElement(serializer, element).right()
+    } catch (e: MissingFieldException) {
+        e.missingFields.joinToString(prefix = "Required field(s) missing: ").left()
+    } catch (e: SerializationException) {
+        decodingMessage(e).left()
+    } catch (e: IllegalArgumentException) {
+        // e.g. a number or a date that cannot be read
+        decodingMessage(e).left()
+    }
+
+/**
  * Validates a request body against a model generated from the OpenAPI document:
  * - decoding it gives the required fields, the types, the enums and the unknown fields
  * - the Jakarta Validation annotations of the model give the constraints, e.g. lengths and ranges
@@ -35,16 +56,7 @@ private val upperCase = Regex("([A-Z])")
  * Returns the problems found, or none.
  */
 fun <T : Any> validateRequest(serializer: KSerializer<T>, body: JsonObject): List<String> {
-    val request = try {
-        strictJson.decodeFromJsonElement(serializer, body)
-    } catch (e: MissingFieldException) {
-        return listOf(e.missingFields.joinToString(prefix = "Required field(s) missing: "))
-    } catch (e: SerializationException) {
-        return listOf(decodingMessage(e))
-    } catch (e: IllegalArgumentException) {
-        // e.g. a number or a date that cannot be read
-        return listOf(decodingMessage(e))
-    }
+    val request = decodeStrict(serializer, body).getOrElse { return listOf(it) }
 
     return validator.validate(request)
         .map { "${snakeCase(it.propertyPath.toString())}: ${it.message}" }
