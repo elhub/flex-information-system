@@ -77,7 +77,7 @@ private data class Seeded(val sp: Long, val so: Long, val group: Long, val produ
 /** Seeds an active group of [sp] with the product types, which are active for the system operator and qualified. */
 private fun SeedScope.seedGroup(sp: Long, so: Long, businessIds: List<String>): Seeded {
     val group = insertServiceProvidingGroup(sp, status = ServiceProvidingGroupStatus.ACTIVE)
-    val productTypes = businessIds.associateWith { insertProductType(businessId = it, productGroup = ApplicationProductType.entries.first { p -> p.businessId == it }.group.id) }
+    val productTypes = businessIds.associateWith { insertProductType(businessId = it, productGroup = ApplicationProductType.of(it)?.group?.id ?: it) }
     productTypes.values.forEach { insertSystemOperatorProductType(so, it) }
     insertServiceProviderProductApplication(sp, so, productTypes.values.toList(), ServiceProviderProductApplicationStatus.QUALIFIED)
     return Seeded(sp, so, group, productTypes)
@@ -87,7 +87,7 @@ private fun create(seeded: Seeded, vararg extra: Pair<String, JsonElement>, prod
     put("service_providing_group_id", seeded.group)
     put("procuring_system_operator_id", seeded.so)
     putJsonArray("product_type_ids") { productTypes.forEach { add(seeded.productTypes.getValue(it)) } }
-    extra.forEach { (name, value) -> put(name, value) }
+    extra.forEach { [name, value] -> put(name, value) }
 }
 
 class ServiceProvidingGroupProductApplicationDetailsApiTest :
@@ -135,14 +135,29 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
             }
 
             // SPGPA-VAL013
-            test("cannot apply without details, with an unknown field, or with the wrong sections") {
+            test("cannot apply without details") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
 
                 api.post(PATH, sp.token(), create(seeded)).status shouldBe HttpStatusCode.BadRequest
+            }
+
+            // SPGPA-VAL013
+            test("cannot apply with an unknown field in the details") {
+                val sp = seed { insertActor(TestPartyRole.SP) }
+                val so = seed { insertParty(TestPartyRole.SO) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
+
                 api.post(PATH, sp.token(), create(seeded, "application_details" to JsonObject(fcrDetails() + ("unknown" to json("{}"))))).status shouldBe
                     HttpStatusCode.BadRequest
+            }
+
+            // SPGPA-VAL013
+            test("cannot apply for FCR-N with details for an FCR-D product type that was not applied for") {
+                val sp = seed { insertActor(TestPartyRole.SP) }
+                val so = seed { insertParty(TestPartyRole.SO) }
+                val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf(ApplicationProductType.FCR_NORMAL.businessId)) }
                 val withDisturbance = fcrDetails(disturbance = """{"maximum_active_power_up": 1, "maximum_active_power_down": 1}""")
                 val response = api.post(PATH, sp.token(), create(seeded, "application_details" to withDisturbance))
                 response.status shouldBe HttpStatusCode.BadRequest
@@ -188,7 +203,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 response.body<ErrorMessage>().message shouldContain "SPGPA-VAL012"
             }
 
-            test("cannot be several product types without details") {
+            test("cannot be several product types that cannot be applied for") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf("manual_congestion", "manual_voltage")) }
@@ -199,7 +214,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 response.body<ErrorMessage>().message shouldContain "SPGPA-VAL012"
             }
 
-            test("cannot be a single product type without details") {
+            test("cannot be a single product type that cannot be applied for") {
                 val sp = seed { insertActor(TestPartyRole.SP) }
                 val so = seed { insertParty(TestPartyRole.SO) }
                 val seeded = seed(Triggers.OFF) { seedGroup(sp.partyId!!, so, listOf("manual_congestion")) }
@@ -221,7 +236,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
 
                 response.status shouldBe HttpStatusCode.Created
                 val application = response.body<ServiceProvidingGroupProductApplicationResponse>()
-                application.maximumActivePowerUp shouldBe BigDecimal("150.500")
+                application.maximumActivePowerUp shouldBe BigDecimal("150.5")
                 application.rampingDescription shouldBe "One by one"
                 val section = application.applicationDetails!!.manualFrequencyRestoration!!.manualFrequencyRestoration!!
                 section.maximumActivePowerUp shouldBe BigDecimal("150.5")
@@ -309,7 +324,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                 val response = api.patch("$PATH/$id", so.token(), buildJsonObject { put("assessment_details", onlyDisturbance) })
 
                 response.status shouldBe HttpStatusCode.BadRequest
-                response.body<ErrorMessage>().message shouldContain "assessment_details.automatic_frequency_containment.${ApplicationProductType.FCR_NORMAL.businessId} is required"
+                response.body<ErrorMessage>().message shouldContain "assessment_details is required for product type ${ApplicationProductType.FCR_NORMAL.businessId}"
             }
 
             // SPGPA-VAL014
@@ -333,7 +348,7 @@ class ServiceProvidingGroupProductApplicationDetailsApiTest :
                     "$PATH/$id",
                     so.token(),
                     buildJsonObject {
-                        prequalify.forEach { (key, value) -> put(key, value) }
+                        prequalify.forEach { [key, value] -> put(key, value) }
                         put("assessment_details", assessment)
                     },
                 ).status shouldBe HttpStatusCode.OK
