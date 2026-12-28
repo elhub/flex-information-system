@@ -44,7 +44,7 @@ fun rewritePostgrestError(method: HttpMethod, status: HttpStatusCode, body: Stri
     )
 }
 
-internal fun friendlyMessage(method: HttpMethod, message: String): String =
+private fun friendlyMessage(method: HttpMethod, message: String): String =
     when {
         method == HttpMethod.Patch && message.startsWith("JSON object requested") ->
             "User cannot update this resource"
