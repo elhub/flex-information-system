@@ -17,16 +17,30 @@ const customErrorHandler = (schema: ZodRawShape, issue: $ZodRawIssue) => {
     return "Wrong format";
   }
 
-  if (issue.code === "invalid_type" && issue.input === null) {
-    //Fix Invalid input: expected string, received null error message
+  if (
+    issue.code === "invalid_type" &&
+    (issue.input === null || issue.input === undefined)
+  ) {
+    // Fix "Invalid input: expected string, received null" error messages,
+    // also for missing fields of nested objects
     return "Required";
   }
 
   return issue.message;
 };
 
+type ResolverOptions = {
+  // checks across fields, which run once the fields are valid
+  refine?: (data: FieldValues, ctx: z.RefinementCtx) => void;
+  // turns the valid values into the values that are submitted
+  transform?: (data: FieldValues) => FieldValues;
+};
+
 // React admin does not support required fields in the schema, so we need to untype the resolver
-export const unTypedZodResolver = (schema: Schema) => {
+export const unTypedZodResolver = (
+  schema: Schema,
+  { refine, transform }: ResolverOptions = {},
+) => {
   const fields = getFields(schema.shape);
   // For optional fields, null and empty strings are normalized to null when the field is
   // nullable, so a cleared field is sent as an explicit null on update (an undefined value
@@ -49,7 +63,14 @@ export const unTypedZodResolver = (schema: Schema) => {
     ),
   );
 
-  return zodResolver(normalizedSchema, {
+  const refinedSchema = refine
+    ? normalizedSchema.superRefine(refine)
+    : normalizedSchema;
+  const finalSchema = transform
+    ? refinedSchema.transform(transform)
+    : refinedSchema;
+
+  return zodResolver(finalSchema, {
     error: (issue) => customErrorHandler(schema.shape, issue),
   }) as Resolver<FieldValues>;
 };

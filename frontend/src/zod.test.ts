@@ -53,4 +53,31 @@ describe("unTypedZodResolver", () => {
     const { errors } = await resolve({ name: null });
     expect(errors).toHaveProperty("name");
   });
+
+  it("reports missing fields of nested objects as required", async () => {
+    const nested = z.object({ details: z.object({ name: z.string() }) });
+    const { errors } = await unTypedZodResolver(nested)(
+      { details: {} },
+      undefined,
+      { fields: {}, shouldUseNativeValidation: false },
+    );
+    expect((errors.details as any).name.message).toBe("Required");
+  });
+
+  it("runs the refinement and the transformation", async () => {
+    const resolver = unTypedZodResolver(schema, {
+      refine: (data, ctx) => {
+        if (data.name === "bad")
+          ctx.addIssue({ code: "custom", path: ["name"], message: "Bad" });
+      },
+      transform: (data) => ({ ...data, note: "added" }),
+    });
+    const options = { fields: {}, shouldUseNativeValidation: false };
+
+    const bad = await resolver({ name: "bad" }, undefined, options);
+    expect(bad.errors.name?.message).toBe("Bad");
+
+    const good = await resolver({ name: "x" }, undefined, options);
+    expect(good.values).toEqual({ name: "x", note: "added" });
+  });
 });

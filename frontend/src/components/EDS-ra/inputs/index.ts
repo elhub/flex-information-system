@@ -16,6 +16,7 @@ export { EnumInput } from "./EnumInput";
 export { FormToolbar } from "./FormToolbar";
 export { FormToolbarWithConfirmation } from "./FormToolbarWithConfirmation";
 export { PartyReferenceInput } from "./PartyReferenceInput";
+export { RadioInput, type RadioInputOption } from "./RadioInput";
 export { ReferenceComboboxInput } from "./ReferenceComboboxInput";
 export {
   ScopesInput,

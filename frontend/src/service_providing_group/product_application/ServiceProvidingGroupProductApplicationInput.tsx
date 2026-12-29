@@ -1,14 +1,10 @@
 import { Form, useGetIdentity, useRecordContext, useTranslate } from "ra-core";
 import { FieldValues, useFormContext } from "react-hook-form";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { getFields, unTypedZodResolver } from "../../zod";
 import { useCreateOrUpdate } from "../../auth";
-import {
-  zServiceProvidingGroupProductApplicationCreateRequest,
-  zServiceProvidingGroupProductApplicationRampingCapability,
-} from "../../generated-client/zod.gen";
 import {
   Alert,
   FormContainer,
@@ -17,34 +13,35 @@ import {
   VerticalSpace,
 } from "../../components/ui";
 import {
-  TextAreaInput,
   EnumInput,
   AutocompleteReferenceInput,
   PartyReferenceInput,
   FormToolbarWithConfirmation,
-  UnitInput,
   DateTimeInput,
   FormToolbar,
 } from "../../components/EDS-ra/inputs";
-import { SystemOperatorProductTypesInput } from "../../product_type/components";
+import {
+  SystemOperatorProductTypesInput,
+  useProductTypes,
+} from "../../product_type/components";
 import { draftStorageKey } from "../../hooks/useSpgpaDrafts";
 import { DraftAutosaveWatcher } from "./DraftAutosaveWatcher";
-
-// ramping_capability and ramping_description are required in the frontend even
-// though the API allows null (the API-level constraint only enforces non-null
-// for manual_congestion, but this form is only used for applications where
-// they are required)
-const spgpaFormSchema =
-  zServiceProvidingGroupProductApplicationCreateRequest.extend({
-    ramping_capability:
-      zServiceProvidingGroupProductApplicationRampingCapability,
-    ramping_description: z.string(),
-  });
+import {
+  ApplicationDetailsInputs,
+  useCanWriteApplicationDetails,
+} from "./details/ApplicationDetailsInputs";
+import {
+  spgpaFormRefine,
+  spgpaFormSchema,
+  spgpaFormTransform,
+} from "./details/spgpaFormSchema";
 
 const RampingNotice = () => {
   const translate = useTranslate();
   const { watch } = useFormContext();
-  const rampingCapability = watch("ramping_capability");
+  const rampingCapability = watch(
+    "application_details.manual_frequency_restoration.manual_frequency_restoration.ramping_capability",
+  );
 
   return (
     <ul className="list-disc pl-4">
@@ -85,8 +82,32 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
   // This must be extracted before Zod parses the state, as Zod strips unknown keys.
   const restoredDraftId = overrideRecord?.__draftId as string | undefined;
 
+  const canWriteDetails = useCanWriteApplicationDetails();
+  const { data: productTypes, isLoading: productTypesLoading } =
+    useProductTypes();
+  const schema = useMemo(
+    () => spgpaFormSchema(canWriteDetails),
+    [canWriteDetails],
+  );
+  const resolver = useMemo(
+    () =>
+      unTypedZodResolver(schema, {
+        refine: spgpaFormRefine(productTypes, {
+          combinationNotAllowed: translate(
+            "text.spgpa_details.combination_not_allowed",
+          ),
+        }),
+        transform: spgpaFormTransform(productTypes),
+      }),
+    [schema, productTypes, translate],
+  );
+
+  // the details of a draft may be incomplete, and are checked by the form
   const parsedOverrideRecord =
-    spgpaFormSchema.partial().safeParse(overrideRecord).data ?? {};
+    schema
+      .extend({ application_details: z.any() })
+      .partial()
+      .safeParse(overrideRecord).data ?? {};
 
   const record = { ...actualRecord, ...parsedOverrideRecord };
   const createOrUpdate = useCreateOrUpdate();
@@ -94,7 +115,7 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
 
   const [draftId] = useState(() => restoredDraftId ?? crypto.randomUUID());
 
-  const fields = getFields(spgpaFormSchema.shape);
+  const fields = getFields(schema.shape);
 
   const recordSpgId = record?.service_providing_group_id as number | undefined;
   const isServiceProvider = identity?.role === "flex_service_provider";
@@ -109,14 +130,10 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
     navigate(-1);
   };
 
-  if (identityLoading) return <Loader />;
+  if (identityLoading || productTypesLoading) return <Loader />;
 
   return (
-    <Form
-      record={record}
-      resolver={unTypedZodResolver(spgpaFormSchema)}
-      sanitizeEmptyValues
-    >
+    <Form record={record} resolver={resolver} sanitizeEmptyValues>
       {createOrUpdate === "create" && (
         <DraftAutosaveWatcher spgId={recordSpgId} draftId={draftId} />
       )}
@@ -166,44 +183,9 @@ export const ServiceProvidingGroupProductApplicationInput = () => {
           description
           tooltip={false}
         />
-        <UnitInput
-          {...fields.maximum_active_power_up}
-          units={[
-            { label: "kW", scale: 1 },
-            { label: "MW", scale: 1000 },
-          ]}
-          description
-          tooltip={false}
-        />
-        <UnitInput
-          {...fields.maximum_active_power_down}
-          units={[
-            { label: "kW", scale: 1 },
-            { label: "MW", scale: 1000 },
-          ]}
-          description
-          tooltip={false}
-        />
-        <EnumInput
-          {...fields.ramping_capability}
-          enumKey="service_providing_group_product_application.ramping_capability"
-          description
-          tooltip={false}
-        />
-        <TextAreaInput
-          {...fields.ramping_description}
-          rows={5}
-          description
-          tooltip={false}
-          infoElement={<RampingNotice />}
-        />
-        <TextAreaInput
-          {...fields.additional_information}
-          rows={8}
-          description
-          tooltip={false}
-          warning="Please remember not to write any sensitive (power/market/personal) information in this field."
-          infoElement={<AdditionalInformationNotice />}
+        <ApplicationDetailsInputs
+          rampingNotice={<RampingNotice />}
+          additionalInformationNotice={<AdditionalInformationNotice />}
         />
         <DateTimeInput {...fields.requested_at} description tooltip={false} />
         <DateTimeInput

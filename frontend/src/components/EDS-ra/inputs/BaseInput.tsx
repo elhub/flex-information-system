@@ -14,10 +14,14 @@ export type BaseInputProps = {
   source: string;
   required?: boolean;
   tooltip?: boolean;
+  // a tooltip text, for fields that have no generated tooltip (e.g. fields of a part of another field)
+  tooltipText?: string;
   disabled?: boolean;
   readOnly?: boolean;
   resource?: string;
   overrideLabel?: string;
+  // field whose permissions apply, for inputs of a part of a field (e.g. `details.group.name` of `details`)
+  permissionSource?: string;
   description?: boolean;
   descriptionOverride?: string;
   warning?: string;
@@ -35,6 +39,7 @@ export const BaseInput = ({
   source,
   required,
   tooltip = true,
+  tooltipText,
   disabled,
   readOnly,
   id,
@@ -47,6 +52,7 @@ export const BaseInput = ({
   children,
   resource: resourceProp,
   overrideLabel,
+  permissionSource,
 }: BaseInputPropsWithChildren) => {
   const isFilterInput = useContext(FilterInputContext);
   const resource = useResourceContext({ resource: resourceProp });
@@ -68,7 +74,7 @@ export const BaseInput = ({
   const isPermissionDisabled =
     createOrUpdate != null &&
     permissions?.allow(
-      `${resource}.${formattedSource}` as PermissionTarget,
+      `${resource}.${permissionSource ?? formattedSource}` as PermissionTarget,
       createOrUpdate,
     ) === false;
 
@@ -93,7 +99,11 @@ export const BaseInput = ({
         <FormItemLabel htmlFor={id} size="large">
           {labelText}
         </FormItemLabel>
-        {tooltip && <FieldTooltip resource={resource} field={source} />}
+        {tooltipText ? (
+          <FieldTooltip text={tooltipText} />
+        ) : (
+          tooltip && <FieldTooltip resource={resource} field={source} />
+        )}
       </FlexDiv>
       {description || descriptionOverride ? (
         <FormItemDescription>{descriptionText}</FormItemDescription>
