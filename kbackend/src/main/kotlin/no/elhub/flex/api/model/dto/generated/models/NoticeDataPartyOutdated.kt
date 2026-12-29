@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -21,6 +22,7 @@ public data class NoticeDataPartyOutdated(
    * * Organisation
    */
   @SerialName("entity")
+  @get:Valid
   public val entity: EntityResponse? = null,
   /**
    * Response schema - The body that interacts with the Flexibility Information System
@@ -35,5 +37,6 @@ public data class NoticeDataPartyOutdated(
    * * End User
    */
   @SerialName("party")
+  @get:Valid
   public val party: PartyResponse? = null,
 ) : NoticeData

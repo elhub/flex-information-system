@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.collections.List
 import kotlin.time.Instant
@@ -20,17 +22,20 @@ public data class ServiceProvidingGroupMembershipHistoryResponse(
    * Reference to the controllable unit this relation links to a service providing group.
    */
   @SerialName("controllable_unit_id")
+  @get:NotNull
   public val controllableUnitId: Long,
   /**
    * Reference to the service providing group this relation links to a controllable unit.
    */
   @SerialName("service_providing_group_id")
+  @get:NotNull
   public val serviceProvidingGroupId: Long,
   /**
    * The date from which the relation between the controllable unit and the service providing group
    * is valid. Midnight aligned on Norwegian timezone.
    */
   @SerialName("valid_from")
+  @get:NotNull
   public val validFrom: Instant,
   /**
    * The date until which the relation between the controllable unit and the service providing group
@@ -52,6 +57,7 @@ public data class ServiceProvidingGroupMembershipHistoryResponse(
    * Reference to the resource that was updated.
    */
   @SerialName("service_providing_group_membership_id")
+  @get:NotNull
   public val serviceProvidingGroupMembershipId: Long,
   /**
    * The identity that updated the resource when it was replaced.
@@ -67,10 +73,12 @@ public data class ServiceProvidingGroupMembershipHistoryResponse(
    * Embedded controllable_unit_history
    */
   @SerialName("controllable_unit_history")
+  @get:Valid
   public val controllableUnitHistory: List<ControllableUnitHistoryResponse>? = null,
   /**
    * Embedded service_providing_group_history
    */
   @SerialName("service_providing_group_history")
+  @get:Valid
   public val serviceProvidingGroupHistory: List<ServiceProvidingGroupHistoryResponse>? = null,
 )

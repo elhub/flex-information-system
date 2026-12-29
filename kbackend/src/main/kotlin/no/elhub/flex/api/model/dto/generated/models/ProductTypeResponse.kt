@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Size
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
@@ -25,6 +27,7 @@ public data class ProductTypeResponse(
    * The name of the product type.
    */
   @SerialName("name")
+  @get:Size(max = 64)
   public val name: String? = null,
   /**
    * The service offered by the product type.
@@ -41,10 +44,12 @@ public data class ProductTypeResponse(
    * Normal and Disturbance product types.
    */
   @SerialName("product_group")
+  @get:Size(max = 64)
   public val productGroup: String? = null,
   /**
    * Embedded system_operator_product_type
    */
   @SerialName("system_operator_product_type")
+  @get:Valid
   public val systemOperatorProductType: List<SystemOperatorProductTypeResponse>? = null,
 )

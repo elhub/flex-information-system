@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
 import kotlin.Long
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -24,10 +25,12 @@ public data class ControllableUnitSummaryResponse(
    * counts and maximum active power breakdowns (sum, average, min, max) by category and technology.
    */
   @SerialName("technical_resource")
+  @get:Valid
   public val technicalResource: ControllableUnitSummaryResponseTechnicalResource? = null,
   /**
    * Response schema - Controllable unit
    */
   @SerialName("controllable_unit")
+  @get:Valid
   public val controllableUnit: ControllableUnitResponse? = null,
 )

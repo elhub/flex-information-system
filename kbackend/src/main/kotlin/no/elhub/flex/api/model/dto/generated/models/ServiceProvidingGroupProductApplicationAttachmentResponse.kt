@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlin.String
 import kotlin.time.Instant
@@ -21,31 +23,37 @@ public data class ServiceProvidingGroupProductApplicationAttachmentResponse(
    * Reference to the service providing group product application.
    */
   @SerialName("service_providing_group_product_application_id")
+  @get:NotNull
   public val serviceProvidingGroupProductApplicationId: Long,
   /**
    * Identifier of the object to which the attachment is linked.
    */
   @SerialName("object_id")
+  @get:NotNull
   public val objectId: String,
   /**
    * Original filename of the attachment.
    */
   @SerialName("filename")
+  @get:NotNull
   public val filename: String,
   /**
    * Sanitised filename safe for storage.
    */
   @SerialName("filename_sanitised")
+  @get:NotNull
   public val filenameSanitised: String,
   /**
    * MIME type of the attachment.
    */
   @SerialName("content_type")
+  @get:NotNull
   public val contentType: ServiceProvidingGroupProductApplicationAttachmentContentType,
   /**
    * Size of the attachment in bytes.
    */
   @SerialName("size_bytes")
+  @get:NotNull
   public val sizeBytes: Long,
   /**
    * When the resource was recorded (created or updated) in the system.
@@ -62,6 +70,7 @@ public data class ServiceProvidingGroupProductApplicationAttachmentResponse(
    * product type, for the SPG to deliver a product to the SO later.
    */
   @SerialName("service_providing_group_product_application")
+  @get:Valid
   public val serviceProvidingGroupProductApplication:
       ServiceProvidingGroupProductApplicationResponse? = null,
 )

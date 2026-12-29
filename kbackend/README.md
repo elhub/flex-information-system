@@ -64,6 +64,13 @@ generation, which needs Docker:
 scripts/generate-openapi-models.sh
 ```
 
+The models carry the constraints of the OpenAPI documents (required fields,
+lengths, ranges, patterns) as Jakarta Validation annotations. A request body
+can be checked against them with `validateRequest` in
+`no.elhub.flex.api.validation`, which uses Hibernate Validator. Rules that the
+annotations cannot express, such as comparing two fields or `multipleOf`, are
+written in Kotlin.
+
 ### HTTP Clients
 
 Clients for external service integrations are generated using

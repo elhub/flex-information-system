@@ -1,5 +1,7 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Size
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
@@ -30,6 +32,7 @@ public data class MeteringGridAreaResponse(
    * The name of the metering grid area.
    */
   @SerialName("name")
+  @get:Size(max = 128)
   public val name: String? = null,
   /**
    * The status of the metering grid area.
@@ -40,5 +43,6 @@ public data class MeteringGridAreaResponse(
    * Embedded accounting_point_metering_grid_area
    */
   @SerialName("accounting_point_metering_grid_area")
+  @get:Valid
   public val accountingPointMeteringGridArea: List<AccountingPointMeteringGridAreaResponse>? = null,
 )

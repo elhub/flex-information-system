@@ -1,5 +1,6 @@
 package no.elhub.flex.api.model.dto.generated.models
 
+import jakarta.validation.constraints.NotNull
 import kotlin.Long
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -14,5 +15,6 @@ public data class EventDataControllableUnitLookup(
    * The party that performed the controllable unit lookup.
    */
   @SerialName("requesting_party_id")
+  @get:NotNull
   public val requestingPartyId: Long,
 ) : EventData

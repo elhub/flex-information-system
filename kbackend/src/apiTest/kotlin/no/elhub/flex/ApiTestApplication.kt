@@ -39,6 +39,10 @@ import no.elhub.flex.api.routes.data.dataApiRoutes
 import no.elhub.flex.api.routes.entity.EntityLookup
 import no.elhub.flex.api.routes.entity.entityRoutes
 import no.elhub.flex.api.routes.notFoundRoute
+import no.elhub.flex.api.routes.serviceprovidinggroup.productapplication.SpgpaWriteHandler
+import no.elhub.flex.api.routes.serviceprovidinggroup.productapplication.productApplicationRoutes
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.db.SpgpaWriteRepository
+import no.elhub.flex.api.serviceprovidinggroup.productapplication.db.SpgpaWriteRepositoryImpl
 import no.elhub.flex.auth.plugin.configureAuthentication
 import no.elhub.flex.auth.util.TEST_JWT_SECRET
 import no.elhub.flex.config.Tracing
@@ -118,6 +122,8 @@ fun apiTestServer(syncAccountingPoints: Boolean = false): EmbeddedServer<NettyAp
                         )
                     }
                     single<EventRepository> { EventRepositoryImpl() }
+                    single<SpgpaWriteRepository> { SpgpaWriteRepositoryImpl() }
+                    single { SpgpaWriteHandler(get()) }
                     single<PartyService> { PartyServiceImpl(PartyRepositoryImpl()) }
                     single { FlexMetrics(get()) }
                     single {
@@ -128,6 +134,7 @@ fun apiTestServer(syncAccountingPoints: Boolean = false): EmbeddedServer<NettyAp
         }
         controllableUnitRoutes()
         attachmentRoutes()
+        productApplicationRoutes()
         entityRoutes()
         apiDocsRoutes()
         dataApiRoutes()

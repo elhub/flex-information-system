@@ -36,6 +36,9 @@ dependencies {
     implementation(libs.storage.pdfbox)
     // Caching
     implementation(libs.caching.caffeine)
+    // Validation of the requests with the constraints of the generated models
+    implementation(libs.validation.jakarta.api)
+    implementation(libs.validation.hibernate.validator)
     // Unit Testing
     testImplementation(testFixtures(libs.elhub.jsonapi))
     testImplementation(libs.database.postgresql)
