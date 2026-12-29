@@ -8,6 +8,9 @@ import {
   MFRR_GROUP,
   applicationDetailsLayout,
   applicationPower,
+  assessmentDetailsFromDraft,
+  initialAssessmentDraft,
+  isValidAssessmentDraft,
   isAllowedCombination,
   sameDetails,
   shapeApplicationDetails,
@@ -157,5 +160,76 @@ describe("sameDetails", () => {
     ).toBe(true);
     expect(sameDetails({ a: 1 }, { a: 2 })).toBe(false);
     expect(sameDetails(undefined, null)).toBe(true);
+  });
+});
+
+describe("assessment draft", () => {
+  const applied = {
+    [FCR_GROUP]: {
+      [FCR_NORMAL]: {
+        maximum_active_power_up: 100,
+        maximum_active_power_down: 100,
+      },
+      [FCR_DISTURBANCE]: {
+        maximum_active_power_up: 50,
+        maximum_active_power_down: 0,
+      },
+    },
+  } as never;
+
+  it("starts from what is applied for", () => {
+    expect(initialAssessmentDraft(applied, null)).toEqual({
+      normal: "100",
+      disturbance: { up: "50", down: "0" },
+    });
+  });
+
+  it("prefers an existing assessment", () => {
+    const assessment = {
+      [FCR_GROUP]: {
+        [FCR_NORMAL]: {
+          maximum_active_power_up: 80,
+          maximum_active_power_down: 80,
+        },
+      },
+    } as never;
+    expect(initialAssessmentDraft(applied, assessment)).toEqual({
+      normal: "80",
+    });
+  });
+
+  it("has no sections without FCR details", () => {
+    expect(initialAssessmentDraft(null, null)).toEqual({});
+    expect(assessmentDetailsFromDraft({})).toBeNull();
+  });
+
+  it("sends FCR-N in both directions", () => {
+    expect(
+      assessmentDetailsFromDraft({
+        normal: "90.5",
+        disturbance: { up: "10", down: "0" },
+      }),
+    ).toEqual({
+      [FCR_GROUP]: {
+        [FCR_NORMAL]: {
+          maximum_active_power_up: 90.5,
+          maximum_active_power_down: 90.5,
+        },
+        [FCR_DISTURBANCE]: {
+          maximum_active_power_up: 10,
+          maximum_active_power_down: 0,
+        },
+      },
+    });
+  });
+
+  it("validates the values", () => {
+    expect(isValidAssessmentDraft({ normal: "1.234" })).toBe(true);
+    expect(isValidAssessmentDraft({ normal: "" })).toBe(false);
+    expect(isValidAssessmentDraft({ normal: "-1" })).toBe(false);
+    expect(isValidAssessmentDraft({ normal: "1.2345" })).toBe(false);
+    expect(isValidAssessmentDraft({ disturbance: { up: "1", down: "" } })).toBe(
+      false,
+    );
   });
 });

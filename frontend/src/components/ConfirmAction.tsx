@@ -10,6 +10,7 @@ type BaseOptions = {
   confirmVariant?: "primary" | "caution";
   cancelText?: string;
   confirmDisabled?: boolean;
+  modalClassName?: string;
   secondaryAction?: { label: string; onClick: () => void };
 };
 
@@ -41,6 +42,7 @@ export const useConfirmAction = ({
   confirmVariant = "primary",
   cancelText,
   confirmDisabled = false,
+  modalClassName = "max-w-lg",
   secondaryAction,
   ...rest
 }: UseConfirmActionOptions) => {
@@ -78,7 +80,11 @@ export const useConfirmAction = ({
   };
 
   const dialog = (
-    <Modal open={open} onClose={() => setOpen(false)} className="max-w-lg">
+    <Modal
+      open={open}
+      onClose={() => setOpen(false)}
+      className={modalClassName}
+    >
       <Modal.Header title={title} />
       {content ? <Modal.Content>{content}</Modal.Content> : null}
       <Modal.Footer>
