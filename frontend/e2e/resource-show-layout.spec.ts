@@ -2,7 +2,8 @@ import { test, expect, type Page, type Locator } from "@playwright/test";
 
 const API_VERSION = "2026-06-08";
 // Seed ids depend on insertion order, so the unit is looked up by name.
-const CONTROLLABLE_UNIT_NAME = process.env.E2E_CU_NAME ?? "Test Solar";
+const CONTROLLABLE_UNIT_NAME =
+  process.env.E2E_CU_NAME ?? "Test Simple SPG solar";
 
 let controllableUnitId: number;
 

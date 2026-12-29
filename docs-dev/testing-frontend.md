@@ -59,13 +59,14 @@ frontend dependencies. They are not yet part of CI.
 ### Current coverage
 
 The suite in `frontend/e2e/` covers `ResourceShowLayout` on the show page of
-the seeded controllable unit `Test Solar`. It checks the heading, the `Active`
-status, and the `More` button, then compares the layout with the baseline. The
-summary (`resource-show-summary`) and tab content (`resource-show-content`) are
-masked, so the image only covers the shared frame.
+the seeded controllable unit `Test Simple SPG solar`. It checks the heading, the
+`Active` status, and the `More` button, then compares the layout with the
+baseline. The summary (`resource-show-summary`) and tab content
+(`resource-show-content`) are masked, so the image only covers the shared frame.
 
-Authentication runs once in `e2e/auth.setup.ts`, which assumes the `Test FISO`
-party. Settings in `frontend/playwright.config.ts` keep screenshots stable:
+Authentication runs once in `e2e/auth.setup.ts`, which signs in as
+`test.suite@flex.test` and assumes the `Felles FISO` party. Settings in
+`frontend/playwright.config.ts` keep screenshots stable:
 serial runs, Chromium at 1920x1080, fixed locale and time zone, and disabled
 animations.
 

@@ -1,20 +1,36 @@
 ---
 users:
-  '13370000000':
+  # professional (email) and personal (SSN) entities, see docs/guides/test-data.md
+  # from argon2 import PasswordHasher; ph = PasswordHasher(); ph.hash("welcome")
+  'felles.felles@flex.test':
     disabled: false
-    displayname: Common Shared
-    email: common.shared@flex.test
-    # from argon2 import PasswordHasher; ph = PasswordHasher(); ph.hash("welcome")
+    displayname: Felles Felles
+    email: felles.felles@flex.test
     password: $argon2id$v=19$m=65536,t=3,p=4$gwGspsuAbuUOhDCsgbSpqw$ihRZwb6FTICgT/8LWhQFNgmNZK/q957xQEle6R1Wsog
-  '13370000001':
+  '01019100001':
+    disabled: false
+    displayname: Felles Felles Personal
+    email: 01019100001@flex.test
+    password: $argon2id$v=19$m=65536,t=3,p=4$gwGspsuAbuUOhDCsgbSpqw$ihRZwb6FTICgT/8LWhQFNgmNZK/q957xQEle6R1Wsog
+  'test.suite@flex.test':
     disabled: false
     displayname: Test Suite
     email: test.suite@flex.test
     password: $argon2id$v=19$m=65536,t=3,p=4$gwGspsuAbuUOhDCsgbSpqw$ihRZwb6FTICgT/8LWhQFNgmNZK/q957xQEle6R1Wsog
-  'emil.post@example.com':
+  '02019100002':
+    disabled: false
+    displayname: Test Suite Personal
+    email: 02019100002@flex.test
+    password: $argon2id$v=19$m=65536,t=3,p=4$gwGspsuAbuUOhDCsgbSpqw$ihRZwb6FTICgT/8LWhQFNgmNZK/q957xQEle6R1Wsog
+  'emil.post@flex.test':
     disabled: false
     displayname: Emil Post
-    email: emil.post@example.com
+    email: emil.post@flex.test
+    password: $argon2id$v=19$m=65536,t=3,p=4$gwGspsuAbuUOhDCsgbSpqw$ihRZwb6FTICgT/8LWhQFNgmNZK/q957xQEle6R1Wsog
+  '03019100003':
+    disabled: false
+    displayname: Emil Post Personal
+    email: 03019100003@flex.test
     password: $argon2id$v=19$m=65536,t=3,p=4$gwGspsuAbuUOhDCsgbSpqw$ihRZwb6FTICgT/8LWhQFNgmNZK/q957xQEle6R1Wsog
   'new.user@example.com':
     disabled: false

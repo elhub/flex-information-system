@@ -1,8 +1,6 @@
 -- liquibase formatted sql
 -- test_data contains functions to add test data to the database.
-
--- changeset flex:test-data-create-schema
-CREATE SCHEMA IF NOT EXISTS test_data;
+-- DEPRECATED. This is the "old" test data setup that we are working on replacing.
 
 -- changeset flex:test-data-create-random-regulation-direction runOnChange:true endDelimiter:--
 -- Randomly return 'up', 'down' or 'both'
