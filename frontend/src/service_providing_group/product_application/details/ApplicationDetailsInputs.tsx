@@ -18,7 +18,10 @@ import {
 } from "../../../components/EDS-ra/inputs";
 import { Permissions } from "../../../auth/permissions";
 import { useCreateOrUpdate } from "../../../auth";
-import { useProductTypes } from "../../../product_type/components";
+import {
+  useGetProductTypesBySystemOperator,
+  useProductTypes,
+} from "../../../product_type/components";
 import { usePartyMemberships } from "../../../party/membership/usePartyMemberships";
 import {
   DetailsLayout,
@@ -40,10 +43,31 @@ const POWER_UNITS = [
   { label: "MW", scale: 1000 },
 ];
 
-// The groups and sections of the application details of the selected product types.
-export const useApplicationDetailsLayout = (): DetailsLayout => {
+// The selected product types, or the only one that can be selected, so that the form does not wait for a
+// selection that has no alternative.
+const useEffectiveProductTypeIds = (): number[] => {
   const productTypeIds = useWatch({ name: "product_type_ids" }) as
     number[] | undefined;
+  const systemOperatorId = useWatch({
+    name: "procuring_system_operator_id",
+  }) as number | undefined;
+  const { data: available } = useGetProductTypesBySystemOperator(
+    systemOperatorId,
+    "active",
+  );
+
+  const onlyId = available?.length === 1 ? available[0].id : undefined;
+
+  return useMemo(
+    () =>
+      productTypeIds?.length ? productTypeIds : onlyId != null ? [onlyId] : [],
+    [productTypeIds, onlyId],
+  );
+};
+
+// The groups and sections of the application details of the selected product types.
+export const useApplicationDetailsLayout = (): DetailsLayout => {
+  const productTypeIds = useEffectiveProductTypeIds();
   const { data: productTypes } = useProductTypes();
 
   return useMemo(
@@ -385,8 +409,7 @@ export const ApplicationDetailsInputs = ({
   const translate = useTranslate();
   const layout = useApplicationDetailsLayout();
   const canWrite = useCanWriteApplicationDetails();
-  const productTypeIds = useWatch({ name: "product_type_ids" }) as
-    number[] | undefined;
+  const productTypeIds = useEffectiveProductTypeIds();
 
   const additionalInformation = (
     <TextAreaInput
@@ -410,7 +433,7 @@ export const ApplicationDetailsInputs = ({
   const sync = canWrite && <ApplicationDetailsSync layout={layout} />;
 
   // the fields depend on the product types, so they are shown once one is selected
-  if (!productTypeIds?.length) {
+  if (!productTypeIds.length) {
     return (
       <>
         {sync}

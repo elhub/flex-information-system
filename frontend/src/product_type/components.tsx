@@ -41,35 +41,43 @@ export function useGetAllProductTypes() {
   return productTypes;
 }
 
-const useGetProductTypesBySystemOperator = (
+// Without a system operator, a status restricts the product types to those that any system operator has
+// with that status.
+export const useGetProductTypesBySystemOperator = (
   systemOperatorId?: number,
   status?: "active" | "inactive",
 ) => {
+  const anyOperatorWithStatus = systemOperatorId == null && status != null;
   const { data: allProductTypes, isLoading: ptLoading } = useProductTypes();
 
   const soptQuery = useQuery({
-    queryKey: ["systemOperatorProductType", systemOperatorId],
-    enabled: systemOperatorId != null,
+    queryKey: ["systemOperatorProductType", systemOperatorId, status],
+    enabled: systemOperatorId != null || anyOperatorWithStatus,
     queryFn: () =>
       listSystemOperatorProductType({
         query: {
-          system_operator_id: `eq.${systemOperatorId}`,
+          ...(systemOperatorId != null && {
+            system_operator_id: `eq.${systemOperatorId}`,
+          }),
           ...(status && { status: `eq.${status}` }),
         },
       }).then(throwOnError),
   });
 
   const isLoading =
-    ptLoading || (systemOperatorId != null && soptQuery.isLoading);
+    ptLoading ||
+    ((systemOperatorId != null || anyOperatorWithStatus) &&
+      soptQuery.isLoading);
 
-  if (!systemOperatorId) {
+  if (!systemOperatorId && !anyOperatorWithStatus) {
     return { data: allProductTypes, isLoading };
   }
   const filtered = soptQuery.data
     ?.map((sopt) =>
       allProductTypes?.find((pt) => pt.id === sopt.product_type_id),
     )
-    .filter((pt) => pt !== undefined);
+    .filter((pt) => pt !== undefined)
+    .filter((pt, index, all) => all.indexOf(pt) === index);
 
   return { data: filtered, isLoading };
 };
