@@ -735,6 +735,8 @@ export const tooltips = {
   "product_type.service": "The service offered by the product type.",
   "product_type.products":
     "Examples of products belonging to this product type.",
+  "product_type.product_group":
+    "The group of product types that share application data, for example the Frequency Containment Normal and Disturbance product types.",
   "system_operator_product_type.id": "Unique surrogate identifier.",
   "system_operator_product_type.system_operator_id":
     "Reference to the system operator.",

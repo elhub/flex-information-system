@@ -33,6 +33,15 @@ class ProductTypeApiTest :
             }
         }
 
+        test("a product type has a product group") {
+            val productTypeId = seed { insertProductType(businessId = "fcr_test", productGroup = "fcr_group") }
+            val actor = seed { insertActor(TestPartyRole.SP) }
+
+            val read = api.get("/product_type/$productTypeId", actor.token())
+
+            read.body<ProductTypeResponse>().productGroup shouldBe "fcr_group"
+        }
+
         test("an organisation cannot list product types, because the view has no grant for its role") {
             val org = seed { insertActor(TestPartyRole.ORG) }
             seed { insertProductType() }

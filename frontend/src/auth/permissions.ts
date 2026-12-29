@@ -284,6 +284,7 @@ export type PermissionTarget =
   | "product_type.business_id"
   | "product_type.id"
   | "product_type.name"
+  | "product_type.product_group"
   | "product_type.products"
   | "product_type.service"
   | "service_provider_product_application"
@@ -1583,6 +1584,10 @@ const rawPermissions: Record<
     },
     {
       target: "product_type.name",
+      operation: "read",
+    },
+    {
+      target: "product_type.product_group",
       operation: "read",
     },
     {
@@ -3133,6 +3138,10 @@ const rawPermissions: Record<
     },
     {
       target: "product_type.name",
+      operation: "read",
+    },
+    {
+      target: "product_type.product_group",
       operation: "read",
     },
     {
@@ -4776,6 +4785,10 @@ const rawPermissions: Record<
     },
     {
       target: "product_type.name",
+      operation: "read",
+    },
+    {
+      target: "product_type.product_group",
       operation: "read",
     },
     {
@@ -7058,6 +7071,10 @@ const rawPermissions: Record<
     },
     {
       target: "product_type.name",
+      operation: "read",
+    },
+    {
+      target: "product_type.product_group",
       operation: "read",
     },
     {
@@ -10010,6 +10027,10 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "product_type.product_group",
+      operation: "read",
+    },
+    {
       target: "product_type.products",
       operation: "read",
     },
@@ -11877,6 +11898,10 @@ const rawPermissions: Record<
     },
     {
       target: "product_type.name",
+      operation: "read",
+    },
+    {
+      target: "product_type.product_group",
       operation: "read",
     },
     {
@@ -15011,6 +15036,10 @@ const rawPermissions: Record<
       operation: "read",
     },
     {
+      target: "product_type.product_group",
+      operation: "read",
+    },
+    {
       target: "product_type.products",
       operation: "read",
     },
@@ -17701,6 +17730,10 @@ const rawPermissions: Record<
     },
     {
       target: "product_type.name",
+      operation: "read",
+    },
+    {
+      target: "product_type.product_group",
       operation: "read",
     },
     {

@@ -11,6 +11,19 @@ This changelog tracks all changes that are visible in our API.
   `prequalified`, must be empty for `rejected`, and is optional for other statuses. It is not
   changed automatically when the status changes.
 
+## 2026-12-12
+
+* **Added the `product_group` field to the _Product Type_ resource.**
+  Product types that share application data are in the same group.
+* **Split the Frequency Containment product type into FCR-N and FCR-D.**
+  The `automatic_frequency_containment` product type is renamed to
+  `automatic_frequency_containment_normal` (FCR-N), and the product type
+  `automatic_frequency_containment_disturbance` (FCR-D) is added. Both are in the
+  product group `automatic_frequency_containment`. The product type
+  `manual_frequency_restoration_disruption` is renamed to
+  `manual_frequency_restoration_disturbance`. The ids of the product types do not
+  change.
+
 ## 2026-12-11
 
 * **Added `requested_at` field to the _Service Providing Group Product Application_ resource.**

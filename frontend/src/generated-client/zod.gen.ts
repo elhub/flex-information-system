@@ -2033,6 +2033,7 @@ export const zProductType = z.object({
   name: z.string().max(64).readonly(),
   service: z.string().readonly(),
   products: z.string().readonly(),
+  product_group: z.string().max(64).readonly(),
   system_operator_product_type: z
     .array(z.lazy((): any => zSystemOperatorProductType))
     .nullish(),
@@ -6028,6 +6029,7 @@ export const zListProductTypeQuery = z.object({
     .optional(),
   business_id: z.string().optional(),
   name: z.string().optional(),
+  product_group: z.string().optional(),
   select: z.string().optional(),
   order: z.string().optional(),
   offset: z.string().optional(),
